@@ -2923,10 +2923,12 @@ const SFILES={vo_ht:1,vo_lt:1,beep:1,go:1,lap:1,lap_final:1,finish_win:1,finish_
 const SGAIN={beep:0.97,go:1.33,lap:0.78,lap_final:0.61,finish_win:0.88,finish_lose:1.07,pad:1.14,roar:1.0,drift:1.08,full:0.66,surge_1:0.95,surge_2:0.88,surge_3:0.81,jump:1.28,land:1.2,fall:0.81,whoosh:0.68,bump:1.22,hit:1.38,scrape:1.11,pickup:0.76,ready:0.68,zap:0.87,seeker:1.01,lockStart:0.55,lockTick:0.86,drop:0.98,kaboom:1.05,shield:0.63,shieldPop:1.06,boom:0.95,splash:0.7,alarm:0.21,horn:0.21,whistle:0.31,lift:0.65,build:0.67,collapse:0.74,drip:0.37}; // per-sample level trims, balanced against the engine and music
 const SAMP={},SRAW={};const SF2=new Set(['pickup','pad','full','surge_1','surge_2','surge_3','hit','scrape','bump','jump','land','shield','shieldPop','lockTick','whoosh','finish_win','finish_lose']); // the Pure plasma racing set (sfx2/)
 Object.assign(SGAIN,{pickup:.8,pad:.85,full:.6,surge_1:.8,surge_2:.85,surge_3:.9,hit:1,scrape:.75,bump:.9,jump:.8,land:.9,shield:.7,shieldPop:.95,lockTick:.55,whoosh:.5,finish_win:.85,finish_lose:.85});
+Object.assign(SFILES,{hbuy:1,hdeny:1}); // hangar: buy (engine roar cut) and can't-afford (grapple and scrape)
 for(const k in SFILES){const n=SFILES[k];SRAW[k]=[];for(let i=1;i<=n;i++){const f=SF2.has(k)?'sfx2/'+(n>1?k+'_'+i:k)+'.mp3':k.startsWith('w_')?'wsfx/'+k.slice(2)+'.mp3':k.startsWith('vo_')?'vo2/'+k.slice(3)+'.mp3':'sfx/'+(n>1?k+'_'+i:k)+'.mp3';try{SRAW[k].push(fetch(f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))}catch(e){}}}
 function sampRetry(){if(!AU.ctx)return;const c=AU.ctx;for(const k of Object.keys(SRAW))if(!SAMP[k])Promise.all(SRAW[k].map(pr=>pr.then(ab=>ab&&new Promise(res=>{try{c.decodeAudioData(ab.slice(0),b=>res(b),()=>res(null))}catch(e){res(null)}})))).then(bs=>{bs=bs.filter(Boolean);if(bs.length)SAMP[k]=bs})} /* any sample that failed to decode gets another go */
 function sampDecode(){if(!AU.ctx||sampDecode.p)return sampDecode.p;const c=AU.ctx;
   sampDecode.p=Promise.all(Object.keys(SRAW).map(k=>Promise.all(SRAW[k].map(pr=>pr.then(ab=>ab&&new Promise(res=>c.decodeAudioData(ab.slice(0),b=>res(b),()=>res(null)))))).then(bs=>{bs=bs.filter(Boolean);if(bs.length)SAMP[k]=bs})));return sampDecode.p}
+function uiSamp(k,vol=1){const c=AU.ctx;if(!c||!AU.fx||!AU.master)return;if(c.state!=='running'){c.resume().catch(()=>{});return}const arr=SAMP[k];if(!arr)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=arr[0];g.gain.value=vol*.5;s.connect(g);g.connect(AU.master);s.start()} // menu sounds skip the race-only effects bus but still obey Effects off
 function playSamp(k,vol,rate=1){const arr=SAMP[k];if(!arr)return false;if(vol<.03)return true;const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=arr[Math.random()*arr.length|0];s.playbackRate.value=rate;
   g.gain.value=vol*(SGAIN[k]??1)*.55;s.connect(g);g.connect(AU.sfx);s.start(anow());return true}
 const wsfx=(k,x,z,v=1)=>{if(!AU.ctx)return;if(AU.ctx.state!=='running'){AU.ctx.resume().catch(()=>{});return}try{playSamp('w_'+k,near(x,z)*v*1.4)}catch(e){}}; // weapon sounds: the Plasma set
@@ -3462,8 +3464,8 @@ addEventListener('resize',()=>{if(st==='garage'||!$('garage').classList.contains
 $('gTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){gTab=b.dataset.t;drawGarage()}};
 $('gList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const t=kitOf(pick);
   if(b.dataset.paint){t.paint=b.dataset.paint}else if(b.dataset.acc){t.acc=b.dataset.acc}else if(b.dataset.glow){t.glow=b.dataset.glow}
-  else if(b.dataset.weapon){const w=WEAPONS.find(x=>x[0]===b.dataset.weapon);if(GAR.cr<w[3]){pop('Not enough credits','#ff6060');return}GAR.cr-=w[3];GAR.weapons[w[0]]=true;sfx('pickup')}
-  else if(b.dataset.part){const tier=+b.dataset.tier,cost=PARTS[b.dataset.part].tiers[tier-1][2];if(GAR.cr<cost){pop('Not enough credits','#ff6060');return}GAR.cr-=cost;t[b.dataset.part]=tier;sfx('pickup')}
+  else if(b.dataset.weapon){const w=WEAPONS.find(x=>x[0]===b.dataset.weapon);if(GAR.cr<w[3]){pop('Not enough credits','#ff6060');uiSamp('hdeny');return}GAR.cr-=w[3];GAR.weapons[w[0]]=true;uiSamp('hbuy')}
+  else if(b.dataset.part){const tier=+b.dataset.tier,cost=PARTS[b.dataset.part].tiers[tier-1][2];if(GAR.cr<cost){pop('Not enough credits','#ff6060');uiSamp('hdeny');return}GAR.cr-=cost;t[b.dataset.part]=tier;uiSamp('hbuy')}
   saveGar();setClass(pick);drawGarage()};
 $('gPrev').onclick=()=>{setClass((pick+CLASSES.length-1)%CLASSES.length,true);drawGarage()};$('gNext').onclick=()=>{setClass((pick+1)%CLASSES.length,true);drawGarage()};
 {const gt=document.querySelector('.gtop');gt.querySelector('div').appendChild($('gCr'));gt.appendChild($('gDone'));const db=document.querySelector('.gpanel .btns');if(db&&!db.children.length)db.remove()}
