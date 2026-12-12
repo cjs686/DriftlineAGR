@@ -2518,16 +2518,16 @@ function fireWave(o){o.weapon=null;o.ammo=0;const m=new THREE.Mesh(waveGeo,waveM
   let n=0;for(const r of RACERS){if(r===o||r.dead||r.air||lyr(r)!==lyr(o))continue;const dx=r.x-o.x,dz=r.z-o.z,d=Math.hypot(dx,dz);if(d>WAVE_R||Math.abs(r.y-o.y)>3)continue;
     const k=(1-d/WAVE_R)*16+6;r.vx+=dx/(d||1)*k;r.vz+=dz/(d||1)*k;hitBy(r,o);n++}
   wsfx('boom',o.x,o.z);spawnSparks(o.x,o.z,26);if(o===P){shake=Math.min(.8,shake+.4);fxFlash('rgba(255,240,140,1)',.18);if(!n)pop('Shockwave: nobody close enough','#fff07a')}}
-function railTarget(o,len){const hx=Math.cos(o.a),hz=Math.sin(o.a),pr={ci:o.ci};let x=o.x+hx*2,z=o.z+hz*2,d=2,hit=null;
+function railTarget(o,len){const hx=Math.cos(o.a),hz=Math.sin(o.a),pr={ci:o.ci};let x=o.x+hx*2,z=o.z+hz*2,d=2,hit=null;const hits=[];
   for(;d<len;d+=1.5){x=o.x+hx*d;z=o.z+hz*d;const q=query(pr,x,z);if(!q||q.m<.2)break;if(q.i>=0)pr.ci=q.i;
-    for(const r of RACERS){if(r===o||r.dead||lyr(r)!==lyr(o)||Math.abs(r.y-o.y)>2.5)continue;if(Math.hypot(r.x-x,r.z-z)<1.7){hit=r;break}}if(hit)break}
-  return{x,z,ci:pr.ci,hit,d}}
+    for(const r of RACERS){if(r===o||r.dead||hits.includes(r)||lyr(r)!==lyr(o)||Math.abs(r.y-o.y)>2.5)continue;if(Math.hypot(r.x-x,r.z-z)<2.6)hits.push(r)}}
+  hit=hits[0]||null;return{x,z,ci:pr.ci,hit,hits,d}} // the beam runs on to the wall or full range and spears everyone in its path
 function fireRail(o){o.weapon=null;o.ammo=0;o.railT=.35;sfx('build',1,o.x,o.z);if(o===P)pop('Charging…','#5ae8ff')}
-function railShot(o){const r=railTarget(o,170),a=new THREE.Vector3(),b=new THREE.Vector3();mapPt(o.x,o.z,lyY(lyr(o),.8+o.y),o.ci,a);mapPt(r.x,r.z,lyY(lyr(o),.8+(r.hit?r.hit.y:o.y)),r.ci,b);
-  const len=a.distanceTo(b)||1,g=new THREE.Group(),c1=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1,6,1,true),railMat.clone()),c2=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1,8,1,true),railGlow.clone());
+function railShot(o){const r=railTarget(o,170),a=new THREE.Vector3(),b=new THREE.Vector3();mapPt(o.x,o.z,lyY(lyr(o),.8+o.y),o.ci,a);mapPt(r.x,r.z,lyY(lyr(o),.8+o.y),r.ci,b);
+  const len=a.distanceTo(b)||1,g=new THREE.Group(),c1=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,1,6,1,true),railMat.clone()),c2=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,1,8,1,true),railGlow.clone()); /* twice as wide */
   for(const c of [c1,c2]){c.scale.set(1,len,1);g.add(c)}g.position.copy(a).add(b).multiplyScalar(.5);g.quaternion.setFromUnitVectors(UPV,b.clone().sub(a).normalize());S.add(g);RAILS.push({m:g,t:.45});
-  wsfx('rail',o.x,o.z);spawnSparks(r.x,r.z,r.hit?24:10);if(o===P)shake=Math.min(.7,shake+.25);
-  if(r.hit)hitBy(r.hit,o,true);else if(o===P)pop('Rail spike missed','#5ae8ff')}
+  wsfx('rail',o.x,o.z);spawnSparks(r.x,r.z,10);if(o===P)shake=Math.min(.7,shake+.25);
+  for(const h of r.hits){spawnSparks(h.x,h.z,24);hitBy(h,o,true)}if(o===P)pop(r.hits.length>1?'Rail spike: '+r.hits.length+' hit!':r.hits.length?'Rail spike hit '+r.hits[0].name:'Rail spike missed','#5ae8ff')}
 function fireOD(o){o.weapon=null;o.ammo=0;o.odT=4;o.boost=Math.max(o.boost,.3);o.turbo=26;o.vx+=Math.cos(o.a)*8;o.vz+=Math.sin(o.a)*8;if(o===P){wsfx('roar')}else wsfx('roar',o.x,o.z,.8);
   if(o===P){pop('Overdrive!','#ff9a3a');shake=Math.min(.7,shake+.3);warpBurst(DC[3],1.2)}}
 function grTarget(o){let best=null,bd=1e9;const F0=frameAt(o.s,_FS0),hx=Math.cos(o.a),hz=Math.sin(o.a);
