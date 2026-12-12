@@ -3037,9 +3037,9 @@ const show=id=>['menu','quick','select','ov','garage','hub','pick','choose','tou
 function toMenu(){if(TUT){TUT=null;tutHide();$('tutEnd').classList.add('hide')}PREV.on=false;reset();stopTrack();st='menu';AU.mode='menu';show('menu');mConf(false);careerLabel();$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   $('mbest').textContent=bestRace?'Best winning time '+fmt(bestRace):''}
 let SELM='quick'; // craft select serves quick race (any craft, every time) and a new career (one craft for good)
-function selBg(){const h=$('selT');if(h)$('select').style.setProperty('--st',Math.max(0,h.offsetTop-16)+'px')} /* the dark panel starts just above the title, however tall the card list is */
+function selBg(){const h=$('selT'),el=$('select');if(h)el.style.setProperty('--st',Math.max(0,h.getBoundingClientRect().top-el.getBoundingClientRect().top-14)+'px')} // measured on screen, so the panel line always sits above the title /* the dark panel starts just above the title, however tall the card list is */
 addEventListener('resize',()=>{if(st==='select')selBg()});
-function toSelect(m='quick'){SELM=m;if(m==='career')MODE='career';reset();stopTrack();st='select';AU.mode='menu';show('select');selBg();setClass(pick);
+function toSelect(m='quick'){SELM=m;if(m==='career')MODE='career';reset();stopTrack();st='select';AU.mode='menu';show('select');selBg();setTimeout(selBg,60);setTimeout(selBg,450); /* re-measure once the screen has slid into place */setClass(pick);
   $('selN').hidden=m!=='career';$('bGo').textContent=m==='career'?'Start career':'Start race'}
 
 
@@ -3555,7 +3555,7 @@ function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Se
   const pk=Object.entries(CAR.perks||{}).filter(([id])=>id!=='cash');
   {const ch=champ(),r=CAR.champ?null:ch;$('hRiv').style.display=r?'':'none';if(r){$('hRivP').src='rivals/'+r.n.toLowerCase()+'.jpg';portShow(r.n,PLANETS[CAR.p].t);$('hRivN').textContent=r.n;$('hRivT').textContent=r.ti;$('hRivQ').textContent='“'+(isDuel()?r.pre:(r.tk||[])[Math.min(CAR.race,PRACES)-1]||r.pre)+'”'}} /* the champion has something new to say before every race */
   if(0)$('hPerks').innerHTML=pk.length?'<span class="glbl">Run perks</span>'+pk.map(([id,n])=>`<span class="pchip" style="border-color:${RARC[PERK[id][2]]}" title="${PERK[id][4]}">${PERK[id][1]}${n>1?' ×'+n:''}${id==='purse'?' ('+(CAR.purse||0)+' left)':''}</span>`).join(''):'';
-  $('hSkip').style.display=CAR.champ?'none':'';
+  $('hSkip').style.display='none'; /* the skip-a-world test shortcut stays hidden */
   $('hGo').textContent=CAR.champ?'New career':isDuel()?'Duel':'Race';careerLabel()}
 function freshCareer(){CAR=newCareer(0);CAR.craft=pick;CAR.cores=3;CAR.song1=true;saveCar();firstSongBag(); // a new career wipes the garage: parts, weapon licences and credits go back to the start; paint stays
   GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);toTour({f:-1,t:0})}
