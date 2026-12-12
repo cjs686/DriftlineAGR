@@ -3459,9 +3459,9 @@ function drawGarage(){const k=pick,C=CLASSES[k],t=kitOf(k);$('gName').textConten
      +'<div class="glbl">Accent</div><div class="swatches">'+ACCS.map(c=>`<button aria-label="Accent #${c}" data-acc="${c}" class="${(t.acc||ACCD[k].slice(1))===c?'on':''}" style="background:#${c}"></button>`).join('')+'</div>'
      +'<div class="glbl">Engine glow</div><div class="swatches">'+GLOWS.map(c=>`<button aria-label="Glow #${c}" data-glow="${c}" class="${t.glow===c?'on':''}" style="background:#${c}"></button>`).join('')+'</div>'}
   else if(gTab==='weapons'){h=WEAPONS.map(([id,n,d,cost])=>{const own=!!GAR.weapons[id],lk=!own&&(WGATE[id]||0)>CAR.mx;return`<div class="gitem${own?' own':''}"><b>${n}</b><p>${d}</p><button class="btn" data-weapon="${id}" ${own||lk?'disabled':''}>${own?'Owned':lk?'Reach '+PLANETS[WGATE[id]].n:cost.toLocaleString()+' cr'}</button></div>`}).join('')
-     +'<p class="glbl" style="margin-top:6px">Licences cover every craft. Pads only hand you weapons you own.</p>'}
-  else{const P2=PARTS[gTab],cur=t[gTab];h=P2.tiers.map(([n,d,cost],i)=>{const own=cur>i,next=cur===i,lk=!own&&i>CAR.mx;return`<div class="gitem${own?' own':''}"><b>${i+1}. ${n}</b><p>${d}</p><button class="btn" data-part="${gTab}" data-tier="${i+1}" ${own||!next||lk?'disabled':''}>${own?'Fitted':lk?'Reach '+PLANETS[i].n:next?cost.toLocaleString()+' cr':'Needs tier '+i}</button></div>`}).join('')
-     +'<p class="glbl" style="margin-top:6px">Parts belong to this craft. Five upgrades per section, each building on the last; a new tier goes on sale at each planet your career reaches.'+'</p>'}
+     +''}
+  else{const P2=PARTS[gTab],cur=t[gTab];h=P2.tiers.map(([n,d,cost],i)=>{const own=cur>i,next=cur===i,lk=!own&&i>CAR.mx;return`<div class="gitem${own?' own':''}"><b>${i+1}. ${n}</b>${['engine','handling','boost'].includes(gTab)?'':`<p>${d}</p>`}<button class="btn" data-part="${gTab}" data-tier="${i+1}" ${own||!next||lk?'disabled':''}>${own?'Fitted':lk?'Reach '+PLANETS[i].n:next?cost.toLocaleString()+' cr':'Needs tier '+i}</button></div>`}).join('')
+     }
   return h};
   /* every tab keeps the Handling tab's height: measure it, then fit the current tab into exactly that space */
   const L=$('gList');L.classList.remove('dense','dense2','roomy');L.style.height='';let H=0;for(const k of Object.keys(PARTS)){L.innerHTML=listOf(k);H=Math.max(H,L.scrollHeight)} /* the upgrade tabs set the size */
