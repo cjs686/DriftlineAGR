@@ -991,7 +991,7 @@ function applyPerks(o){const k={};o.vmax*=.84;o.acc*=.85;o.lat*=.88;o.turn*=.95;
   o.pk={...k};o.vmax*=Math.pow(1.03,k.thr||0);o.lat*=Math.pow(1.08,k.grip||0);o.shBonus=(o.shBonus||0)+(k.cell||0);
   o.chargeMul=(o.chargeMul||1)*Math.pow(1.15,k.qchg||0);o.padMul=1+.25*(k.burn||0);o.tethCD=2;o.tethT=0}
 const RWS=[['mine'],['pulse','mine'],['pulse','mine'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','seeker','wave'],['pulse','mine','seeker','wave','hook'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail','od'],['pulse','mine','seeker','wave','hook','rail','od','hunt']];
-const RW=()=>MODE==='career'?RWS[DIFF()]:WORDER;
+const RW=()=>MODE==='career'?(CAR.p===0&&CAR.race===1?RWS[DIFF()].filter(w=>w!=='mine'):RWS[DIFF()]):WORDER; // no rival mines in the very first career race
 const RPOOL=['thr','grip','cell','burn','qchg','hang','rico','echo','sense','scav','under']; // perks rivals can pick up
 function rollRivalPerks(){return[]}
 function rollRivalPerksOld(){const got=[];CAR.rperk=CAR.rperk||{};for(const [n] of RIVALS){if(Math.random()>.5)continue;const h=CAR.rperk[n]=CAR.rperk[n]||{};
@@ -2616,7 +2616,7 @@ rivHit(t,src);
   if(src===P)pop('Hit '+t.name+'!','#ff5050');spawnSparks(t.x,t.z,18);sfx('hit',14,t.x,t.z)}
 const MINES=[],mineBase=new THREE.MeshLambertMaterial({color:0x1a2a1c}),mineTop=new THREE.MeshBasicMaterial({color:0x3cff5a}),
   mineGlow=new THREE.SpriteMaterial({map:blobTex,color:0x3cff5a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),
-  mineGeo=new THREE.CylinderGeometry(.6,.75,.28,10),mineCap=new THREE.CylinderGeometry(.28,.28,.12,8);let mineId=0;
+  mineGeo=new THREE.CylinderGeometry(.6,.75,.28,10),mineCap=new THREE.CylinderGeometry(.28,.28,.12,8);let mineId=0,AIMINE=0;
 function dropAll(o){const n=Math.max(1,o.ammo||1);dropMine(o,0);o.mineQ=n-1;o.mineI=1;o.mineT=.5;o.ammo=0;o.weapon=null} /* one swipe: the mines roll off the back one every half second */
 const lyr=o=>(o.flipK||0)>.5?1:0,lyY=(cl,h)=>cl?FLIPH-h:h;
 function rampT(g,t){const J=g&&g.jump;if(!J||!(J.h>0))return 0;if(t>=J.r0&&t<J.r1)return J.h*(t-J.r0)/(J.r1-J.r0)+(J.h>2?.25:0);const e=J.g1>J.r1?J.g1:J.r1+30;if(t>=J.r1&&t<e)return J.h*(1-(t-J.r1)/(e-J.r1));return 0} // height of a jump ramp (and the glide down across its gap) at t metres along the segment
@@ -2720,7 +2720,7 @@ function updateShots(dt){soloFrame(dt);burstFrame(dt);
   if(P.regen&&st==='race'&&P.shieldHP<SHMAX(P)&&clock-(P.lastHit||0)>(P.regenT||20)&&clock-(P.regenAt||0)>(P.regenT||20)){P.shieldHP++;P.regenAt=clock;pop('Shield regenerated','#5ab8ff')}
   for(const o of RACERS)if(o.reserve&&!o.weapon&&!(o.lockT>0)&&st==='race'){const r=o.reserve;o.reserve=null;giveWeapon(o,r)} // Twinhull loads its reserve
   // rivals' landmines: 3 s after pickup, three mines roll off the back
-  if(st==='race')for(const o of AIS)if(o.weapon==='mine'&&o.fireCD<=0&&!o.dead){dropAll(o);if(PK(o,'echo'))echoLater(o,dropMine);o.fireCD=.4}
+  if(st==='race')for(const o of AIS)if(o.weapon==='mine'&&o.fireCD<=0&&!o.dead&&clock>=AIMINE){dropAll(o);if(PK(o,'echo'))echoLater(o,dropMine);o.fireCD=.4;AIMINE=clock+5} // one rival mine drop every 5 s at most
   // rivals shoot at whoever is close ahead and lined up
   if(st==='race')for(const o of AIS){if(o.weapon!=='pulse'||o.fireCD>0||o.done)continue;
     for(const t of RACERS){if(t===o||t.done)continue;const d=ahead(t.s,o.s);if(d<6||d>55)continue;
