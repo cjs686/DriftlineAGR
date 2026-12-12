@@ -291,7 +291,7 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
     <text class="spg" x="85" y="108" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="10" letter-spacing="7" fill="#7a808a">GAMES</text>
     <path class="spr1" d="M84 118 H124" stroke="#ff4a1a" stroke-width="3"/><path class="spr2" d="M128 118 H160" stroke="#7a808a" stroke-width="1"/>
   </svg>
-  <div class="spcred"><span>MUSIC BY:</span><b>CHRIS STUBBS</b></div>
+  <div class="spcred"><span>MUSIC BY:</span><b>CHRIS STUBBS</b></div><div class="sptap">Tap to start</div>
 </div>
 <style>
 #splash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(#24282e,#14161a);transition:opacity 1s;cursor:pointer}
@@ -299,9 +299,10 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
 #splash svg{width:min(78vw,420px);height:auto;overflow:visible;opacity:0;animation:spFade 2s forwards} /* logo: fade in 2 s, hold 2 s, fade out 2 s; then the menu fades in over 1 s */
 #splash .spcred{position:absolute;left:0;right:0;bottom:max(9vh,40px);text-align:center;font-family:'Chakra Petch',sans-serif;opacity:0;animation:spFade 2s forwards}#splash .spcred span{display:block;font-size:11px;font-weight:700;letter-spacing:4px;color:#7a808a}#splash .spcred b{display:block;margin-top:6px;font-family:Orbitron,sans-serif;font-size:15px;font-weight:700;letter-spacing:3px;color:#f2f2f2}
 #splash.lo svg,#splash.lo .spcred{animation:spOut 2s forwards}#splash.skip svg,#splash.skip .spcred{animation-duration:.3s}#splash.skip{transition-duration:.4s}
+#splash .sptap{position:absolute;left:0;right:0;bottom:max(20vh,120px);text-align:center;font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.32em;color:#e9e6df;text-transform:uppercase;opacity:0;transition:opacity .6s;pointer-events:none}#splash.tap .sptap{opacity:1;animation:spTap 1.6s ease-in-out .6s infinite}@keyframes spTap{50%{opacity:.35}}#splash.lo .sptap{opacity:0;animation:none}
 @keyframes spFade{to{opacity:1}}@keyframes spOut{from{opacity:1}to{opacity:0}}
 </style>
-<script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const go=()=>{if(t&&l)hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(hide,10000);sp.addEventListener('click',()=>hide(true))} /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
+<script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const locked=()=>!window.__audioLocked||window.__audioLocked();const go=()=>{if(!(t&&l)||gone)return;if(locked())sp.classList.add('tap');else hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(()=>{if(!locked())hide();else{t=l=true;go()}},10000);sp.addEventListener('click',()=>{try{window.__unlock&&window.__unlock()}catch(e){}hide(true)})} /* phones keep sound locked until a tap: then the splash waits on 'Tap to start' */ /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
 <div class="vig"></div>
 <div class="grain" id="grain"></div>
 <div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="grain"></div><div class="hud hide" id="hud">
@@ -4138,7 +4139,7 @@ const CCAPS=[{who:'Channel 9 · open band',txt:'The boom ended. The foundries we
 const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+2*CBAR,k:'surge_3'}];
 (function cineDom(){const st=document.createElement('style');st.textContent=`
 body.cineOn #pop,body.cineOn #rTalk{display:none!important}
-#cine{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}#cine.on{display:block}
+#cine{position:fixed;inset:0;z-index:400;pointer-events:none;display:none}#cine.on{display:block}
 #cine .bar{position:absolute;left:0;right:0;height:7vh;background:#000}#cine .bar.t{top:0}#cine .bar.b{bottom:0}
 #cineFade{position:absolute;inset:0;background:#000;opacity:1}
 #cineCap{position:absolute;left:0;right:0;bottom:calc(7vh + 18px);display:flex;justify-content:center;padding:0 18px}
@@ -4159,10 +4160,13 @@ function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,c
   stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
   const c=AU.ctx;if(c&&c.state==='running'){if(!AU.th&&AU.thBuf){const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);src.start(c.currentTime+.05);AU.th={src,g,t0:c.currentTime+.05}}
     if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true}}} // the theme keeps playing; the shots start on its next bar line
-function cineEnd(){if(!CINE.on)return;CINE.on=false;$('cine').classList.remove('on');document.body.classList.remove('cineOn');
-  const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}} // the music carries on into the menu
+function cineEnd(){if(!CINE.on)return;CINE.on=false;const cv=$('cine'),f=$('cineFade');$('cineBox').classList.remove('on');$('cineTitle').style.opacity=0;$('cineSkip').style.display='none';f.style.transition='none';f.style.opacity=1;
+  setTimeout(()=>{const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}document.body.classList.remove('cineOn'); // swap to the menu while the screen is black
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition='opacity .8s';cv.style.opacity=0;setTimeout(()=>{cv.classList.remove('on');cv.style.transition='';cv.style.opacity='';f.style.transition='';$('cineSkip').style.display=''},850)}))},40)} // then fade up on the menu; the music carries on
+window.__audioLocked=()=>!(AU.ctx&&AU.ctx.state==='running');window.__unlock=()=>{audioInit();if(AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})};
 function cineReady(){return !!(AU.ctx&&AU.ctx.state==='running'&&AU.thBuf&&SAMP.cb)}
 function cineGo(){if(CINE.on||st!=='menu')return;if(cineReady()){cineStart();return}
+  if(AU.ctx&&(AU.ctx.state==='running'||navigator.userActivation&&navigator.userActivation.hasBeenActive)){$('cine').classList.add('on');$('cineFade').style.opacity=1;$('cineSkip').style.display='none';show(null);const t0=performance.now();const w=()=>{try{themeTick()}catch(e){}if(cineReady()||performance.now()-t0>3500){$('cineSkip').style.display='';cineStart()}else setTimeout(w,80)};w();return} // sound is unlocked: hold on black a moment while the theme and radio load
   // phones keep sound locked until the first tap: hold on black with 'Tap to start', then wait for the theme and radio to load
   const g=$('cineGate');$('cine').classList.add('on');$('cineFade').style.opacity=1;$('cineSkip').style.display='none';g.classList.add('on');show(null);
   g.onclick=()=>{g.onclick=null;g.querySelector('span').textContent='';audioInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}const t0=performance.now();
