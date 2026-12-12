@@ -101,6 +101,7 @@ button{font:inherit;color:inherit}
 .qnav{pointer-events:none;position:absolute;left:0;right:0;top:46%;display:flex;justify-content:space-between;align-items:center;padding:0 10px}
 .qnav button{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(6,6,12,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 0 3px}
 .qnav button:active{transform:scale(.94)}.qhead .qpips{display:flex;gap:6px;margin:0 0 8px;min-height:0}.qpips i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}.qpips i.on{background:#fff}
+@keyframes ldp{0%,100%{opacity:.15}50%{opacity:1}}.ldp{animation:ldp 1.4s ease-in-out infinite}
 #tour{justify-content:space-between;padding:0;background:#030308}.tsol{background:none;flex:1;display:flex;flex-direction:column;justify-content:center}
 #tsolar{display:block;width:100%;max-width:520px;margin:0 auto}#tsolar.zoomed text{display:none!important}#tsolar text{font:700 10px 'Barlow Condensed',sans-serif;letter-spacing:.08em;fill:#ece8df;text-transform:uppercase}
 .qhead .tq{font-size:14px;color:#ece8df;font-style:italic;margin-top:8px;line-height:1.45}.qhead .tq:empty{display:none}
@@ -3132,7 +3133,7 @@ const HOWD=[
   if(on){hStreaks(x,W/2,py,'#ffb040',7,30);hLabel(x,W,'BOOST!','#ffb040')}hShip(x,W/2,py,0,HC.me)}];
 /* ---------- tutorial: one demo race that stops at each mechanic and waits for the input it teaches ---------- */
 var TUT=null;
-function startTutorial(){MODE='tut';PREV.on=false;$('chT').textContent='Loading';$('chS').textContent='';$('chCards').innerHTML='';show('choose');st='choose';
+function startTutorial(){MODE='tut';PREV.on=false;$('chT').textContent='Loading';$('chT').classList.add('ldp');$('chBack').hidden=true;$('chS').textContent='';$('chCards').innerHTML='';show('choose');st='choose';
   setTimeout(()=>{setTrack(0,mapTrack(0,0));setClass(pick);reset();LAPS=3;tutInit();startCountdown()},30)}
 function tutInit(){const n=segs.length,cs=[];for(let k=0;k<n;k++){const g=segs[k];if(g.arc&&!segs[(k-1+n)%n].arc){const cr=g.ux*g.next.uz-g.uz*g.next.ux;cs.push({s:g.s0,dir:cr>0?1:-1})}}
   const c=AIS[0];for(const o of AIS){o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false} // empty track until the drafting lesson
@@ -3486,9 +3487,9 @@ $('pkCards').onclick=e=>{const b=e.target.closest('.pkc');if(!b||st!=='pick')ret
   sfx('pickup');CAR.offer=null;saveCar();toHub();pop(PERK[id][1],RARC[PERK[id][2]])};
 const TWIST=[['Standard','#c8c8c8',''],['Hard','#ff6a4a','More hairpins, narrower road · +25% credits and points'],['Bonus','#ff4fd8','Extra jump and pad chain · rivals get a free perk']];
 const MECH={7:'Crystal arches · prism gates',6:'Mag-lock grip sections',0:'',1:'Speed rivers',2:'Mag walls',3:'Ceiling flips · tube corners',4:'Ice sheets · half-pipe corners',5:'Fire vents · magma line'};
-function toChoose(){const th=MODE==='career'?PLANETS[CAR.p].t:TR;$('chT').textContent='Loading';$('chS').textContent='';$('chCards').innerHTML='';show('choose');st='choose';
+function toChoose(){const th=MODE==='career'?PLANETS[CAR.p].t:TR;$('chT').textContent='Loading';$('chT').classList.add('ldp');$('chBack').hidden=true;$('chS').textContent='';$('chCards').innerHTML='';show('choose');st='choose';
   setTimeout(()=>{const c=mapTrack(th,mapIdx());setTrack(th,c);if(MODE==='career'){CAR.last={th:c.th,seed:c.seed,opt:0};saveCar();setClass(pick);applyPerks(P)}if(TT&&MODE!=='career')LAPS=1;reset();startCountdown()},30)} // one fresh track every race: no route picking
-function drawChoose(th){const pk=PERKG();$('chT').textContent='Choose your track';$('chS').textContent=(MODE==='career'?PLANETS[CAR.p].n+' · ':'')+THEMES[th].name+(MECH[th]?' · '+MECH[th]:'');
+function drawChoose(th){const pk=PERKG();$('chT').textContent='Choose your track';$('chT').classList.remove('ldp');$('chBack').hidden=false;$('chS').textContent=(MODE==='career'?PLANETS[CAR.p].n+' · ':'')+THEMES[th].name+(MECH[th]?' · '+MECH[th]:'');
   $('chCards').innerHTML=CHOICES.map((c,i)=>{const tw=c.rematch?['Rematch','#7fe8ff','Last race\'s track again']:TWIST[c.opt],tags=[c.hp+' hairpin'+(c.hp===1?'':'s'),c.sharp+' sharp corners',c.forks+' forks'+(c.genp.secret?' + secret':''),c.jumps?c.jumps+' jump'+(c.jumps>1?'s':''):'',c.loop.len?'loop':'',Math.round(c.Lm)+' m lap',c.genp.wild?'wildcard: '+c.genp.wild:''].filter(Boolean).join(' · ');
     return`<button class="chc ${c.opt===1&&!c.rematch?'hard':c.opt===2?'bonus':''}" data-i="${i}"><canvas width="236" height="192"></canvas><span><span class="tw" style="color:${tw[1]}">${tw[0]}</span><b>Route ${'ABC'[i]}</b><span class="tg">${tags}${tw[2]?'<br>'+tw[2]:''}</span></span></button>`}).join('')
     +(pk.scout?'<div class="chscout">Scout: '+AIS.map(o=>{const k=Object.keys((CAR.rperk||{})[o.name]||{});return o.name+(k.length?' ('+k.map(id=>PERK[id][1]).join(', ')+')':'')}).join(' · ')+'</div>':'');
