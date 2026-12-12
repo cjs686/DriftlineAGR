@@ -2829,8 +2829,8 @@ const SONGS=[ // intro bars play once on the grid (3-2-1 over its last bars, GO 
   {url:'music/running-back-to-you.mp3',title:'Running Back to You · Chris Stubbs',bpm:120,intro:4,end:52,vol:.95},  // 60 bars; 53-60 outro left out
   {url:'music/loca-v2.mp3',title:'Loca · Chris Stubbs',bpm:128,intro:4,end:56,vol:.7},
   {url:'music/infrared-v2.mp3',title:'Infrared · Chris Stubbs',bpm:180,intro:4,end:116,vol:.66},  // 116 bars, loops to the very end
-  {url:'music/up-in-the-mountain-v2.mp3',title:'Up in the Mountain · Chris Stubbs',bpm:155,intro:4,end:108,vol:.61},  // 108 bars at 155, loops to the very end
-  {url:'music/into-the-night.mp3',title:'Into the Night · Chris Stubbs',bpm:134,intro:4,end:76,vol:.89}];  // 76 bars at 134, loops to the very end
+  {url:'music/up-in-the-mountain-v2.mp3',title:'Up in the Mountain · Chris Stubbs',bpm:155,intro:4,end:108,vol:.61}];  // 108 bars at 155, loops to the very end
+  // out of rotation for now: {url:'music/into-the-night.mp3',title:'Into the Night · Chris Stubbs',bpm:134,intro:4,end:76,vol:.89}  // 76 bars at 134, loops to the very end
 const TRACKS=SONGS;
 for(const m of SONGS){try{m.ab=fetch(m.url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}catch(e){m.ab=Promise.resolve(null)}}
 // shuffle bag: every song plays once, in random order, before any repeats; carried across races, worlds and sessions
