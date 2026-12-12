@@ -3566,7 +3566,7 @@ function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Se
   $('hSkip').style.display='none'; /* the skip-a-world test shortcut stays hidden */
   $('hGo').textContent=CAR.champ?'New career':isDuel()?'Duel':'Race';careerLabel()}
 function freshCareer(){CAR=newCareer(0);CAR.craft=pick;CAR.cores=3;CAR.song1=true;saveCar();firstSongBag(); // a new career wipes the garage: parts, weapon licences and credits go back to the start; paint stays
-  GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);toTour({f:-1,t:0})}
+  GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);cineStart(()=>{MODE='career';TT=false;setClass(CAR.craft??pick);toTour({f:-1,t:0})})} /* a new career opens with the cutscene, then the trip to Kessler Prime */
 $('hSkip').onclick=()=>{if(CAR.champ)return;const ch=champ(),wp=CAR.p;CAR.cores=3;CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.dv=0;CAR.perks={};CAR.purse=0;CAR.rperk={};CAR.offer=null; /* test shortcut: as if you just beat this planet's champion */
   let tr;if(CAR.p<PLANETS.length-1){CAR.p++;CAR.mx=Math.max(CAR.mx,CAR.p);CAR.ban=ch.n+': "'+ch.win+'"  Welcome to '+PLANETS[CAR.p].n+': new parts are on sale in the hangar.';tr={f:wp,t:CAR.p,w:ch.win,wn:ch.n}}
   else{CAR.champ=true;CAR.ban=ch.n+': "'+ch.win+'"  You are the system champion.';tr={f:wp,t:wp,end:1,w:ch.win,wn:ch.n}}
@@ -4126,7 +4126,63 @@ function governor(iv){FI[fiN++%90]=iv;if(fiN<90)return;govT+=iv;if(govT<1000)ret
   if((med>base*1.25||slow>base*1.9)&&px>PXMIN){px=Math.max(PXMIN,+(px-.25).toFixed(2));R.setPixelRatio(px);govCalm=0;govHold=8;return}
   if(govHold>0){govHold--;return}
   if(med<=base*1.08&&slow<base*1.35){if(++govCalm>=5&&px<PXMAX){px=Math.min(PXMAX,+(px+.25).toFixed(2));R.setPixelRatio(px);govCalm=0;govHold=4}}else govCalm=0}
-function frame(now){const iv=now-lastT,dt=Math.min(.033,iv/1000);lastT=now;if(st==='tour'||st==='hub')portTick(dt);if(SETA.length)spTick(now*.001);if(iv>0&&iv<250&&!document.hidden)governor(iv);if(prebuildI<chunks.length&&st!=='race')prebuild(4);requestAnimationFrame(frame);try{if(FX.stop>0){FX.stop--;R.render(S,cam)}else{fxSync();if(st==='victory')vicTick(dt);if(!PAUSED)tutTick(dt);if(!PAUSED&&!(TUT&&TUT.freeze))update(dt);R.render(S,cam)}}catch(e){console.error(e)}} /* schedule first: one bad frame must never freeze the game */
+// ---------- CAREER OPENING CUTSCENE plays when a new career starts: one live-race shot per line, each 4 bars of the menu theme ----------
+const CINE={on:false,t:0,i:-1,cap:-1,cue:0,src:null,t0:0,inT:0};
+const CBAR=2.0,CSHOT=4*CBAR; // menu theme: 120 bpm, so a bar is 2 s and a shot is 8 s
+const CSHOTS=[{w:0,m:3,cam:'front'},{w:1,m:1,cam:'chase'},{w:4,m:1,cam:'chase'},{w:0,m:2,cam:'hero'}];
+const CDUR=CSHOTS.length*CSHOT;
+const CCAPS=[{who:'Channel 9 · open band',txt:'The boom ended. The foundries went dark.'},
+  {who:'Channel 9 · open band',txt:'Now we race the old service lines for salvage.'},
+  {who:'Channel 9 · open band',txt:'Only eight worlds still burn in the dark.'},
+  {who:'Channel 9 · you',txt:'Nobody knows your name. But they will.'}];
+const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+2*CBAR,k:'surge_3'}];
+(function cineDom(){const st=document.createElement('style');st.textContent=`
+body.cineOn #pop,body.cineOn #rTalk{display:none!important}
+#cine{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}#cine.on{display:block}
+#cine .bar{position:absolute;left:0;right:0;height:7vh;background:#000}#cine .bar.t{top:0}#cine .bar.b{bottom:0}
+#cineFade{position:absolute;inset:0;background:#000;opacity:1}
+#cineCap{position:absolute;left:0;right:0;bottom:calc(7vh + 18px);display:flex;justify-content:center;padding:0 18px}
+#cineCap .box{max-width:560px;background:rgba(8,9,12,.72);border-left:3px solid var(--sig,#ff4a1a);padding:9px 13px 10px;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+#cineCap .box.on{opacity:1;transform:none}
+#cineWho{font:700 10px 'Chakra Petch',sans-serif;letter-spacing:.22em;color:#ff4a1a;text-transform:uppercase;margin-bottom:3px}
+#cineTxt{font:600 16px/1.35 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e9e6df;min-height:1.35em}
+#cineTxt i{display:inline-block;width:.5em;height:1em;background:#e9e6df;vertical-align:-2px;margin-left:2px;animation:cbl .6s steps(1) infinite}@keyframes cbl{50%{opacity:0}}
+#cineTitle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#cineTitle h1{margin:0;font:800 min(15vw,92px) 'Orbitron',sans-serif;letter-spacing:.04em;color:#f2efe8;text-shadow:0 0 30px rgba(255,74,26,.55)}
+#cineTitle div{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.24em;color:#ff4a1a;margin-top:8px;text-transform:uppercase}
+#cineSkip{position:absolute;right:14px;top:calc(7vh + 10px);pointer-events:auto;background:rgba(0,0,0,.45);color:#e9e6df;border:1px solid rgba(255,255,255,.25);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.2em;padding:7px 12px}`;
+  document.head.appendChild(st);const d=document.createElement('div');d.id='cine';
+  d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1></div><button id="cineSkip">Skip ›</button>';
+  document.body.appendChild(d);d.querySelector('#cineSkip').onclick=e=>{e.stopPropagation();cineEnd()}})();
+function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,src:null,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
+  stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
+  const c=AU.ctx;if(c&&AU.thBuf){AU.thHold=c.currentTime+CDUR+5;if(AU.th){const k=AU.th;AU.th=null;try{k.g.gain.cancelScheduledValues(c.currentTime);k.g.gain.setValueAtTime(0,c.currentTime);k.src.stop(c.currentTime+.05)}catch(e){}}
+    const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);CINE.t0=c.currentTime+.15;src.start(CINE.t0);CINE.src={src,g}}} // the theme restarts from its first bar so the cuts land on the music
+function cineEnd(){if(!CINE.on)return;CINE.on=false;$('cine').classList.remove('on');document.body.classList.remove('cineOn');
+  const c=AU.ctx;if(CINE.src&&c){const k=CINE.src;k.g.gain.cancelScheduledValues(c.currentTime);k.g.gain.setValueAtTime(k.g.gain.value,c.currentTime);k.g.gain.linearRampToValueAtTime(0,c.currentTime+.8);setTimeout(()=>{try{k.src.stop()}catch(e){}},900);CINE.src=null}
+  if(c)AU.thHold=c.currentTime+.9;const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}}
+function cineLoad(k){const sh=CSHOTS[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
+const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
+function cineCam(){const sh=CSHOTS[CINE.i];if(!sh)return;const k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT)),e=k*k*(3-2*k);
+  const tg=P,tp=tg.mesh?tg.mesh.position:_cv.set(tg.x,0,tg.z); /* the world streams in around P, so every shot follows P through the pack */
+  if(sh.cam==='front'){const F=frameAt(tg.s+18-10*e,_cF);cam.position.copy(F.C).addScaledVector(F.U,2.2+1.2*e).addScaledVector(F.N,-3.5+7*e);cam.lookAt(tp)}
+  else if(sh.cam==='chase'){const F=frameAt(tg.s-10,_cF),G=frameAt(tg.s+28,_cG);cam.position.copy(F.C).addScaledVector(F.U,2.6).addScaledVector(F.N,3.2*Math.sin(CINE.t*.6));cam.lookAt(G.C.addScaledVector(G.U,1.2))}
+  else{const F=frameAt(tg.s-(6+5*e),_cF),G=frameAt(tg.s+26,_cG);cam.position.copy(F.C).addScaledVector(F.U,2+1.4*e).addScaledVector(F.N,latOf(P,segs[P.ci])*.8);cam.lookAt(G.C.addScaledVector(G.U,1));if(CINE.t>3*CSHOT+2*CBAR)P.boost=Math.max(P.boost||0,.5)}
+  cam.fov=innerWidth<innerHeight?72:60;cam.updateProjectionMatrix()}
+function cineTick(dt){ // runs after update(), before the frame is drawn
+  if(!CINE.on)return;const c=AU.ctx;CINE.t=CINE.src&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t+dt; // the music is the clock
+  if(CINE.t>=CDUR){cineEnd();return}
+  const want=Math.floor(CINE.t/CSHOT);
+  if(want!==CINE.i){CINE.i=want;cineLoad(want);CINE.inT=CINE.src&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t} // loads under black: the previous shot has just faded out
+  while(CINE.cue<CCUES.length&&CINE.t>=CCUES[CINE.cue].t){uiSamp(CCUES[CINE.cue].k,1.1);CINE.cue++}
+  cineCam();
+  const lt=CINE.t-CINE.i*CSHOT,fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>CSHOT-.5?(lt-(CSHOT-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
+  const ci=lt>.8&&lt<CSHOT-.7?CINE.i:-1,box=$('cineBox');
+  if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CCAPS[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
+  if(ci>=0){const cc=CCAPS[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/1.6))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
+  const T0=3*CSHOT+2*CBAR+.1,tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CDUR-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
+
+function frame(now){const iv=now-lastT,dt=Math.min(.033,iv/1000);lastT=now;if(st==='tour'||st==='hub')portTick(dt);if(SETA.length)spTick(now*.001);if(iv>0&&iv<250&&!document.hidden)governor(iv);if(prebuildI<chunks.length&&st!=='race')prebuild(4);requestAnimationFrame(frame);try{if(FX.stop>0){FX.stop--;R.render(S,cam)}else{fxSync();if(st==='victory')vicTick(dt);if(!PAUSED)tutTick(dt);if(!PAUSED&&!(TUT&&TUT.freeze))update(dt);cineTick(dt);R.render(S,cam)}}catch(e){console.error(e)}} /* schedule first: one bad frame must never freeze the game */
 requestAnimationFrame(frame);
 }
 }
