@@ -1603,7 +1603,7 @@ function buildFrames(){
   const A=flatAt(LOOP.s0),T0=new V3(A.ux,0,A.uz),N0=new V3(A.nx,0,A.nz),LN=LOOP.n||1,Rl=LOOP.len/(2*Math.PI*LN); /* LN loops back to back */
   const s1=LOOP.s0+LOOP.len,Dend=N0.clone().multiplyScalar(LOOP.shift).addScaledVector(T0,-LOOP.len),c=new V3();
   for(let i=0;i<n;i++){const s=i*ds,f=fl[i];
-    if(inLoop(s)){const u=ahead(s,LOOP.s0)/LOOP.len,th=u*2*Math.PI*LN;c.set(A.x,Hs(LOOP.s0),A.z).addScaledVector(T0,Rl*Math.sin(th)).addScaledVector(UPV,Rl*(1-Math.cos(th))).addScaledVector(N0,LOOP.shift*u*u*(3-2*u))}
+    if(inLoop(s)){const u=ahead(s,LOOP.s0)/LOOP.len,th=u*2*Math.PI*LN;const sm=u*u*(3-2*u),h0=Hs(LOOP.s0);c.set(A.x,h0+(Hz(s1)-h0)*sm,A.z).addScaledVector(T0,Rl*Math.sin(th)).addScaledVector(UPV,Rl*(1-Math.cos(th))).addScaledVector(N0,LOOP.shift*sm)} /* the loop's base climbs with the road's grade, so it exits level with the road beyond (no step on a sloping approach) */
     else{const k=LOOP.len?1-ahead(s,s1)/(Ltot-LOOP.len):0;c.set(f.x,Hz(s),f.z).addScaledVector(Dend,Math.max(0,k))}
     FR.C[i*3]=c.x;FR.C[i*3+1]=c.y;FR.C[i*3+2]=c.z}
   const t=new V3(),u=new V3(),nn=new V3(),p=new V3(),q=new V3();
