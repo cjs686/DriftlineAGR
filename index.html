@@ -4150,9 +4150,10 @@ body.cineOn #pop,body.cineOn #rTalk{display:none!important}
 #cineTitle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
 #cineTitle h1{margin:0;font:800 min(15vw,92px) 'Orbitron',sans-serif;letter-spacing:.04em;color:#f2efe8;text-shadow:0 0 30px rgba(255,74,26,.55)}
 #cineTitle div{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.24em;color:#ff4a1a;margin-top:8px;text-transform:uppercase}
+#cineGate{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.32em;color:#e9e6df;text-transform:uppercase}#cineGate.on{display:flex}#cineGate span{animation:cgp 1.6s ease-in-out infinite}@keyframes cgp{50%{opacity:.35}}
 #cineSkip{position:absolute;right:14px;top:calc(7vh + 10px);pointer-events:auto;background:rgba(0,0,0,.45);color:#e9e6df;border:1px solid rgba(255,255,255,.25);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.2em;padding:7px 12px}`;
   document.head.appendChild(st);const d=document.createElement('div');d.id='cine';
-  d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1><div>Anti-gravity racing</div></div><button id="cineSkip">Skip ›</button>';
+  d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1><div>Anti-gravity racing</div></div><button id="cineSkip">Skip ›</button><div id="cineGate"><span>Tap to start</span></div>';
   document.body.appendChild(d);d.querySelector('#cineSkip').onclick=e=>{e.stopPropagation();cineEnd()}})();
 function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
@@ -4160,7 +4161,13 @@ function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,c
     if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true}}} // the theme keeps playing; the shots start on its next bar line
 function cineEnd(){if(!CINE.on)return;CINE.on=false;$('cine').classList.remove('on');document.body.classList.remove('cineOn');
   const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}} // the music carries on into the menu
-addEventListener('splashout',()=>{if(st==='menu'&&!CINE.on)cineStart()},{once:true}); // the opening plays between the splash and the main menu
+function cineReady(){return !!(AU.ctx&&AU.ctx.state==='running'&&AU.thBuf&&SAMP.cb)}
+function cineGo(){if(CINE.on||st!=='menu')return;if(cineReady()){cineStart();return}
+  // phones keep sound locked until the first tap: hold on black with 'Tap to start', then wait for the theme and radio to load
+  const g=$('cineGate');$('cine').classList.add('on');$('cineFade').style.opacity=1;$('cineSkip').style.display='none';g.classList.add('on');show(null);
+  g.onclick=()=>{g.onclick=null;g.querySelector('span').textContent='';audioInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}const t0=performance.now();
+    const wait=()=>{try{themeTick()}catch(e){}if(cineReady()||performance.now()-t0>3500){g.classList.remove('on');$('cineSkip').style.display='';cineStart()}else setTimeout(wait,80)};wait()}}
+addEventListener('splashout',()=>cineGo(),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSHOTS[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
 function cineCam(){const sh=CSHOTS[CINE.i];if(!sh)return;const k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT)),e=k*k*(3-2*k);
