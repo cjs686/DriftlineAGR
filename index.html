@@ -1275,7 +1275,7 @@ function baseH(x){let h=Hs(x);for(const k of KICKS){const d=ahead(x,k.s0);if(d<k
 function Hz(x){let h=baseH(x);for(const w of JW){const d=ahead(x,w.a-40),len=w.b-w.a;if(d<len+80){const k=d<40?smooth(d/40):d<40+len?1:1-smooth((d-40-len)/40);h+=(w.h-h)*k}} // the ground under every jump is held level
   for(const o of STEPS)if(o.drop)h+=stepH(o,x);return h}
 const hAtS=x=>{x=((x%Ltot)+Ltot)%Ltot;const q=x/FR.ds,i=Math.floor(q)%FR.n,j=(i+1)%FR.n,f=q-Math.floor(q);return FR.C[i*3+1]+(FR.C[j*3+1]-FR.C[i*3+1])*f};
-function crestLift(o,vf){if(o.onSc||o.flipK>.05||vf<16||o.wet)return false;const x=o.s;if(inLoop(x)||inLoop(x+8)||rollAt(x)||rollAt(x+10)||rollAt(x-10))return false;
+function crestLift(o,vf){if(TR!==3)return false; /* only the orbit station throws you off crests; everywhere else the craft hug the deck and only ramps launch */if(o.onSc||o.flipK>.05||vf<16||o.wet)return false;const x=o.s;if(inLoop(x)||inLoop(x+8)||rollAt(x)||rollAt(x+10)||rollAt(x-10))return false;
   const y0=hAtS(x-3),y1=hAtS(x),y2=hAtS(x+3),k=(y0-2*y1+y2)/9;if(-k*vf*vf<GRAV*(MAPF.crest||4))return false; /* hover grip holds you over most crests */ // the deck drops away faster than gravity can follow
   o.air=true;o.vy=vf*(y2-y0)/6;o.y=0;o.airT=0;o.crestAir=true;return true}
 function buildCircuit(){JZ=[];
