@@ -575,7 +575,7 @@ const WCYC=[0,1,2].map(()=>{const A={transparent:true,blending:THREE.AdditiveBle
 const _wc1=new THREE.Color(),_wc2=new THREE.Color();
 const RAMP_TOP=new THREE.MeshBasicMaterial({map:rampPadTex,color:0xffd23a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
 const JUMP_SIGN=new THREE.MeshBasicMaterial({map:tex(cv(512,96,(g,w,h)=>{g.fillStyle='rgba(10,8,6,.85)';g.fillRect(0,0,w,h);for(let x=0;x<70;x+=14){g.fillStyle='#e8c21a';g.fillRect(x,0,7,h);g.fillRect(w-x-7,0,7,h)}
-  g.font='bold 60px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd23a';g.fillText('▲ JUMP ▲',w/2,h/2+3)})),side:THREE.DoubleSide});
+  /* no words on signs */})),side:THREE.DoubleSide});
 const lockTex=tex(cv(128,128,(g,w,h)=>{g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.arc(64,64,44,0,7);g.stroke();g.lineWidth=9;
   for(let k=0;k<4;k++){const a=k*Math.PI/2;g.beginPath();g.moveTo(64+Math.cos(a)*30,64+Math.sin(a)*30);g.lineTo(64+Math.cos(a)*60,64+Math.sin(a)*60);g.stroke()}
   g.lineWidth=4;g.beginPath();g.arc(64,64,14,0,7);g.stroke()}));
@@ -2085,7 +2085,7 @@ function updateHazards(dt){
 const rockGeo=new THREE.DodecahedronGeometry(1.25,0);
 function dropRock(x,z,seg,lat){sfx('whistle',x,z);const base=map3(x,z,0,seg,new V3()),m=mesh(rockGeo,M.rock,base.x,base.y+20,base.z,true,true);m.rotation.set(rnd(0,3),rnd(0,3),0);S.add(m);
   const ring=mesh(PL(3.2,3.2),M.warnRing,base.x,base.y+.08,base.z);ring.rotation.x=-Math.PI/2;S.add(ring);rocks.push({x,z,seg,lat,base,mesh:m,ring,t:0,active:false,hit:false})}
-const scText={};function scSign(cost){const k=cost<1?'half':'full';if(!scText[k])scText[k]=new THREE.MeshBasicMaterial({map:tex(cv(256,64,(g,w,h)=>{g.fillStyle='rgba(255,255,255,.9)';g.font='bold 30px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(cost<1?'SHORTCUT  ½':'SHORTCUT  FULL',w/2,h/2)})),transparent:true,opacity:.75});return scText[k]}
+const scText={};function scSign(cost){const k=cost<1?'half':'full';if(!scText[k])scText[k]=new THREE.MeshBasicMaterial({map:tex(cv(256,64,(g,w,h)=>{/* no words on signs */})),transparent:true,opacity:.75});return scText[k]}
 function buildShortcutMeshes(sc){
   const mats=BM[sc.biome],g=new THREE.Group(),ghost=new THREE.Group(),W=sc.w0,n=Math.max(1,Math.round(sc.L/T)),st=sc.L/n;
   const gm=new THREE.MeshBasicMaterial({color:mats.rail.color,opacity:.16,...ADD});sc.gm=gm;
@@ -2546,7 +2546,7 @@ function huntFrame(dt){for(let i=HUNTS.length-1;i>=0;i--){const h=HUNTS[i];h.lif
     let hit=false;if(h.t){const d=ahead(h.t.s,h.s),ts=Math.hypot(h.t.vx,h.t.vz);h.v=ts+Math.max(18,Math.min(90,d*.3));h.s+=h.v*dt;const tl=latOf(h.t,segs[h.t.ci]);h.lat+=(tl-h.lat)*Math.min(1,dt*(d<40?6:1.5));
       if(h.t===P&&!h.warn&&d<90){h.warn=true;pop('Hunter closing in!','#ffc83a');sfx('lockTick')}
       if(d<2.5||d>Ltot-6)hit=true}else h.s+=(h.v+25)*dt;
-    const F=frameAt(h.s,_FK),hy=h.t?Math.min(3.2,Math.max(.4,ahead(h.t.s,h.s)*.08)):1.5;h.m.position.copy(F.C).addScaledVector(F.N,h.lat).addScaledVector(F.U,hy+.4);h.m.quaternion.setFromUnitVectors(_xAx,F.T);
+    const F=frameAt(h.s,_FK),hy=h.t?Math.min(3.2,Math.max(.4,ahead(h.t.s,h.s)*.08)):1.5;let hr=0;{const g=segs.find(g=>h.s>=g.s0&&h.s<g.s0+g.L);if(g)hr=rampT(g,h.s-g.s0)}h.m.position.copy(F.C).addScaledVector(F.N,h.lat).addScaledVector(F.U,hy+.4+hr);h.m.quaternion.setFromUnitVectors(_xAx,F.T);
     if(Math.random()<.6)spawnSparks(h.m.position.x,h.m.position.z,1);
     if(hit){const t=h.t;spawnSparks(t.x,t.z,22);wsfx('kaboom',t.x,t.z);if(t===P)shake=Math.min(.6,shake+.35);hitBy(t,h.o,true);if(h.o===P&&t!==P)pop('Hunter hit '+t.name+'!','#ffc83a')}
     if(hit||h.life<=0||st!=='race'){S.remove(h.m);HUNTS.splice(i,1)}}}
@@ -2616,10 +2616,12 @@ const MINES=[],mineBase=new THREE.MeshLambertMaterial({color:0x1a2a1c}),mineTop=
   mineGlow=new THREE.SpriteMaterial({map:blobTex,color:0x3cff5a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),
   mineGeo=new THREE.CylinderGeometry(.6,.75,.28,10),mineCap=new THREE.CylinderGeometry(.28,.28,.12,8);let mineId=0;
 function dropAll(o){const n=Math.max(1,o.ammo||1);dropMine(o,0);o.mineQ=n-1;o.mineI=1;o.mineT=.5;o.ammo=0;o.weapon=null} /* one swipe: the mines roll off the back one every half second */
-const lyr=o=>(o.flipK||0)>.5?1:0,lyY=(cl,h)=>cl?FLIPH-h:h; // ceiling riders fire and drop from the ceiling, and only hit others up there
+const lyr=o=>(o.flipK||0)>.5?1:0,lyY=(cl,h)=>cl?FLIPH-h:h;
+function rampT(g,t){const J=g&&g.jump;if(!J||!(J.h>0))return 0;if(t>=J.r0&&t<J.r1)return J.h*(t-J.r0)/(J.r1-J.r0)+(J.h>2?.25:0);const e=J.g1>J.r1?J.g1:J.r1+30;if(t>=J.r1&&t<e)return J.h*(1-(t-J.r1)/(e-J.r1));return 0} // height of a jump ramp (and the glide down across its gap) at t metres along the segment
+function rampLift(ci,x,z){const g=segs[ci];if(!g||ci<0)return 0;return rampT(g,(x-g.ax)*g.ux+(z-g.az)*g.uz)} // weapons ride up and over ramps instead of passing through them // ceiling riders fire and drop from the ceiling, and only hit others up there
 function dropMine(o,off=0){const hx=Math.cos(o.a),hz=Math.sin(o.a),x=o.x-hx*2.6-hz*off,z=o.z-hz*2.6+hx*off,q=query(o,x,z);if(!q)return;const g=q.sc?segs[o.ci]:segs[q.i];
   const m=new THREE.Group();m.add(new THREE.Mesh(mineGeo,mineBase));const cp=new THREE.Mesh(mineCap,mineTop);cp.position.y=.18;m.add(cp);
-  const gl=new THREE.Sprite(mineGlow);gl.scale.set(3.6,3.6,1);gl.position.y=.35;m.add(gl);m.scale.setScalar(1.3);const cl=q.sc?0:lyr(o);if(q.sc)mapSC(q.sc,x,z,.15,m.position);else map3(x,z,lyY(cl,.15),g,m.position);
+  const gl=new THREE.Sprite(mineGlow);gl.scale.set(3.6,3.6,1);gl.position.y=.35;m.add(gl);m.scale.setScalar(1.3);const cl=q.sc?0:lyr(o);if(q.sc)mapSC(q.sc,x,z,.15,m.position);else map3(x,z,lyY(cl,.15+(cl?0:rampLift(q.i,x,z))),g,m.position);
   if(o.r3)m.quaternion.setFromUnitVectors(UPV,o.r3.up);S.add(m);
   MINES.push({id:mineId++,x,z,s:q.sc?(q.sc.sA+q.sc.span*Math.max(0,Math.min(1,q.t/q.sc.L)))%Ltot:g.s0+((x-g.ax)*g.ux+(z-g.az)*g.uz),lat:q.sc?99:(x-g.ax)*g.nx+(z-g.az)*g.nz,owner:o,m,cap:cp,age:0,cl});
   if(clock-(o._dropT||-9)>.1){o._dropT=clock;wsfx('drop',o.x,o.z)}if(o===P&&o.ammo===3)pop('Mines away','#50ff70')}
@@ -2701,13 +2703,13 @@ function updateShots(dt){soloFrame(dt);burstFrame(dt);
         sp=Math.max(sp,Math.hypot(t.vx,t.vz)+22);b.vx=Math.cos(nh)*sp;b.vz=Math.sin(nh)*sp}
       b.x+=b.vx*dt;b.z+=b.vz*dt;const q=query(b,b.x,b.z);if(q&&q.i>=0)b.ci=q.i;
       if(b.arm<=0)for(const r of RACERS){if(r===b.owner||r.air||r.dead||lyr(r)!==(b.cl||0))continue;if(Math.hypot(r.x-b.x,r.z-b.z)<2.3){hitBy(r,b.owner,true);dead=true;break}}
-      if(!dead){mapPt(b.x,b.z,lyY(b.cl,.9+b.y),b.ci,_sp);b.m.position.copy(_sp);b.m.rotation.y=-Math.atan2(b.vz,b.vx);for(let k=0;k<2;k++)spawnTrail(b.x,b.z,seekCol,.4,b)}
+      if(!dead){mapPt(b.x,b.z,lyY(b.cl,.9+b.y+(b.cl?0:rampLift(b.ci,b.x,b.z))),b.ci,_sp);b.m.position.copy(_sp);b.m.rotation.y=-Math.atan2(b.vz,b.vx);for(let k=0;k<2;k++)spawnTrail(b.x,b.z,seekCol,.4,b)}
       if(dead){spawnSparks(b.x,b.z,16);S.remove(b.m);SHOTS.splice(i,1)}continue}
     const steps=3;for(let k=0;k<steps&&!dead;k++){b.x+=b.vx*dt/steps;b.z+=b.vz*dt/steps;const q=query(b,b.x,b.z);
       if(!q||q.m<.2){const qq=q||b.lq;if(b.bn>0&&qq){const vn=b.vx*qq.nx+b.vz*qq.nz;b.x-=b.vx*dt/steps;b.z-=b.vz*dt/steps;if(vn<0){b.vx-=2*vn*qq.nx;b.vz-=2*vn*qq.nz}b.bn--;b.life+=.35;spawnSparks(b.x,b.z,6);sfx('zap',b.x,b.z);continue}
         dead=true;spawnSparks(b.x,b.z,8);break}b.lq=q;if(q.i>=0)b.ci=q.i;
       for(const t of RACERS){if(t===b.owner||t.air||t.dead||lyr(t)!==(b.cl||0))continue;if(Math.hypot(t.x-b.x,t.z-b.z)<1.9){hitBy(t,b.owner);dead=true;break}}if(!dead)for(let j=MINES.length-1;j>=0;j--){const mn=MINES[j];if((mn.cl||0)!==(b.cl||0)||Math.hypot(mn.x-b.x,mn.z-b.z)>1.6)continue;mineBlast(j,b.owner);dead=true;break} /* a shot sets off any mine it touches */if(!dead&&TR===3&&!b.cl)for(const d of ZEN.deb){if(Math.hypot(d.x-b.x,d.z-b.z)<2.3){spawnSparks(b.x,b.z,6);dead=true;break}} /* debris soaks up shots: it never breaks */}
-    if(!dead){mapPt(b.x,b.z,lyY(b.cl,.7+b.y),b.ci,_sp);b.m.position.copy(_sp);_sd.set(b.vx,0,b.vz).normalize();
+    if(!dead){mapPt(b.x,b.z,lyY(b.cl,.7+b.y+(b.cl?0:rampLift(b.ci,b.x,b.z))),b.ci,_sp);b.m.position.copy(_sp);_sd.set(b.vx,0,b.vz).normalize();
       b.m.userData.str.quaternion.setFromUnitVectors(UPV,_sd.negate());b.m.userData.str.position.copy(_sd).multiplyScalar(1.3);
       if(Math.random()<.8)spawnTrail(b.x,b.z,shotCol,.2,b)}
     if(dead){S.remove(b.m);SHOTS.splice(i,1)}}
@@ -3694,7 +3696,7 @@ function spClear(x,z,r,p){return clearOfTrack(p?p.fx:x,p?p.fz:z,r)&&clearW(x,z,r
 function spMesh(g,m,x,y,z,ry,par){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;(par||SETG).add(o);SPOK++;return o}
 function spSign(txt,col,w,h,glow){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;
   g.fillStyle='rgba(8,9,12,.92)';g.fillRect(0,0,512,H);g.strokeStyle=col;g.lineWidth=10;g.strokeRect(8,8,496,H-16);
-  g.fillStyle=col;g.font='900 '+Math.round(H*.5)+'px "Orbitron","Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';if(glow){g.shadowColor=col;g.shadowBlur=24}g.fillText(txt,256,H*.54,470);
+  g.fillStyle=col;g.font='900 '+Math.round(H*.5)+'px "Orbitron","Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';/* signs carry no words: just the lit frame */
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;const m=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});LKEEP.add(m);return m}
 function spCol(k){return '#'+new THREE.Color(k==='a'?WP.a:WP.b).getHexString()}
 const spBeam=()=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(WP.b).lerp(new THREE.Color(0xffffff),.5),transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});LKEEP.add(m);return m};
