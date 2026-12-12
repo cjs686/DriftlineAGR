@@ -927,7 +927,7 @@ const CHAMPS=[ /* story: one champion per planet; beat them all, then the reigni
 const champ=()=>CHAMPS[Math.min(CAR.p,CHAMPS.length-1)];
 const rivalName=()=>{if(MODE==='career')return champ().n;const p=PLANETS.findIndex(q=>q.t===TR);return(CHAMPS[p]||CHAMPS[0]).n}; /* the planet's main rival: in career your champion, in a quick race the champion of that world */
 const PTS=[0,10,6,4,2,1,0,0],DIVN=['Division B','Division A'];
-const WGATE={seeker:0,wave:1,mine:2,hook:3,rail:4,od:5,hunt:6}; // planet you must reach before a licence is on sale
+const WGATE={seeker:0,wave:1,mine:0,hook:3,rail:4,od:5,hunt:6}; // planet you must reach before a licence is on sale
 let MODE='quick',TT=false;
 const newCareer=mx=>({seed:(Math.random()*1e6)|0,p:0,dv:0,race:1,pts:0,rp:{},champ:false,ban:'',mx:mx||0,perks:{},purse:0,offer:null});
 let CAR=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('driftline-career')||'null')}catch(e){}c=c||newCareer();c.perks={};c.rperk={};c.offer=null;c.purse=0;return c})();
@@ -989,7 +989,7 @@ function rollPerksOld(win){const own=CAR.perks||{},pool=PERKS.filter(p=>(own[p[0
 function applyPerks(o){const k={};o.vmax*=.84;o.acc*=.85;o.lat*=.88;o.turn*=.95; // career crafts start detuned; the garage builds them back up
   o.pk={...k};o.vmax*=Math.pow(1.03,k.thr||0);o.lat*=Math.pow(1.08,k.grip||0);o.shBonus=(o.shBonus||0)+(k.cell||0);
   o.chargeMul=(o.chargeMul||1)*Math.pow(1.15,k.qchg||0);o.padMul=1+.25*(k.burn||0);o.tethCD=2;o.tethT=0}
-const RWS=[[],['pulse'],['pulse'],['pulse','wave'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','seeker','wave'],['pulse','mine','seeker','wave','hook'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail','od'],['pulse','mine','seeker','wave','hook','rail','od','hunt']];
+const RWS=[['mine'],['pulse','mine'],['pulse','mine'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','seeker','wave'],['pulse','mine','seeker','wave','hook'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail','od'],['pulse','mine','seeker','wave','hook','rail','od','hunt']];
 const RW=()=>MODE==='career'?RWS[DIFF()]:WORDER;
 const RPOOL=['thr','grip','cell','burn','qchg','hang','rico','echo','sense','scav','under']; // perks rivals can pick up
 function rollRivalPerks(){return[]}
