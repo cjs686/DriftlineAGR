@@ -301,7 +301,7 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
 #splash.lo svg,#splash.lo .spcred{animation:spOut 2s forwards}#splash.skip svg,#splash.skip .spcred{animation-duration:.3s}#splash.skip{transition-duration:.4s}
 @keyframes spFade{to{opacity:1}}@keyframes spOut{from{opacity:1}to{opacity:0}}
 </style>
-<script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const go=()=>{if(t&&l)hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(hide,10000);sp.addEventListener('click',()=>hide(true))} /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
+<script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const go=()=>{if(t&&l)hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(hide,10000);sp.addEventListener('click',()=>hide(true))} /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
 <div class="vig"></div>
 <div class="grain" id="grain"></div>
 <div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="grain"></div><div class="hud hide" id="hud">
@@ -2955,7 +2955,7 @@ const PROG=[[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],  // city: Am F C G
 function fxSync(){const c=AU.ctx;if(!c||!AU.fxBus)return;const fxOn=AU.fx&&AU.mode!=='menu';if(fxOn!==AU.fxLive){AU.fxLive=fxOn;for(const n of ['fxBus','vF','eF'])if(AU[n]){AU[n].gain.cancelScheduledValues(c.currentTime);AU[n].gain.setTargetAtTime(fxOn?1:0,c.currentTime,.08)}}} /* effects follow the mode: muted in menus, live in races */
 function themeTick(){const c=AU.ctx,want=AU.mode==='menu'&&!AU.trk&&!(AU.thHold>c.currentTime);fxSync(); /* menus: music only, every effect bus muted */ /* the menu theme: loops on every menu screen, fades out when a race starts */
   if(want&&!AU.th){if(!AU.thBuf){if(!AU.thLoad){AU.thLoad=1;(AU.thAB||themeFetch()).then(ab=>{if(ab)c.decodeAudioData(ab.slice(0),b=>{AU.thBuf=b},()=>{AU.thLoad=0;AU.thAB=null});else{AU.thLoad=0;AU.thAB=null}}).catch(()=>{AU.thLoad=0;AU.thAB=null})}return true}
-    const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(1.35,c.currentTime+1);src.connect(g);g.connect(AU.mBus);src.start();AU.th={src,g}}
+    const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(1.35,c.currentTime+1);src.connect(g);g.connect(AU.mBus);src.start();AU.th={src,g,t0:c.currentTime}}
   else if(!want&&AU.th){const k=AU.th,t=c.currentTime;AU.th=null;k.g.gain.cancelScheduledValues(t);k.g.gain.setValueAtTime(k.g.gain.value,t);k.g.gain.linearRampToValueAtTime(0,t+.6);k.src.stop(t+.7)}
   return want}
 function schedule(){
@@ -3566,7 +3566,7 @@ function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Se
   $('hSkip').style.display='none'; /* the skip-a-world test shortcut stays hidden */
   $('hGo').textContent=CAR.champ?'New career':isDuel()?'Duel':'Race';careerLabel()}
 function freshCareer(){CAR=newCareer(0);CAR.craft=pick;CAR.cores=3;CAR.song1=true;saveCar();firstSongBag(); // a new career wipes the garage: parts, weapon licences and credits go back to the start; paint stays
-  GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);cineStart(()=>{MODE='career';TT=false;setClass(CAR.craft??pick);toTour({f:-1,t:0})})} /* a new career opens with the cutscene, then the trip to Kessler Prime */
+  GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);toTour({f:-1,t:0})}
 $('hSkip').onclick=()=>{if(CAR.champ)return;const ch=champ(),wp=CAR.p;CAR.cores=3;CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.dv=0;CAR.perks={};CAR.purse=0;CAR.rperk={};CAR.offer=null; /* test shortcut: as if you just beat this planet's champion */
   let tr;if(CAR.p<PLANETS.length-1){CAR.p++;CAR.mx=Math.max(CAR.mx,CAR.p);CAR.ban=ch.n+': "'+ch.win+'"  Welcome to '+PLANETS[CAR.p].n+': new parts are on sale in the hangar.';tr={f:wp,t:CAR.p,w:ch.win,wn:ch.n}}
   else{CAR.champ=true;CAR.ban=ch.n+': "'+ch.win+'"  You are the system champion.';tr={f:wp,t:wp,end:1,w:ch.win,wn:ch.n}}
@@ -4127,7 +4127,7 @@ function governor(iv){FI[fiN++%90]=iv;if(fiN<90)return;govT+=iv;if(govT<1000)ret
   if(govHold>0){govHold--;return}
   if(med<=base*1.08&&slow<base*1.35){if(++govCalm>=5&&px<PXMAX){px=Math.min(PXMAX,+(px+.25).toFixed(2));R.setPixelRatio(px);govCalm=0;govHold=4}}else govCalm=0}
 // ---------- CAREER OPENING CUTSCENE plays when a new career starts: one live-race shot per line, each 4 bars of the menu theme ----------
-const CINE={on:false,t:0,i:-1,cap:-1,cue:0,src:null,t0:0,inT:0};
+const CINE={on:false,t:0,i:-1,cap:-1,cue:0,sync:false,t0:0,inT:0};
 const CBAR=2.0,CSHOT=4*CBAR; // menu theme: 120 bpm, so a bar is 2 s and a shot is 8 s
 const CSHOTS=[{w:0,m:3,cam:'front'},{w:1,m:1,cam:'chase'},{w:4,m:1,cam:'chase'},{w:0,m:2,cam:'hero'}];
 const CDUR=CSHOTS.length*CSHOT;
@@ -4152,15 +4152,15 @@ body.cineOn #pop,body.cineOn #rTalk{display:none!important}
 #cineTitle div{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.24em;color:#ff4a1a;margin-top:8px;text-transform:uppercase}
 #cineSkip{position:absolute;right:14px;top:calc(7vh + 10px);pointer-events:auto;background:rgba(0,0,0,.45);color:#e9e6df;border:1px solid rgba(255,255,255,.25);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.2em;padding:7px 12px}`;
   document.head.appendChild(st);const d=document.createElement('div');d.id='cine';
-  d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1></div><button id="cineSkip">Skip ›</button>';
+  d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1><div>Anti-gravity racing</div></div><button id="cineSkip">Skip ›</button>';
   document.body.appendChild(d);d.querySelector('#cineSkip').onclick=e=>{e.stopPropagation();cineEnd()}})();
-function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,src:null,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
+function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
-  const c=AU.ctx;if(c&&AU.thBuf){AU.thHold=c.currentTime+CDUR+5;if(AU.th){const k=AU.th;AU.th=null;try{k.g.gain.cancelScheduledValues(c.currentTime);k.g.gain.setValueAtTime(0,c.currentTime);k.src.stop(c.currentTime+.05)}catch(e){}}
-    const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);CINE.t0=c.currentTime+.15;src.start(CINE.t0);CINE.src={src,g}}} // the theme restarts from its first bar so the cuts land on the music
+  const c=AU.ctx;if(c&&c.state==='running'){if(!AU.th&&AU.thBuf){const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);src.start(c.currentTime+.05);AU.th={src,g,t0:c.currentTime+.05}}
+    if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true}}} // the theme keeps playing; the shots start on its next bar line
 function cineEnd(){if(!CINE.on)return;CINE.on=false;$('cine').classList.remove('on');document.body.classList.remove('cineOn');
-  const c=AU.ctx;if(CINE.src&&c){const k=CINE.src;k.g.gain.cancelScheduledValues(c.currentTime);k.g.gain.setValueAtTime(k.g.gain.value,c.currentTime);k.g.gain.linearRampToValueAtTime(0,c.currentTime+.8);setTimeout(()=>{try{k.src.stop()}catch(e){}},900);CINE.src=null}
-  if(c)AU.thHold=c.currentTime+.9;const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}}
+  const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}} // the music carries on into the menu
+addEventListener('splashout',()=>{if(st==='menu'&&!CINE.on)cineStart()},{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSHOTS[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
 function cineCam(){const sh=CSHOTS[CINE.i];if(!sh)return;const k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT)),e=k*k*(3-2*k);
@@ -4170,10 +4170,10 @@ function cineCam(){const sh=CSHOTS[CINE.i];if(!sh)return;const k=Math.min(1,Math
   else{const F=frameAt(tg.s-(6+5*e),_cF),G=frameAt(tg.s+26,_cG);cam.position.copy(F.C).addScaledVector(F.U,2+1.4*e).addScaledVector(F.N,latOf(P,segs[P.ci])*.8);cam.lookAt(G.C.addScaledVector(G.U,1));if(CINE.t>3*CSHOT+2*CBAR)P.boost=Math.max(P.boost||0,.5)}
   cam.fov=innerWidth<innerHeight?72:60;cam.updateProjectionMatrix()}
 function cineTick(dt){ // runs after update(), before the frame is drawn
-  if(!CINE.on)return;const c=AU.ctx;CINE.t=CINE.src&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t+dt; // the music is the clock
+  if(!CINE.on)return;const c=AU.ctx;if(CINE.sync&&c&&AU.th){const tt=c.currentTime-CINE.t0;if(tt<0){$('cineFade').style.opacity=1;return}CINE.t=tt}else CINE.t+=dt; // the music is the clock
   if(CINE.t>=CDUR){cineEnd();return}
   const want=Math.floor(CINE.t/CSHOT);
-  if(want!==CINE.i){CINE.i=want;cineLoad(want);CINE.inT=CINE.src&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t} // loads under black: the previous shot has just faded out
+  if(want!==CINE.i){CINE.i=want;cineLoad(want);CINE.inT=CINE.sync&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t} // loads under black: the previous shot has just faded out
   while(CINE.cue<CCUES.length&&CINE.t>=CCUES[CINE.cue].t){uiSamp(CCUES[CINE.cue].k,1.1);CINE.cue++}
   cineCam();
   const lt=CINE.t-CINE.i*CSHOT,fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>CSHOT-.5?(lt-(CSHOT-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
