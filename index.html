@@ -2313,7 +2313,7 @@ function spawnTrail(x,z,col,y=0,o){if(o&&o.cl)y=FLIPH-1.2-y;const m=trails[trI++
 function spawnSparks(x,z,n){const b=mapAny(x,z,.4,new V3());for(let i=0;i<n;i++){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.25,.5);m.position.copy(b);m.v.set(rnd(-6,6),rnd(2,7),rnd(-6,6));m.material.color.copy(Math.random()<.4?ZC[3]:SPARKC)}}
 const SPARKC=new THREE.Color(0xffd27a);
 
-const HTD={mom:.7,ramp:.15,bt:.8,rot:1,float:.6,wall:.88,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HTY={mom:.7,ramp:.15,bt:.8,rot:1,float:.6,wall:.8,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HT0={mom:0,ramp:.125,float:0,wall:0,cam:0,bspd:1,bfov:12,wob:0,ab:0,cbob:0,bt:0,rot:1,sway:0,swp:5};
+const HTD={mom:.63,ramp:.15,bt:.8,rot:1,float:.6,wall:.88,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HTY={mom:.7,ramp:.15,bt:.8,rot:1,float:.6,wall:.8,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HT0={mom:0,ramp:.125,float:0,wall:0,cam:0,bspd:1,bfov:12,wob:0,ab:0,cbob:0,bt:0,rot:1,sway:0,swp:5};
 const HT=Object.assign({},HTD); /* handling tune (from the Handling test) */
 const HV={y:0,vy:0,p:0,vp:0,r:0,vr:0,ls:null,cr:0,wn:0,wy:0,wp:0,wr:0,sf:0,sy:0,sr:0};
 const _hq=new THREE.Quaternion(),_hf=new THREE.Vector3(),_hu=new THREE.Vector3();
