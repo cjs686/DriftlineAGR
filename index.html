@@ -474,7 +474,7 @@ const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(70,1,.1,1500);S.fog=new THREE.Fog(0x241510,60,250);
 // ---------- Look: every world gets a disciplined palette (neutral + two accents), a lit horizon band, a wet deck, track graphics and a film finish ----------
 const WPAL=[ // each world owns a colour: n = neutral [hue,sat] that tints every surface; a/b = accents (warm hues map to a, cool to b); fog; hz = horizon [sky top, haze, band core, below]
-  {n:[.07,.07],a:0xff6a1a,b:0x2fd6ff,fog:0x3a1c10,hz:['#060608','#2a140c','#ff8a3a','#22120c']},   // Grey Sprawl: concrete grey, safety orange, cyan, sodium haze
+  {n:[.69,.16],a:0xa64dff,b:0x2f9bff,fog:0x120a2c,hz:['#04030c','#140a32','#8a5cff','#0c0820']},   // Kessler Prime: night-blue concrete, neon purple, electric blue, violet haze
   {n:[.46,.24],a:0x9dff5a,b:0x2fe6c8,fog:0x0a2a26,hz:['#020807','#0a2a24','#4fffc0','#061c18']},   // Abyss to Canopy: deep teal-green, lime canopy, aqua
   {n:[.11,.32],a:0xffc24a,b:0xa07bff,bs:.75,fog:0x3a2a12,hz:['#0a0804','#3a2a10','#ffd27a','#2a1e0a']},   // Mag Canyon: ochre sandstone, gold, magnet violet
   {n:[.74,.16],a:0xff3ec8,b:0x7a8cff,fog:0x120c24,hz:['#030208','#140c30','#a07cff','#0a0618']},   // Orbital Ring: violet hull, magenta, periwinkle
@@ -4260,7 +4260,7 @@ function surfTex2(k){const N=512,c=document.createElement('canvas');c.width=c.he
  switch(k){
  case 'asphalt':base('#2c2c30');speck(5000,['#3c3c42','#222226','#46464c'],2.2);crack(g,'#141416',2,10,8);g.fillStyle='#38383e';g.beginPath();g.arc(380,140,30,0,7);g.fill();g.strokeStyle='#1a1a1c';g.lineWidth=4;g.stroke();for(let i=-24;i<=24;i+=8){g.fillStyle='#1a1a1c';g.fillRect(356,140+i,48,2)}break;
  case 'raceway':base('#55555a');speck(3000,['#606066','#4a4a50'],2);for(let i=0;i<14;i++){const x=r()*N,w=6+r()*16,a=.12+r()*.2;W(G=>{G.fillStyle=`rgba(15,15,18,${a})`;G.fillRect(x,0,w,N)})}for(const y of [0,256]){g.fillStyle='#3c3c42';g.fillRect(0,y,N,3)}break;
- case 'brick':base('#2a1e1a');grid(64,28,v=>{const t=90+v*50|0;return v<.2?`rgb(${t*.9|0},${t*.88|0},${t*.85|0})`:`rgb(${t+20},${t*.55|0},${t*.42|0})`},4,32);break;
+ case 'brick':base('#1a1a2c');grid(64,28,v=>{const t=90+v*50|0;return v<.2?`rgb(${t*.85|0},${t*.86|0},${t*.95|0})`:`rgb(${t*.62|0},${t*.5|0},${t+28})`},4,32);break; /* night-blue and violet brick, to match Kessler's neon */
  case 'grate':base('#4a4c50');speck(2500,['#55585c','#404246'],2);for(const [x,y] of [[60,60],[316,316]]){g.fillStyle='#18191c';g.fillRect(x,y,140,140);for(let i=8;i<140;i+=14){g.fillStyle='#5c5e64';g.fillRect(x+4,y+i,132,5)}}for(let i=0;i<8;i++){const x=r()*N,y=r()*N,rx=20+r()*50,ry=10+r()*24;W(G=>{G.fillStyle='rgba(120,150,170,.14)';G.beginPath();G.ellipse(x,y,rx,ry,0,0,7);G.fill()})}break;
  case 'aqua':base('#0c3442');for(let i=0;i<70;i++){const x=r()*N,y=r()*N,x2=x+r()*120-60,y2=y+r()*120-60,a=.08+r()*.18;W(G=>{G.strokeStyle=`rgba(140,240,255,${a})`;G.lineWidth=1.5+r()*2;G.beginPath();G.moveTo(x,y);G.quadraticCurveTo((x+x2)/2+r()*40-20,(y+y2)/2+r()*40-20,x2,y2);G.stroke()})}for(let i=0;i<N;i+=128){g.fillStyle='rgba(200,250,255,.22)';g.fillRect(i,0,2,N);g.fillRect(0,i,N,2)}break;
  case 'hull':base('#5a6a78');grid(128,96,v=>{const t=96+v*26|0;return`rgb(${t},${t+12},${t+22})`},4,64);for(let y=0;y<N;y+=96)for(let x=8;x<N;x+=20){g.fillStyle='#c8d4dc';g.fillRect(x,y+6,3,3)}for(let i=0;i<14;i++){const x=r()*N,y=r()*N;for(let j=0;j<5;j++){const xx=x+r()*20-10,yy=y+r()*20-10,rr=1.5+r()*2.5;W(G=>{G.fillStyle='#b4c4bc';G.beginPath();G.arc(xx,yy,rr,0,7);G.fill()})}}break; // pale hull plating, a few barnacles
