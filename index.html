@@ -375,7 +375,7 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
     </div>
     <div id="mConf" class="hide2">
       <b class="mct">Start a new career?</b>
-      <p class="mcp">This wipes your career progress, hangar parts, weapon licences and credits.</p>
+      <p class="mcp">This wipes your career progress, hangar parts and credits.</p>
       <div class="mrow"><button class="sb" id="bNewNo"><b>Cancel</b></button><button class="sb warn" id="bNewYes"><b>Start over</b></button></div>
     </div>
   </div>
@@ -810,7 +810,7 @@ function addKit(g,kind,kit,podCol,glow){g.updateMatrixWorld(true);const bb=new T
   if(kit.shield>=2)for(const s of [1,-1]){box(.03,.34,.03,dark,xm-L*.15,y1+.1,s*zw*.5);const t=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),shieldM);t.position.set(xm-L*.15,y1+.28,s*zw*.5);g.add(t)}
   if(kit.shield>=3){const r=new THREE.Mesh(new THREE.TorusGeometry(Math.max(.55,zw+.1),.018,4,32),shieldM);r.rotation.x=Math.PI/2;r.position.set(xm,y1+.22,0);r.scale.set(L/Math.max(1.1,zw*2+.2)*.55,1,1);g.add(r)}
   // weapons (owned licences show as hardware)
-  const W=GAR.weapons;
+  const W=MODE==='career'?Object.fromEntries(WORDER.map(w=>[w,hasW(w)])):GAR.weapons;
   if(W.pulse){cyl(.03,.03,.36,dark,x1+.05,y1-.12,0,6);cyl(.045,.045,.05,gl,x1+.22,y1-.12,0,6)}
   if(W.seeker){box(.34,.14,.12,body,xm,y1-.02,zw+.02);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const t=cyl(.025,.025,.04,gl,xm+.18,y1-.06+i*.06,zw-.01+j*.06,6)}}
   if(W.mine)box(.16,.12,.3,dark,x0+.06,y1-.08,0);
@@ -961,7 +961,7 @@ const CHAMPS=[ /* story: one champion per planet; beat them all, then the reigni
 const champ=()=>CHAMPS[Math.min(CAR.p,CHAMPS.length-1)];
 const rivalName=()=>{if(MODE==='career')return champ().n;const p=PLANETS.findIndex(q=>q.t===TR);return(CHAMPS[p]||CHAMPS[0]).n}; /* the planet's main rival: in career your champion, in a quick race the champion of that world */
 const PTS=[0,10,6,4,2,1,0,0],DIVN=['Division B','Division A'];
-const WGATE={seeker:0,wave:1,mine:0,hook:3,rail:4,od:5,hunt:6}; // planet you must reach before a licence is on sale
+const WGATE={pulse:0,seeker:0,mine:1,wave:2,hook:3,rail:4,od:5,hunt:6}; // career: the world that adds each weapon to the rotation (World 1: pulse + seeker)
 let MODE='quick',TT=false;
 const newCareer=mx=>({seed:(Math.random()*1e6)|0,p:0,dv:0,race:1,pts:0,rp:{},champ:false,ban:'',mx:mx||0,perks:{},purse:0,offer:null});
 let CAR=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('driftline-career')||'null')}catch(e){}c=c||newCareer();c.perks={};c.rperk={};c.offer=null;c.purse=0;return c})();
@@ -1024,7 +1024,7 @@ function applyPerks(o){const k={};o.vmax*=.84;o.acc*=.85;o.lat*=.88;o.turn*=.95;
   o.pk={...k};o.vmax*=Math.pow(1.03,k.thr||0);o.lat*=Math.pow(1.08,k.grip||0);o.shBonus=(o.shBonus||0)+(k.cell||0);
   o.chargeMul=(o.chargeMul||1)*Math.pow(1.15,k.qchg||0);o.padMul=1+.25*(k.burn||0);o.tethCD=2;o.tethT=0}
 const RWS=[['mine'],['pulse','mine'],['pulse','mine'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','seeker','wave'],['pulse','mine','seeker','wave','hook'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail','od'],['pulse','mine','seeker','wave','hook','rail','od','hunt']];
-const RW=()=>MODE==='career'?(CAR.p===0&&CAR.race===1?RWS[DIFF()].filter(w=>w!=='mine'):RWS[DIFF()]):WORDER; // no rival mines in the very first career race
+const RW=()=>MODE==='career'?WORDER.filter(w=>(WGATE[w]||0)<=CAR.p):WORDER; /* rivals carry the same rotation as the world you're racing */ // no rival mines in the very first career race
 const RPOOL=['thr','grip','cell','burn','qchg','hang','rico','echo','sense','scav','under']; // perks rivals can pick up
 function rollRivalPerks(){return[]}
 function rollRivalPerksOld(){const got=[];CAR.rperk=CAR.rperk||{};for(const [n] of RIVALS){if(Math.random()>.5)continue;const h=CAR.rperk[n]=CAR.rperk[n]||{};
@@ -1041,7 +1041,7 @@ const DUELV=1,DUELB=[.035,.018]; // duel rival's speed vs yours; how far (±) it
 function duelPace(o,dt){const gap=o.prog-P.prog,ag=Math.abs(gap),fl=P.lap>=LAPS,adj=Math.min(1,ag/50)*DUELB[fl?1:0]+Math.max(0,Math.min(1,(ag-80)/120))*(fl?.015:.03),want=o.base*(1-Math.sign(gap)*adj);o.max+=(want-o.max)*Math.min(1,dt*.5)} // gentle: a few % either way when close; a little more only after a big incident (80 m+)
 const PRIZE=pl=>MODE!=='career'?0:Math.round(((isDuel()?[0,600]:[0,600,430,290])[pl]||0)*(1+DIFF()*.35)/50)*50; // career only, and only for moving on (top 3, or winning the duel): winning everything earns ~52k, while one fully built craft plus every licence costs ~70k
 if(GAR.weapons.quick){delete GAR.weapons.quick;GAR.cr+=2000} // Extended mag was retired for the Hunter: refund it
-const hasW=w=>MODE!=='career'||!!GAR.weapons[w]; // quick race: every weapon is yours; career: only what you've bought
+const hasW=w=>MODE!=='career'||(WGATE[w]||0)<=CAR.mx; // quick race: every weapon; career: unlocked automatically by reaching each world
 const saveGar=()=>{try{localStorage.setItem('driftline-garage',JSON.stringify(GAR))}catch(e){}};
 const kitOf=k=>GAR.craft[k];
 function applyKit(o,k){const t=kitOf(k),sc=(tier,hi)=>1+(hi-1)*tier/TIERS; // stock craft drives as designed; five tiers climb to the fully upgraded craft
@@ -3250,7 +3250,7 @@ function showResults(){
       const ch=champ(),wp=CAR.p;if(CAR.p<PLANETS.length-1){CAR.p++;CAR.dv=0;CAR.mx=Math.max(CAR.mx,CAR.p);CAR.ban=foe.name+': "'+ch.win+'"  Welcome to '+PLANETS[CAR.p].n+': new parts are on sale in the hangar.';CAR.perks={};CAR.purse=0;CAR.rperk={};CAR.trip={f:wp,t:CAR.p,w:ch.win,wn:foe.name}}
       else{CAR.champ=true;CAR.ban=foe.name+': "'+ch.win+'"  You are the system champion.';CAR.trip={f:wp,t:wp,end:1,w:ch.win,wn:foe.name}}
       car='Beat '+foe.name+' one-on-one  ·  ';CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.cores=3;wins=PRACES+1;
-      {const nw=RWS[DIFF()].filter(w=>!RWS[Math.max(0,DIFF()-1)].includes(w)||(DIFF()>0&&!RWS[DIFF()-1].length));if(nw.length&&!CAR.champ)CAR.ban+=' Rivals now carry '+nw.map(w=>WTYPES[w].name.toLowerCase()).join(' and ')+'.'}}
+      {const nw=WORDER.filter(w=>WGATE[w]===CAR.p);if(nw.length&&!CAR.champ)CAR.ban+=' New weapon in the rotation: '+nw.map(w=>WTYPES[w].name.toLowerCase()).join(' and ')+'.'}}
     else{$('t1').textContent='Duel lost';wins=PRACES;const lt=loseCore();car=foe.name+' wins the duel  ·  '+lt.msg+'  ·  ';CAR.ban=foe.name+': "'+champ().lose+'"  '+lt.ban;if(lt.reset){wins=0;CAR.over=1}}
     saveCar()}
   else if(MODE==='career'&&!(pl>=1&&pl<=PNEED)){$('t1').textContent=ordinal(pl)+' place';wins=CAR.race-1;const lt=loseCore();car='Top '+PNEED+' needed  ·  '+lt.msg+'  ·  ';CAR.ban='Finish in the top '+PNEED+' to move on. '+lt.ban;if(lt.reset){wins=0;CAR.over=1}saveCar()}
@@ -3523,7 +3523,7 @@ function drawGarage(){const k=pick,C=CLASSES[k],t=kitOf(k);$('gName').textConten
   const base=classStats(k),mx=f=>Math.max(...CLASSES.map(f)),bar=(cls,tier)=>.42*cls+.58*tier/TIERS; // stock shows the class's power low on the bar; each upgrade fills the rest
   const rows=[['Speed',bar(base.vmax/mx(C=>C.vmax),t.engine)],['Accel',bar(base.acc/mx(C=>C.acc),t.engine)],['Grip',bar(base.lat/mx(C=>C.lat),t.handling)],['Boost',bar(1,t.boost)],['Shield',bar((k===2?2:1)/2,t.shield)]];
   $('gStats').innerHTML=rows.map(([n,v])=>`<span>${n}</span><span class="bar"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i></span>`).join('');
-  const tabs=[['paint','Paint'],...Object.entries(PARTS).map(([key,p])=>[key,p.label]),['weapons','Weapons']];
+  if(gTab==='weapons')gTab='paint';const tabs=[['paint','Paint'],...Object.entries(PARTS).map(([key,p])=>[key,p.label])]; /* weapons are no longer bought: they unlock by world */
   $('gTabs').innerHTML=tabs.map(([key,l])=>`<button class="btn${gTab===key?' on':''}" role="tab" aria-selected="${gTab===key}" data-t="${key}">${l}</button>`).join('');
   const listOf=gTab=>{let h='';
   if(gTab==='paint'){h='<div class="glbl">Body</div><div class="swatches">'+PAINTS.map(c=>`<button aria-label="Body #${c}" data-paint="${c}" class="${t.paint===c?'on':''}" style="background:#${c}"></button>`).join('')+'</div>'
@@ -3631,7 +3631,7 @@ function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Se
     const rows=[['You',CAR.pts,'#ffffff',1],...AIS.map(o=>[o.name,CAR.rp[o.name]||0,o.dot,0,Object.entries((CAR.rperk||{})[o.name]||{}).map(([id,k])=>PERK[id][1]+(k>1?' ×'+k:'')).join(', ')])].sort((a,b)=>b[1]-a[1]||b[3]-a[3]);
     const row=([nm,pt,c,me,pk],i)=>`<li class="${me?'me':''}"><b>${i+1}</b><i style="background:${c}"></i><span>${nm}${pk?`<small>${pk}</small>`:''}</span><em>${pt} pts</em></li>`,mi=rows.findIndex(r=>r[3]);
     $('hSt').innerHTML=(mi>=10?[...rows.slice(0,9).map(row),row(rows[mi],mi)]:rows.slice(0,10).map(row)).join('')} /* 1-5 down the left, 6-10 down the right; if you're further back your row takes the last slot */ // top 10, plus your own row if you're further back
-  if(0)$('hInfo').textContent=(CAR.champ?'Start a new career to race the season again. It starts you from scratch: hangar parts, weapon licences and unlocks are wiped.':PLANETS[CAR.p].d+'  Rivals carry: '+(RWS[DIFF()].length?RWS[DIFF()].map(w=>WTYPES[w].name).join(', '):'no weapons yet')+'.  Win pays '+PRIZE(1).toLocaleString()+' cr.')+'  Craft: '+CLASSES[pick].name+'  ·  '+GAR.cr.toLocaleString()+' cr';
+  if(0)$('hInfo').textContent=(CAR.champ?'Start a new career to race the season again. It starts you from scratch: hangar parts and unlocks are wiped.':PLANETS[CAR.p].d+'  Weapons in play: '+RW().map(w=>WTYPES[w].name).join(', ')+'.  Win pays '+PRIZE(1).toLocaleString()+' cr.')+'  Craft: '+CLASSES[pick].name+'  ·  '+GAR.cr.toLocaleString()+' cr';
   const pk=Object.entries(CAR.perks||{}).filter(([id])=>id!=='cash');
   {const ch=champ(),r=CAR.champ?null:ch;$('hRiv').style.display=r?'':'none';if(r){$('hRivP').src='rivals/'+r.n.toLowerCase()+'.jpg';portShow(r.n,PLANETS[CAR.p].t);$('hRivN').textContent=r.n;$('hRivT').textContent=r.ti;$('hRivQ').textContent='“'+(isDuel()?r.pre:(r.tk||[])[Math.min(CAR.race,PRACES)-1]||r.pre)+'”'}} /* the champion has something new to say before every race */
   if(0)$('hPerks').innerHTML=pk.length?'<span class="glbl">Run perks</span>'+pk.map(([id,n])=>`<span class="pchip" style="border-color:${RARC[PERK[id][2]]}" title="${PERK[id][4]}">${PERK[id][1]}${n>1?' ×'+n:''}${id==='purse'?' ('+(CAR.purse||0)+' left)':''}</span>`).join(''):'';
