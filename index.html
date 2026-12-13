@@ -2647,11 +2647,20 @@ function rivTalk(dt){RT.cd=Math.max(0,RT.cd-dt);if(RT.hideT>0){RT.hideT-=dt;if(R
   if(raceT<4||P.respawnT>0||R.respawnT>0||Math.abs(d)>60){if(Math.abs(d)>60)RT.side=Math.sign(d);return}
   const sd=d>3?1:d<-3?-1:0;if(sd&&RT.side&&sd!==RT.side){if(sd>0&&MODE==='career')CST().pass++;rivSay(sd>0?'pass':'passed')}if(sd)RT.side=sd}
 function rivHit(t,src){if(st==='race'&&src===P&&t!==P&&MODE==='career')CST().hits++;if(st!=='race')return;const isR=o=>o&&(o.rival||o.duel);if(t===P&&isR(src))rivSay('hitme');else if(src===P&&isR(t))rivSay('hit')}
+/* your weapon connects: a big burst on the rival (blue if their shield soaked it) */
+const hitDM=new THREE.MeshBasicMaterial({color:0xff7a2a}),hitDB=new THREE.MeshBasicMaterial({color:0x6ab8ff});
+function hitFx(t,sh){const c=t.mesh.position.clone(),v=new V3(t.vx,0,t.vz);
+  for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:blobTex,color:i===0?0xffffff:sh?(i===1?0x7fd0ff:0x2f7dff):(i===1?0xffb040:i===2?0xff5a1a:0xff2a10),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+    sp.position.copy(c).addScaledVector(v,.04*i);S.add(sp);BOOMS.push({m:sp,life:.3+i*.18,max:.3+i*.18,grow:9+i*7})}
+  for(let i=0;i<26;i++){const m=new THREE.Mesh(debrisGeo,i%2?(sh?hitDB:hitDM):M.metal);m.scale.setScalar(rnd(.6,1.3));m.position.copy(c);S.add(m);
+    BOOMS.push({m,life:rnd(.6,1.1),max:1.1,v:new V3(rnd(-16,16)+t.vx*.7,rnd(5,18),rnd(-16,16)+t.vz*.7),spin:new V3(rnd(-12,12),rnd(-12,12),rnd(-12,12)),deb:true})}
+  spawnSparks(t.x,t.z,50);setTimeout(()=>{if(t.mesh)spawnSparks(t.x,t.z,30)},90);setTimeout(()=>{if(t.mesh)spawnSparks(t.x,t.z,20)},200);shake=Math.min(.5,shake+.12)}
 function hitBy(t,src,heavy){if(t.phaseT>0)return; // Phantom: phased out, nothing touches it
 rivHit(t,src);
   if(t===P)fxFlash(t.shieldHP>0?'rgba(70,160,255,1)':'rgba(255,40,30,1)',t.shieldHP>0?.2:.26);
   if(src===P&&t!==P&&PK(P,'bounty')&&MODE==='career'&&st==='race'){const b=Math.round(500*(1+DIFF()*.35)/50)*50;GAR.cr+=b;bountyN++;bountyCr+=b;CAR.rp[t.name]=Math.max(0,(CAR.rp[t.name]||0)-1);saveGar();setTimeout(()=>pop('Bounty +'+b.toLocaleString()+' cr','#ffd84a'),700)}
   if(t.beam)return; // riding a prism beam: untouchable
+  if(src===P&&t!==P&&t.mesh)hitFx(t,t.shieldHP>0&&!(t.spinT>0)&&!heavy);
   if(t.spinT>0&&!heavy){spawnSparks(t.x,t.z,4);return} // already spinning: extra rounds just spark off
   if(t.odT>0){spawnSparks(t.x,t.z,10);sfx('shieldPop',t.x,t.z);if(t===P)pop('Overdrive shrugged it off','#ff9a3a');return}
   if(t.kind===4&&clock>=(t.podAt||0)){t.podAt=clock+12;spawnSparks(t.x,t.z,14);sfx('shieldPop',t.x,t.z);if(t===P)pop('Pod took the hit','#5ad2ff');else if(src===P)pop(t.name+'\'s pod took it','#5ad2ff');return} // Buddy's pod soaks one hit
