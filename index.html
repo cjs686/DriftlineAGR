@@ -337,7 +337,7 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
 <script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const locked=()=>!window.__audioLocked||window.__audioLocked();const go=()=>{if(!(t&&l)||gone)return;if(locked())sp.classList.add('tap');else hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(()=>{if(!locked())hide();else{t=l=true;go()}},10000);sp.addEventListener('click',()=>{try{window.__unlock&&window.__unlock()}catch(e){}hide(true)})} /* phones keep sound locked until a tap: then the splash waits on 'Tap to start' */ /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
 <div class="vig"></div>
 <div class="grain" id="grain"></div>
-<div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="grain"></div><div class="hud hide" id="hud"><div id="turnW"><div class="tc"><i></i><i></i><i></i></div><span id="turnD"></span><small id="turnN"></small></div>
+<div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="grain"></div><div class="hud hide" id="hud"><div id="turnW"><div class="tc"><i></i><i></i><i></i></div></div>
   <div class="hl"><div id="pos">3<small>rd</small></div><div id="lap">Lap 1/3</div><div id="shBar" aria-label="Shield empty"><b><i></i></b></div></div>
   <div class="hc"><div id="time">0:00.0</div><div id="sub">0 km/h</div><div class="wico off" id="wIco" aria-live="polite"><div class="wbox"><svg class="wfr" viewBox="0 0 46 46" aria-hidden="true"><path d="M9 1H45V37L37 45H1V9Z"/></svg><svg viewBox="0 0 32 32" aria-hidden="true"><path id="wPath" d=""/></svg><svg class="wres" viewBox="0 0 32 32" aria-hidden="true"><path id="wRes" d=""/></svg></div><i id="wPips"></i></div></div>
   <div class="hr"><canvas id="map"></canvas><button class="pzb" id="bPause" aria-label="Pause race"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx=".6"/><rect x="9.4" y="2" width="3.6" height="12" rx=".6"/></svg></button><button class="camb" id="bCam" hidden style="display:none">Chase cam</button></div>
@@ -4131,11 +4131,11 @@ function turnCorners(){const C=[],n=segs.length;let i=0;while(i<n){const g=segs[
   return C}
 function turnWarn(){const el=$('turnW');if(!el)return;if(st!=='race'||!segs.length||P.onSc||P.done){el.classList.remove('on');return}
   if(!TWC||TWC.segs!==segs){TWC={segs,C:turnCorners()}}
-  const sp=Math.hypot(P.vx,P.vz),rng=Math.max(90,sp*3.4);let best=null,bd=1e9;for(const c of TWC.C){const d=ahead(c.s,P.s);if(d<bd){bd=d;best=c}}
+  const sp=Math.hypot(P.vx,P.vz),rng=30;let best=null,bd=1e9;for(const c of TWC.C){const d=ahead(c.s,P.s);if(d<bd){bd=d;best=c}}
   if(!best||bd>rng||bd<2){el.classList.remove('on');return}
   const dir=best.dir*(P.flipK>.5?-1:1);el.classList.add('on');el.classList.toggle('l',dir<0);el.dataset.lv=best.lv;
-  const t=Math.max(.22,Math.min(.8,bd/Math.max(10,sp)*.22));el.style.setProperty('--tp',t.toFixed(2)+'s');
-  $('turnD').textContent=Math.round(bd/10)*10+' m';$('turnN').textContent=(best.lv===3?'Hairpin ':best.lv===2?'Sharp ':'')+(dir>0?'right':'left')}
+  const t=Math.max(.2,Math.min(.45,bd/30*.45));el.style.setProperty('--tp',t.toFixed(2)+'s');
+  }
 function spTick2(dt){for(const f of SPT)try{f(dt)}catch(e){console.error(e)}}
 function spPost(dt){for(const f of SPPOST)try{f(dt)}catch(e){}}
 const keep=m=>{LKEEP.add(m);return m},dyn=o=>{SETA.push({k:'dyn',o});return o};
