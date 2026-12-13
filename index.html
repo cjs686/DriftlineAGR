@@ -4059,10 +4059,14 @@ function subBuild(){const z=subFind();if(!z)return;const W=WMAIN/2,acc=spCol('a'
   // more of the line out in the open: elevated track beside the road on the other straights, each with its own train
   for(const r of subRuns()){try{subViaduct(r.s0,r.s1,acc)}catch(e){console.error('line',e)}}
   subTick(0)}
-function subTrain(acc,N){const car=new THREE.Group(),body=_tkT(0xc6ccd4),stripe=_tkB(acc),win=(()=>{const m=_tkB(0xfff4dc);m.fog=false;return m})(),dk=_tkL(0x22252c);
-  _tkBox(car,15,3.3,3,body,0,1.85,0);_tkBox(car,14.4,1,3.04,win,0,2.3,0);for(let x=-6;x<=6;x+=2.4)_tkBox(car,.25,1.02,3.08,dk,x,2.3,0);_tkBox(car,15.04,.3,3.06,stripe,0,1.25,0);
-  _tkBox(car,15,.4,2.6,dk,0,.05,0);_tkBox(car,.2,.5,2.2,_tkB(0xfff8e0),7.55,1.4,0);_tkBox(car,1.2,.25,2.8,_tkB(0x9aa0a8),0,3.6,0);
-  return fwyMerge(car).map(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.m,N);im.frustumCulled=false;SETG.add(im);if(pt.tint)for(let i=0;i<N;i++)im.setColorAt(i,new THREE.Color(0xc6ccd4));return im})}
+function subTrain(acc,N){const car=new THREE.Group(),plate=_tkL(0x2a2833),dk=_tkL(0x14131a),MG=_tkB(0xff3ec8),tagA=_tkB(0x5af2ff),tagB=_tkB(0xc77dff); // armoured freight: plated cars, hazard chevrons, lit roof vents, flickering neon tags
+  _tkBox(car,15,3.6,3.1,plate,0,2.2,0);for(let k=-6;k<=6;k+=3)_tkBox(car,.18,3.4,3.16,dk,k,2.2,0);_tkBox(car,15.04,.35,3.14,MG,0,.6,0);
+  for(let k=0;k<8;k++)_tkBox(car,.5,.55,3.18,k%2?_tkL(0x1a1a1a):_tkB(0xffd23a),-6.8+k*.6,3.6,0,0,.6);
+  for(const x of [-3,3]){_tkBox(car,3,.8,2.2,dk,x,4.4,0);_tkBox(car,2.6,.12,2,_tkB(x<0?0xa64dff:0x2f9bff),x,4.82,0)}
+  for(const z of [-1,1]){_tkBox(car,4,1,.05,tagA,2,2.6,z*1.58);_tkBox(car,2.4,.8,.05,tagB,-4.2,2.2,z*1.58)}
+  _tkBox(car,.12,.5,2.4,_tkB(0xfff8e0),7.56,1.3,0);_tkBox(car,.12,.9,2.6,_tkB(0x5af2ff),7.56,3,0);
+  const ims=fwyMerge(car).map(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.m,N);im.frustumCulled=false;SETG.add(im);return im});
+  ims.tags=ims.filter(im=>{const h=im.material.color.getHex();return h===0x5af2ff||h===0xc77dff}).map(im=>im.material);return ims}
 function subRuns(){const hd=s=>{const f=flatAt(s);return Math.atan2(f.uz,f.ux)},busy=s=>SUBS.some(T=>ahead(s,T.s0-70)<T.s1-T.s0+140),
     ok=s=>{let d=hd(s+5)-hd(s);d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.014||busy(s)||ahead(s,FIN-60)<170)return false;if(rollAt(s)||rollAt(s+30)||rollAt(s-30))return false;const g=segAtS(s);if(wAt(g,s-g.s0)<WMAIN-.6)return false;if(g.jump&&s-g.s0>g.jump.r0-30&&s-g.s0<(g.jump.g1||g.jump.r1)+30)return false;for(const B of BRANCHES)if(ahead(s,B.sA-30)<B.sB-B.sA+60)return false;return true};
   const runs=[];let a=-1;for(let s=0;s<=Ltot;s+=5){if(s<Ltot&&ok(s)){if(a<0)a=s}else if(a>=0){if(s-a>=190)runs.push({s0:a,s1:s});a=-1}}
@@ -4082,7 +4086,7 @@ function subLine(T,dt){const sp=Math.hypot(P.vx,P.vz),pIn=ahead(P.s,T.s0-90)<T.s
     const left=T.s1-12-T.s;if(left<60)T.v=Math.min(T.v,Math.max(0,left)*1.1);T.s+=T.v*dt;if(left<1){T.run=false;T.done=true;T.lap=lap}}
   if(T.done&&!pIn&&lap!==T.lap){T.done=false;T.s=T.home;T.v=0}
   for(let i=0;i<T.N;i++){const cs=T.s-i*15.6;frameAt(cs,_sbF);const f=flatAt(cs);map3(f.x+f.nx*T.lat,f.z+f.nz*T.lat,-.6,segAtS(cs),_sbP);_sbM.makeBasis(_sbF.T,_sbF.U,_sbF.N).setPosition(_sbP);if(cs<T.s0+2)_sbM.makeScale(0,0,0);for(const im of T.ims)im.setMatrixAt(i,_sbM)}
-  for(const im of T.ims)im.instanceMatrix.needsUpdate=true}
+  for(const im of T.ims)im.instanceMatrix.needsUpdate=true;if(T.ims.tags){const on=Math.sin(clock*9+T.s0)>-.6||Math.random()<.4;for(const m of T.ims.tags)m.visible=on}} // the neon tags flicker
 
 /* ---------- GIANT DRAIN FANS: a colossal fan turns in the pit under each jump; its blades sweep through your arc ---------- */
 let FANS=[];const _fanV=new V3();
