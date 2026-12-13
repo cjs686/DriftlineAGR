@@ -3322,13 +3322,13 @@ function update(dt){
   exhaustFrame(dt);
   // chase camera: swings in behind the craft, widens its view with speed
   const gar=st==='garage',sel=st==='select'||gar,sp=Math.hypot(P.vx,P.vz);
-  const R3=P.r3,fv=sel?52:Math.min(108,64+Math.min(26,Math.max(0,sp-VMIN)*.8)+(P.boost>0?14:0)+warpKick);fovNow+=(fv-fovNow)*Math.min(1,dt*(fv>fovNow?6:2.5));
+  const R3=P.r3,fv=sel?52:Math.min(108,64+Math.min(26,Math.max(0,sp-VMIN)*.8)+(P.boost>0?10:0)+warpKick);fovNow+=(fv-fovNow)*Math.min(1,dt*(fv>fovNow?6:2.5));
   if(st==='victory'){const ang=clock*.32,cd=7.5;camPos.set(R3.pos.x+Math.cos(ang)*cd,R3.pos.y+2.4,R3.pos.z+Math.sin(ang)*cd);camT.set(R3.pos.x,R3.pos.y+.4,R3.pos.z);camUp.copy(UPV);camFwd.copy(R3.cfwd)} /* victory lap: circle the champion */
   else if(sel){const ang=gar?Math.atan2(R3.cfwd.z,R3.cfwd.x)+Math.PI+.45:clock*.35;const cd=gar?Math.max(4,(P.gR||0)*.56):6.4;camPos.set(R3.pos.x+Math.cos(ang)*cd,R3.pos.y+(gar?cd*.42:1.15),R3.pos.z+Math.sin(ang)*cd);camT.set(R3.pos.x,R3.pos.y-(gar?cd*.36:2.6),R3.pos.z) /* garage: close in so the craft fills the space above the panel */;camUp.copy(UPV);camFwd.copy(R3.cfwd)}
   else if(camMode===1){camFwd.lerp(R3.cfwd,Math.min(1,dt*14)).normalize();camUp.lerp(R3.cup||R3.up,Math.min(1,dt*10)).normalize(); // hood cam: just above the cockpit
     camPos.copy(R3.pos).addScaledVector(camUp,.95).addScaledVector(camFwd,-.35);camT.copy(camPos).addScaledVector(camFwd,12).addScaledVector(camUp,-.6)}
   else{{const hc=!P.onSc&&segs[P.ci]&&chunkAt(segs[P.ci],P.t);caveK+=((hc&&hc.tube?1:0)-caveK)*Math.min(1,dt*3)} // under a roof: pull the camera in tight
-    camFwd.lerp(R3.cfwd,Math.min(1,dt*(9+5*caveK))).normalize();camUp.lerp(R3.cup||R3.up,Math.min(1,dt*6)).normalize();const back=(3.9+sp*.028+1.5*FX.kick)*(1-.38*caveK),ht=(1.05+sp*.008-.22*FX.kick)*(1-.22*caveK); // low chase cam: close to the deck so the track rushes past
+    camFwd.lerp(R3.cfwd,Math.min(1,dt*(9+5*caveK))).normalize();camUp.lerp(R3.cup||R3.up,Math.min(1,dt*6)).normalize();const back=(2.7+sp*.018+.9*FX.kick)*(1-.38*caveK),ht=(.88+sp*.006-.22*FX.kick)*(1-.22*caveK); // low chase cam: close to the deck so the track rushes past
     camPos.copy(R3.pos).addScaledVector(camFwd,-back).addScaledVector(camUp,ht);camT.copy(R3.pos).addScaledVector(camFwd,9).addScaledVector(camUp,.12)
     if(caveK>.05&&!P.onSc){const sb=P.s-back*.9,F=frameAt(sb,_FK),d=_cb.subVectors(camPos,F.C),lat=d.dot(F.N),e=wAt(segAtS(((sb%Ltot)+Ltot)%Ltot),0)/2+4,lc=Math.max(-e,Math.min(e,lat));camPos.addScaledVector(F.N,(lc-lat)*caveK)} // never let the cam swing through the cave wall
     if(BANK.on&&!P.onSc&&!P.flipK){const sb=P.s-back*.9,b=bankAt(sb);if(b){const F=frameAt(sb,_FK),d=_cb.subVectors(camPos,F.C),lat=d.dot(F.N),up=d.dot(F.U),e=(BKHW||WMAIN/2)-.6,lc=Math.max(-e,Math.min(e,lat)),hm=bankH(b,lc)+.8; // keep the chase cam inside the half-pipe, never behind its wall
