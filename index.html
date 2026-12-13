@@ -2304,9 +2304,13 @@ function spawnTrail(x,z,col,y=0,o){if(o&&o.cl)y=FLIPH-1.2-y;const m=trails[trI++
 function spawnSparks(x,z,n){const b=mapAny(x,z,.4,new V3());for(let i=0;i<n;i++){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.25,.5);m.position.copy(b);m.v.set(rnd(-6,6),rnd(2,7),rnd(-6,6));m.material.color.copy(Math.random()<.4?ZC[3]:SPARKC)}}
 const SPARKC=new THREE.Color(0xffd27a);
 
+const HTD={mom:.7,ramp:.15,bt:.8,rot:.55,float:.6,wall:.8,cam:.5,bspd:.1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:.5,swp:5},HTY={mom:.7,ramp:.15,bt:.8,rot:1,float:.6,wall:.8,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HT0={mom:0,ramp:.125,float:0,wall:0,cam:0,bspd:1,bfov:12,wob:0,ab:0,cbob:0,bt:0,rot:1,sway:0,swp:5};
+const HT=Object.assign({},HTD); /* handling tune (from the Handling test) */
+const HV={y:0,vy:0,p:0,vp:0,r:0,vr:0,ls:null,cr:0,wn:0,wy:0,wp:0,wr:0,sf:0,sy:0,sr:0};
+const _hq=new THREE.Quaternion(),_hf=new THREE.Vector3(),_hu=new THREE.Vector3();
 function physics(o,dt,drive){
   const sp=Math.hypot(o.vx,o.vz),d=o.tgt-o.a;
-  o.a+=Math.sign(d)*Math.min(Math.abs(d),o.turn*TF.turn*dt);
+  o.a+=Math.sign(d)*Math.min(Math.abs(d),o.turn*TF.turn*(o===P?Math.max(1,HT.rot):1)*dt);
   const fx=Math.cos(o.a),fz=Math.sin(o.a),nx=-fz,nz=fx;
   let vf=o.vx*fx+o.vz*fz,vl=o.vx*nx+o.vz*nz;
   o.boost-=dt;o.boostCD-=dt;if(o.mag>0)o.mag-=dt;
@@ -2332,11 +2336,11 @@ function physics(o,dt,drive){
   if(HASFLIP){const z=o.onSc?null:zoneAt(o.s);if(z&&z.kind==='flip'){if(o.flipZ!==z){o.flipZ=z;const l=latOf(o,segs[o.ci]);o.flipOn=l*z.dir>0&&!o.air;if(o.flipOn&&o===P){pop('Gravity flip','#7aa8ff');sfx('surge',2)}}}else{o.flipZ=null;o.flipOn=false}
     const fk0=o.flipK||0;o.flipK=Math.max(0,Math.min(1,fk0+(o.flipOn?2.4:-2.4)*dt));if(o.flipK>.9)zf+=9;
     if(o.flipK!==fk0&&!o.onSc){const g1=segs[o.ci],l=latOf(o,g1),m=Math.min(1,dt*6);o.x-=g1.nx*l*m;o.z-=g1.nz*l*m;const vl=o.vx*g1.nx+o.vz*g1.nz;o.vx-=g1.nx*vl*m;o.vz-=g1.nz*vl*m}} // flipping swings you to the centre of the track
-  if(o.siphT>0)o.siphT-=dt;if(o.leechT>0)o.leechT-=dt;if(o.phaseT>0){o.phaseT-=dt;if(o.phaseT<=0)phaseVis(o,false)}const tp=zf+o.pace*(1+(o.under||0)+(o.onBr&&PK(o,'sense')?.2:0))*(o.grip?1.25:1)+ /* high traction zones run at 1.25x */((o.gripOn=o.grip)&&0)+(o.tethT>0?14:0)+(o.grT>0?20:0)+(o.leechT>0?6:0)-(o.siphT>0?4:0)+(o.boost>0?(o.turbo||16):0)+(o.mag>0?8*(TF.mag||1)*(o.magMul||1)*(PK(o,'mlock')?1+Math.min(1,(o.magT||0)/3):1):0)+(o.ai?3:6)*TF.draft*o.slip-(o.wet>0?8:0);
+  if(o.siphT>0)o.siphT-=dt;if(o.leechT>0)o.leechT-=dt;if(o.phaseT>0){o.phaseT-=dt;if(o.phaseT<=0)phaseVis(o,false)}const tp=zf+o.pace*(1+(o.under||0)+(o.onBr&&PK(o,'sense')?.2:0))*(o.grip?1.25:1)+ /* high traction zones run at 1.25x */((o.gripOn=o.grip)&&0)+(o.tethT>0?14:0)+(o.grT>0?20:0)+(o.leechT>0?6:0)-(o.siphT>0?4:0)+(o.boost>0?(o.turbo||16)*(o===P?HT.bspd:1):0)+(o.mag>0?8*(TF.mag||1)*(o.magMul||1)*(PK(o,'mlock')?1+Math.min(1,(o.magT||0)/3):1):0)+(o.ai?3:6)*TF.draft*o.slip-(o.wet>0?8:0);
   const sl=o.air||o.onSc?0:Math.max(-2,Math.min(2,(hAtS(o.s+3)-hAtS(o.s-3))/6)),dn=(sl<-.04||o.air)&&vf>tp; /* in the air, or running downhill past top speed, you coast rather than brake */ /* gravity along the slope; downhill you run past top speed */
   if(!o.air)vf-=26*sl*dt;
-  if(dn)vf*=Math.exp(-.22*dt);else if(drive)vf+=(tp-vf)*Math.min(1,(o.air?(o.kind===5?1.2:.5):1)*(o.boost>0?Math.max(3.2,o.acc):o.acc)*dt); /* ice: thrust bites slowly along a new heading */else vf*=Math.exp(-1.5*dt);if(o.grip&&drive&&vf>0)vf=Math.max(vf,tp); /* high traction: the road holds you at the full 1.25x */vf=Math.min(vf,o.vmax*1.9);
-  {const sp0=o.grip?Math.hypot(vf,vl):0;vl*=Math.exp(-o.lat*TF.grip*(o.ai?1:.82)*(o.icy?(o.ai?.25:.2):o.grip?6:1)*(1-.6*(o.slideK||0))*Math.sqrt(Math.max(1,sp/10))*dt);if(o.grip&&vf>0)vf=Math.sqrt(Math.max(0,sp0*sp0-vl*vl))} /* high traction: the grip turns your slide into forward speed instead of scrubbing it */
+  if(dn)vf*=Math.exp(-.22*dt);else if(drive)vf+=(tp-vf)*Math.min(1,(o.air?(o.kind===5?1.2:.5):1)*(o.boost>0?Math.max(3.2,o.acc):o.acc)*dt); /* ice: thrust bites slowly along a new heading */else vf*=Math.exp(-1.5*dt);if(o.grip&&drive&&vf>0)vf=Math.max(vf,tp); /* high traction: the road holds you at the full 1.25x */vf=Math.min(vf,o.vmax*1.9);if(o===P&&HV.sf&&!o.air&&st==='race')vl+=HV.sf*dt;if(o===P&&HT.ab>0&&P.abK>0&&!o.air)vf*=Math.exp(-HT.ab*P.abK*1.1*dt);
+  {const sp0=o.grip?Math.hypot(vf,vl):0;vl*=Math.exp(-o.lat*TF.grip*(o.ai?1:.82)*(o===P?1-.85*HT.mom:1)*(o.icy?(o.ai?.25:.2):o.grip?6:1)*(1-.6*(o.slideK||0))*Math.sqrt(Math.max(1,sp/10))*dt);if(o.grip&&vf>0)vf=Math.sqrt(Math.max(0,sp0*sp0-vl*vl))} /* high traction: the grip turns your slide into forward speed instead of scrubbing it */
   if(o.wet>0)vf*=Math.exp(-1.3*dt); // ploughing through sewer water
   if(!o.onSc&&!o.scFall&&!o.air){const F=frameAt(o.s,_FP),lp=inLoop(o.s);vf-=30*(lp?.4:1)*F.T.y*dt; // climbs slow you, drops speed you up
     if(lp&&!o.air){const u=(ahead(o.s,LOOP.s0)/LOOP.len*(LOOP.n||1))%1;if(u>.3&&u<.7&&vf<16)o.loopFail=true}
@@ -2362,12 +2366,12 @@ function physics(o,dt,drive){
   if(!q){o.vx*=-.3;o.vz*=-.3;q=query(o,o.x,o.z);if(!q)return{vf,vl}}
   else{
     if(q.m<RAD){x+=q.nx*(RAD-q.m);z+=q.nz*(RAD-q.m);const vn=o.vx*q.nx+o.vz*q.nz;
-      if(vn<0){const imp=-vn,fresh=clock-(o.wallT||-9)>.35,fk=fresh?Math.max(.5,.9-imp*.03):.985;o.wallT=clock;o.vx-=1.25*vn*q.nx;o.vz-=1.25*vn*q.nz;o.vx*=fk;o.vz*=fk; // walls bite: a square hit costs up to half your speed (once per hit, not every frame of contact)
+      if(vn<0){const imp=-vn,fresh=clock-(o.wallT||-9)>.35,fk=fresh?(o===P?Math.max(.5-.3*HT.wall,(.9-imp*.03)*(1-.28*HT.wall)):Math.max(.5,.9-imp*.03)):.985;if(o===P&&fresh&&HT.wall>0){const rx=-Math.sin(o.a),rz=Math.cos(o.a),sd=Math.sign(q.nx*rx+q.nz*rz)||1,k=HT.wall*Math.min(1.4,imp/9);HV.vr+=sd*7*k;HV.vy+=2.5*k;HV.vp-=3*k;shake=Math.min(.9,shake+.3*k);o.pace=Math.max(VMIN,o.pace-10*k)}o.wallT=clock;o.vx-=1.25*vn*q.nx;o.vz-=1.25*vn*q.nz;o.vx*=fk;o.vz*=fk; // walls bite: a square hit costs up to half your speed (once per hit, not every frame of contact)
         {let ta=Math.atan2(q.nx,-q.nz);if(Math.cos(ta-o.a)<0)ta+=Math.PI;let da=Math.atan2(Math.sin(ta-o.a),Math.cos(ta-o.a));o.a+=da*.35;o.tgt=o.a} // glance off: turn the nose along the wall so you never pin against it
         if(o===P){wallFlash(x-q.nx*RAD,z-q.nz*RAD);if(imp>9&&fresh)FX.stop=Math.max(FX.stop,2)}
         if(imp>1.5&&fresh){const loss=(imp*1.1+2)/Math.sqrt(o.mass)*(o.kind===2?.5:1)*TF.wall;if(o.ai)o.cap=Math.max(VMIN,o.cap-loss);else{o.pace=Math.max(VMIN,o.pace-loss);shake=Math.min(.6,shake+imp*.03)}
           spawnSparks(x-q.nx*RAD,z-q.nz*RAD,Math.min(16,4+imp|0));sfx('hit',imp,x,z)}
-        else{const gk=Math.exp(-1.1*dt);o.vx*=gk;o.vz*=gk;if(o.ai)o.cap=Math.max(VMIN,o.cap-14*dt);else o.pace=Math.max(VMIN,o.pace-14*dt); // scraping along a wall grinds you down
+        else{const gk=Math.exp(-(1.1+(o===P?2.6*HT.wall:0))*dt);if(o===P&&HT.wall>0){HV.vr+=(Math.random()-.5)*14*HT.wall*dt*4;shake=Math.max(shake,.12*HT.wall)}o.vx*=gk;o.vz*=gk;if(o.ai)o.cap=Math.max(VMIN,o.cap-14*dt);else o.pace=Math.max(VMIN,o.pace-14*dt); // scraping along a wall grinds you down
           if(Math.random()<(o===P?.9:.35))spawnSparks(x-q.nx*RAD,z-q.nz*RAD,o===P?3:1);if(o===P){if(Math.random()<.6)sfx('scrape');if(Math.random()<.15)wallFlash(x-q.nx*RAD,z-q.nz*RAD)}}}}
     o.x=x;o.z=z;if(TR===7&&!o.beam)gateWall(o);q=query(o,x,z)||q;
         if(TR===2&&POL.push&&!o.air&&q&&!q.sc&&q.m<MAGZ*1.6&&sp>10){o.vx+=q.nx*60*dt;o.vz+=q.nz*60*dt;o.siphT=Math.max(o.siphT||0,.15);o.mag=0;if(o===P)shake=Math.max(shake,.15);if(Math.random()<.4)spawnSparks(x-q.nx*q.m,z-q.nz*q.m,1);if(o===P&&!o.pushPop){o.pushPop=true;pop('Repelled!','#4f8cff')}}
@@ -3319,19 +3323,22 @@ function update(dt){
   exhaustFrame(dt);
   // chase camera: swings in behind the craft, widens its view with speed
   const gar=st==='garage',sel=st==='select'||gar,sp=Math.hypot(P.vx,P.vz);
-  const R3=P.r3,fv=sel?52:Math.min(108,64+Math.min(26,Math.max(0,sp-VMIN)*.8)+(P.boost>0?12:0)+warpKick);fovNow+=(fv-fovNow)*Math.min(1,dt*(fv>fovNow?6:2.5));
+  const R3=P.r3,fv=sel?52:Math.min(108,64+Math.min(26,Math.max(0,sp-VMIN)*.8)+(P.boost>0?HT.bfov:0)+warpKick);fovNow+=(fv-fovNow)*Math.min(1,dt*(fv>fovNow?6:2.5));
   if(st==='victory'){const ang=clock*.32,cd=7.5;camPos.set(R3.pos.x+Math.cos(ang)*cd,R3.pos.y+2.4,R3.pos.z+Math.sin(ang)*cd);camT.set(R3.pos.x,R3.pos.y+.4,R3.pos.z);camUp.copy(UPV);camFwd.copy(R3.cfwd)} /* victory lap: circle the champion */
   else if(sel){const ang=gar?Math.atan2(R3.cfwd.z,R3.cfwd.x)+Math.PI+.45:clock*.35;const cd=gar?Math.max(4,(P.gR||0)*.56):6.4;camPos.set(R3.pos.x+Math.cos(ang)*cd,R3.pos.y+(gar?cd*.42:1.15),R3.pos.z+Math.sin(ang)*cd);camT.set(R3.pos.x,R3.pos.y-(gar?cd*.36:2.6),R3.pos.z) /* garage: close in so the craft fills the space above the panel */;camUp.copy(UPV);camFwd.copy(R3.cfwd)}
   else if(camMode===1){camFwd.lerp(R3.cfwd,Math.min(1,dt*14)).normalize();camUp.lerp(R3.cup||R3.up,Math.min(1,dt*10)).normalize(); // hood cam: just above the cockpit
     camPos.copy(R3.pos).addScaledVector(camUp,.95).addScaledVector(camFwd,-.35);camT.copy(camPos).addScaledVector(camFwd,12).addScaledVector(camUp,-.6)}
   else{{const hc=!P.onSc&&segs[P.ci]&&chunkAt(segs[P.ci],P.t);caveK+=((hc&&hc.tube?1:0)-caveK)*Math.min(1,dt*3)} // under a roof: pull the camera in tight
-    camFwd.lerp(R3.cfwd,Math.min(1,dt*(9+5*caveK))).normalize();camUp.lerp(R3.cup||R3.up,Math.min(1,dt*6)).normalize();const back=(3.2+sp*.022+1.2*FX.kick)*(1-.38*caveK),ht=(.95+sp*.007-.22*FX.kick)*(1-.22*caveK); // low chase cam: close to the deck so the track rushes past
+    {const cm=HT.cam,sp2=Math.hypot(P.vx,P.vz);let d=sp2>4?Math.atan2(P.vz,P.vx)-P.a:0;d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.max(-.7,Math.min(.7,d));
+     _hq.setFromAxisAngle(R3.up,-d*.75*cm);_hf.copy(R3.cfwd).applyQuaternion(_hq);camFwd.lerp(_hf,Math.min(1,dt*(9+5*caveK)*(1-.55*cm))).normalize();
+     HV.cr+=((Math.max(-.22,Math.min(.22,d*.35+(P.yr||0)*.05))*cm+HV.r*.25*cm)-HV.cr)*Math.min(1,dt*4);
+     _hu.copy(R3.cup||R3.up);_hq.setFromAxisAngle(camFwd,HV.cr);_hu.applyQuaternion(_hq);camUp.lerp(_hu,Math.min(1,dt*6)).normalize()}const back=(3.2+sp*.022+1.2*FX.kick)*(1-.38*caveK),ht=(.95+sp*.007-.22*FX.kick)*(1-.22*caveK); // low chase cam: close to the deck so the track rushes past
     camPos.copy(R3.pos).addScaledVector(camFwd,-back).addScaledVector(camUp,ht);camT.copy(R3.pos).addScaledVector(camFwd,9).addScaledVector(camUp,.12)
     if(caveK>.05&&!P.onSc){const sb=P.s-back*.9,F=frameAt(sb,_FK),d=_cb.subVectors(camPos,F.C),lat=d.dot(F.N),e=wAt(segAtS(((sb%Ltot)+Ltot)%Ltot),0)/2+4,lc=Math.max(-e,Math.min(e,lat));camPos.addScaledVector(F.N,(lc-lat)*caveK)} // never let the cam swing through the cave wall
     if(BANK.on&&!P.onSc&&!P.flipK){const sb=P.s-back*.9,b=bankAt(sb);if(b){const F=frameAt(sb,_FK),d=_cb.subVectors(camPos,F.C),lat=d.dot(F.N),up=d.dot(F.U),e=(BKHW||WMAIN/2)-.6,lc=Math.max(-e,Math.min(e,lat)),hm=bankH(b,lc)+.8; // keep the chase cam inside the half-pipe, never behind its wall
       camPos.addScaledVector(F.N,lc-lat).addScaledVector(F.U,Math.max(0,hm-up))}}}
   frustum();shake*=Math.exp(-6*dt);cam.position.copy(camPos);cam.up.copy(camUp);cam.lookAt(camT);
-  if(shake>.01){cam.position.x+=rnd(-shake,shake)*.5;cam.position.y+=rnd(-shake,shake)*.5;cam.position.z+=rnd(-shake,shake)*.5}
+  if(shake>.01){cam.position.x+=rnd(-shake,shake)*.5;cam.position.y+=rnd(-shake,shake)*.5;cam.position.z+=rnd(-shake,shake)*.5}if(HT.cbob>0&&st==='race'&&camMode!==1){const b=HT.cbob,sv=Math.min(1,Math.hypot(P.vx,P.vz)/60);cam.position.addScaledVector(camUp,(HV.y*.6+Math.sin(clock*1.7)*.05+Math.sin(clock*3.1+1)*.025)*b+(Math.random()-.5)*.03*b*sv);const rx=-Math.sin(P.a),rz=Math.cos(P.a);cam.position.x+=(Math.sin(clock*1.3)*.04+HV.r*.25)*b*rx;cam.position.z+=(Math.sin(clock*1.3)*.04+HV.r*.25)*b*rz}
   S.fog.color.copy(ZC[1]).lerp(smogC,TH.smog);{const wd=wk('deep');S.fog.near=60-35*wd;S.fog.far=250-120*wd}lookFog();lookPass(false);if(SPTINT)SPTINT.style.opacity=0;spPost(dt);alpFrame(1/60);caveFrame(dt);prevFrame(dt);solarTick(dt);tourTick(dt);
   sun.position.set(R3.pos.x-10,R3.pos.y+26,R3.pos.z+8);sun.target.position.copy(R3.pos);
   deckLight.position.copy(R3.pos).addScaledVector(R3.up,20).addScaledVector(R3.cfwd,-6);deckLight.target.position.copy(R3.pos);deckLight.intensity=1.1*Math.max(0,-R3.up.y+.15);
@@ -3349,6 +3356,14 @@ function update(dt){
 
 const _q=new THREE.Quaternion(),_mb=new THREE.Matrix4(),_e=new THREE.Euler(),_fw=new V3(),_rt=new V3(),_sF=mkF();
 const _fu=new THREE.Vector3(),_ub=new THREE.Vector3(),_cb=new THREE.Vector3(),_FK=mkF();
+function hvTick(F,dt){const f=HT.float,sp=Math.hypot(P.vx,P.vz),s=F.T.y;if(HV.ls==null)HV.ls=s;const ds=(s-HV.ls)/dt;HV.ls=s;
+  if(f<=0&&HT.wall<=0){HV.y=HV.vy=HV.p=HV.vp=HV.r=HV.vr=0;return}
+  const z=.95-.75*f,k=38,c=2*Math.sqrt(k)*z,n=f*Math.min(1,sp/30);
+  HV.vy+=(-k*HV.y-c*HV.vy-ds*.35*f*Math.min(1,sp/25)+(Math.random()-.5)*26*n)*dt;
+  HV.vp+=(-k*HV.p-c*HV.vp+ds*.5*f+(Math.random()-.5)*10*n)*dt;
+  const tr=-(P.yr||0)*.06*f;HV.vr+=(-k*(HV.r-tr)-c*HV.vr+(Math.random()-.5)*8*n)*dt;
+  HV.y+=HV.vy*dt;HV.p+=HV.vp*dt;HV.r+=HV.vr*dt;
+  HV.y=Math.max(-.25,Math.min(.45,HV.y));HV.p=Math.max(-.3,Math.min(.3,HV.p));HV.r=Math.max(-.5,Math.min(.5,HV.r))}
 function placeCraft(o){const R3=o.r3||(o.r3={pos:new V3(),up:new V3(0,1,0),cfwd:new V3(1,0,0)});let F,hd;
   const sc=o.onSc||o.scFall;
   if(sc){mapSC(sc,o.x,o.z,0,R3.pos);F=_sF;F.T.set(sc.ux,(sc.oB.y-sc.oA.y)/sc.L,sc.uz).normalize();F.U.copy(UPV);F.N.crossVectors(F.T,F.U).normalize();F.U.crossVectors(F.N,F.T);hd=Math.atan2(sc.uz,sc.ux)}
@@ -3357,11 +3372,11 @@ function placeCraft(o){const R3=o.r3||(o.r3={pos:new V3(),up:new V3(0,1,0),cfwd:
   const yaw=((st==='select'||st==='garage')&&o===P?o.a+clock*.8:vis(o)+(o.slideVis||0))+(o.spinT>0?(o.hitDir||1)*Math.min(.18,o.spinT*.25)*Math.sin(Math.min(1,o.spinT)*Math.PI):0);let ly=yaw-hd;ly=Math.atan2(Math.sin(ly),Math.cos(ly));
   _fw.copy(F.T).multiplyScalar(Math.cos(ly)).addScaledVector(F.N,Math.sin(ly));_fw.addScaledVector(Ub,-_fw.dot(Ub)).normalize();_rt.crossVectors(_fw,Ub);
   _mb.makeBasis(_fw,Ub,_rt);o.mesh.quaternion.setFromRotationMatrix(_mb);
-  const rb=o.spinT>0?Math.min(1,o.spinT/.8):0;_e.set(o.roll-(o.slideVis||0)*.4+(rb?(Math.random()-.5)*.14*rb+Math.sin(clock*47)*.05*rb:0),0,(o.air?Math.max(-.35,Math.min(.25,o.vy*.03)):0)+(rb?(Math.random()-.5)*.08*rb:0));o.mesh.quaternion.multiply(_q.setFromEuler(_e));
+  if(o===P&&st!=='garage'&&st!=='select')hvTick(F,1/60);const hp=o===P?HV:null;const rb=o.spinT>0?Math.min(1,o.spinT/.8):0;_e.set((hp?hp.r+hp.wr+hp.sr:0)+o.roll-(o.slideVis||0)*.4+(rb?(Math.random()-.5)*.14*rb+Math.sin(clock*47)*.05*rb:0),0,(o.air?Math.max(-.35,Math.min(.25,o.vy*.03)):0)+(rb?(Math.random()-.5)*.08*rb:0)+(hp?hp.p+hp.wp+(hp.sp||0):0));o.mesh.quaternion.multiply(_q.setFromEuler(_e));
   if(o.flipK>0){const th=Math.PI*o.flipK,c=Math.cos(th),sn=Math.sin(th);R3.pos.addScaledVector(F.U,FLIPH*(1-c)/2);
     _fu.copy(F.U).multiplyScalar(c).addScaledVector(_rt,sn).normalize();_rt.crossVectors(_fw,_fu);_mb.makeBasis(_fw,_fu,_rt);o.mesh.quaternion.setFromRotationMatrix(_mb).multiply(_q.setFromEuler(_e));
     o.mesh.position.copy(R3.pos).addScaledVector(_fu,.55+o.y);R3.pos.copy(o.mesh.position);R3.up.copy(_fu)}
-  else{R3.pos.addScaledVector(Ub,.55+o.y);o.mesh.position.copy(R3.pos);if(!o.air)o.mesh.position.addScaledVector(Ub,Math.sin(clock*2.2+(o.bobP||(o.bobP=Math.random()*6)))*.03);R3.up.copy(Ub)}
+  else{R3.pos.addScaledVector(Ub,.55+o.y);o.mesh.position.copy(R3.pos);if(!o.air)o.mesh.position.addScaledVector(Ub,Math.sin(clock*2.2+(o.bobP||(o.bobP=Math.random()*6)))*.03+(o===P?HV.y+HV.wy+HV.sy:0));R3.up.copy(Ub)}
   (R3.cup||(R3.cup=new V3())).copy(F.U).lerp(R3.up,o.flipK>0?.4+.6*o.flipK:.4);if(R3.cup.lengthSq()<.04)R3.cup.copy(R3.up);R3.cup.normalize(); /* ceiling flip: the camera rolls over with the craft */ // the camera leans only part of the way into the wall // gentle slow hover; camera follows the steady position
   {const pd=o.mesh.userData.pod;if(pd){let da=o.a-(o._pa??o.a);da=Math.atan2(Math.sin(da),Math.cos(da));o._pa=o.a;o._tr=(o._tr||0)*.85+da*60*.15;const ready=clock>=(o.podAt||0)||st!=='race';
     const tz=.95+Math.max(-.08,Math.min(.12,o._tr*.1)),z=pd.userData.z+=(tz-pd.userData.z)*.08,y=0; /* the pod stays on its own side, swaying a touch in corners */
@@ -3456,9 +3471,11 @@ function steerFrame(dt){
   if(steerOn){steerHeld+=dt;
     if(P.grip&&P.slide){P.slide=0;P.slideT=0} /* mag-lock: no drifting */
     if(!P.slide&&!P.grip&&!(TUT&&TUT.noDrift)&&steerHeld>.16&&sp>14&&(!P.air||TR===1)&&Math.abs(su)>.2){P.slide=Math.sign(su);P.slideT=0}
-    let rate;if(P.lock)rate=lockRate;else if(P.slide){const rel=su*P.slide;rate=P.slide*(.9+1.6*rel)}else rate=P.turn*.45*su*(P.grip?1.5:1);
-    lastRate=rate;P.yr=(P.yr||0)+(rate-(P.yr||0))*Math.min(1,dt*(P.slide?11:8));P.tgt=P.a+P.yr*dt}
-  else{P.yr=(P.yr||0)*Math.exp(-9*dt);P.tgt=P.a+P.yr*dt}
+    let rate;if(P.lock)rate=lockRate;else if(P.slide){const rel=su*P.slide;rate=P.slide*(.9+1.6*rel)*(1+HT.ab*Math.abs(su)*.6)*HT.rot}else rate=P.turn*.45*su*(P.grip?1.5:1)*(1+HT.ab*Math.abs(su)*.9)*(HT.bt>0?.4+.6*Math.min(1,steerHeld/HT.bt):1)*HT.rot;
+    P.abK=P.lock?0:Math.max(0,Math.abs(su)-.15);lastRate=rate;P.yr=(P.yr||0)+(rate-(P.yr||0))*Math.min(1,dt*(P.slide?11:1/Math.max(.05,HT.ramp)));P.tgt=P.a+P.yr*dt}
+  else{P.abK=0;P.yr=(P.yr||0)*Math.exp(-9*dt);P.tgt=P.a+P.yr*dt}
+  {const w=HT.wob,sp=Math.hypot(P.vx,P.vz),sv=Math.min(1,sp/25),t=clock;if(w>0&&!P.air){const q=w*sv*(steerOn?.4:1),yr=(Math.sin(t*.9)*.6+Math.sin(t*.47+1.7)*.4)*.22*q;P.tgt+=yr*dt;HV.wy=(Math.sin(t*1.25)*.13+Math.sin(t*.61+2.1)*.07)*w*sv;HV.wp=Math.sin(t*1.25-.9)*.05*w*sv;HV.wr=-yr*.9+Math.sin(t*.8+.5)*.04*w*sv}else{HV.wy*=.95;HV.wp*=.95;HV.wr*=.95}
+  {const w=HT.sway,sp=Math.hypot(P.vx,P.vz),sv=Math.min(1,sp/20),om=2*Math.PI/Math.max(1,HT.swp),t=clock;if(w>0&&!P.air){const f=Math.sin(t*om)+.55*Math.sin(t*om*.57+1.3);HV.sf=f*w*9*sv;HV.sy=(Math.sin(t*om*.8+.7)*.32+Math.sin(t*om*1.37)*.12)*w*sv;HV.sr=-f*.16*w*sv;HV.sp=Math.sin(t*om*.8-.4)*.07*w*sv}else{HV.sf=0;HV.sy*=.95;HV.sr*=.95;HV.sp=(HV.sp||0)*.95}}}
   if(P.slide&&!P.lock){const pst=slideStage(P);const pT=P.slideT;P.slideT+=(dt*1.35+Math.abs(steerU-lastU)*.6)*(P.icy?2:1)*(P.kind===2?.8:P.kind===3?1.2:1)*TF.charge*(P.chargeMul||1)*(P.air&&TR===1?1.5:1);if(P.kind===3&&pT<3.3&&P.slideT>=3.3){pop('Violet drift!','#c070ff');sfx('full')}const nst=slideStage(P);
     if(Math.random()<.85){const c=Math.cos(P.a),s2=Math.sin(P.a);for(const lz of [.45,-.45]){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.12,.26);
       if(P.onSc)mapSC(P.onSc,P.x-.85*c-lz*s2,P.z-.85*s2+lz*c,.25,m.position);else map3(P.x-.85*c-lz*s2,P.z-.85*s2+lz*c,.25,segs[P.ci],m.position);m.v.set(rnd(-2,2)-c*3,rnd(1.5,3.5),rnd(-2,2)-s2*3);m.material.color.copy(driftCol(P.slideT))}}
