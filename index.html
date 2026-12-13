@@ -41,6 +41,28 @@ body>canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #count{}.hr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.camb{pointer-events:auto;min-height:36px;padding:6px 12px;border-radius:3px;border:1px solid rgba(255,255,255,.28);background:rgba(4,4,16,.6);color:#fff;font:600 13px 'Barlow Condensed',sans-serif;cursor:pointer}
 #tutBox{position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(88vw,380px);z-index:35;pointer-events:none;background:rgba(6,8,16,.88);border:1px solid rgba(255,255,255,.18);border-left:3px solid var(--rail);padding:14px 16px 16px;color:#f2f2f2;text-align:left}#tutBox.hide{display:none}#tutBox b{display:block;font-family:Orbitron,sans-serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--rail)}#tutBox p{margin:8px 0 0;font-size:15px;line-height:1.4}#tutBox span{display:inline-block;margin-top:12px;font:700 14px "Chakra Petch",sans-serif;letter-spacing:2px;text-transform:uppercase;color:#07071a;background:var(--rail);padding:6px 12px;animation:tutP .7s infinite alternate}@keyframes tutP{to{opacity:.55}}#tutEnd{background:rgba(4,4,14,.72);z-index:40}#tutEnd p{max-width:340px;margin:10px auto 0;line-height:1.45}
 #rTalk{position:fixed;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 118px);z-index:20;display:flex;align-items:center;gap:9px;max-width:min(78vw,320px);padding:6px 12px 6px 6px;background:rgba(6,8,16,.82);border:1px solid rgba(255,255,255,.16);border-left:3px solid var(--acc);pointer-events:none;opacity:0;transform:translateX(-24px);transition:opacity .25s,transform .25s}#rTalk.on{opacity:1;transform:none}#rTalk img{width:48px;height:48px;object-fit:cover;flex:none;image-rendering:pixelated;border:1px solid rgba(255,255,255,.2)}#rTalk b{display:block;font:700 11px "Chakra Petch",sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--acc)}#rTalk span{display:block;font-size:14px;line-height:1.3;color:#f2f2f2;text-align:left}
+#goOv{position:fixed;inset:0;z-index:44;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;text-align:center;cursor:pointer;pointer-events:auto;background:radial-gradient(120% 80% at 50% 40%,#2a0806 0%,#0c0303 55%,#030101 100%);color:#fff}
+#goOv.on{display:flex;animation:goFade .5s ease-out}
+#goOv::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,60,30,.04) 0 1px,transparent 1px 3px);animation:goScan 6s linear infinite}
+.goK{font:700 12px "Chakra Petch",sans-serif;letter-spacing:4px;text-transform:uppercase;color:rgba(255,120,90,.75);opacity:0;animation:goUp .5s .2s forwards}
+.goT{margin-top:10px;font-family:Orbitron,sans-serif;font-weight:800;font-size:clamp(28px,9vw,44px);line-height:1.05;letter-spacing:2px;text-transform:uppercase;color:#ff3d24;text-shadow:0 0 18px rgba(255,50,20,.55);opacity:0;animation:goUp .5s .35s forwards,goFlk 3.5s 1.2s infinite}
+.goC{display:flex;gap:22px;margin:30px 0 26px}
+.goC i{position:relative;width:26px;height:26px;transform:rotate(45deg);border:2px solid #ff3d24;background:#ff3d24;box-shadow:0 0 14px rgba(255,61,36,.8);animation:goDrain .45s ease-in forwards}
+.goC i::after{content:'';position:absolute;left:50%;top:-30%;width:2px;height:160%;background:#0c0303;transform:rotate(-45deg) scaleY(0);animation:goCrack .2s forwards;animation-delay:inherit}
+.goC i:nth-child(1){animation-delay:.9s}.goC i:nth-child(2){animation-delay:1.25s}.goC i:nth-child(3){animation-delay:1.6s}
+.goM{font:600 17px "Chakra Petch",sans-serif;opacity:0;animation:goUp .5s 2.1s forwards}
+.goS{margin-top:6px;font:500 13px "Chakra Petch",sans-serif;color:rgba(255,255,255,.55);opacity:0;animation:goUp .5s 2.3s forwards}
+.goR{display:flex;align-items:center;gap:12px;margin-top:30px;max-width:320px;padding:10px 14px 10px 10px;border:1px solid rgba(255,61,36,.35);background:rgba(20,4,3,.7);text-align:left;opacity:0;animation:goUp .5s 2.7s forwards}
+.goR img{width:52px;height:52px;object-fit:cover;border:1px solid #ff3d24;flex:none}
+.goR b{display:block;font:700 13px "Chakra Petch",sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ff3d24}
+.goR span{display:block;margin-top:2px;font:italic 500 14px/1.3 "Chakra Petch",sans-serif;color:#eee}
+.goTap{position:absolute;left:0;right:0;bottom:max(5vh,24px);font:700 11px "Chakra Petch",sans-serif;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.5);opacity:0;animation:goUp 1s 3.4s forwards}
+@keyframes goFade{from{opacity:0}}
+@keyframes goUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes goDrain{0%{background:#ff3d24;box-shadow:0 0 14px rgba(255,61,36,.8)}40%{background:#fff;box-shadow:0 0 26px #ff7a5a}100%{background:transparent;box-shadow:none;border-color:rgba(255,61,36,.45)}}
+@keyframes goCrack{to{transform:rotate(-45deg) scaleY(1);background:rgba(255,61,36,.45)}}
+@keyframes goFlk{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:1}96%{opacity:.6}}
+@keyframes goScan{to{background-position:0 60px}}
 #vicOv{position:fixed;inset:0;z-index:44;display:none;pointer-events:auto;cursor:pointer}#vicOv.on{display:block}
 .vicT{position:absolute;left:0;right:0;top:max(9vh,50px);text-align:center;opacity:0;animation:vicIn 1.2s 1.6s forwards;text-shadow:0 2px 12px rgba(0,0,0,.8)}.vicT span{display:block;font:700 12px "Chakra Petch",sans-serif;letter-spacing:4px;text-transform:uppercase;color:#ffd84a}.vicT b{display:block;margin-top:6px;font-family:Orbitron,sans-serif;font-size:clamp(26px,8vw,40px);letter-spacing:2px;text-transform:uppercase;color:#fff}.vicT small{display:block;margin-top:8px;font:700 14px "Chakra Petch",sans-serif;letter-spacing:2px;color:#e8e4da}
 .vicP{position:absolute;left:0;right:0;bottom:max(12vh,70px);display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px}.vicP img{width:min(10.5vw,52px);aspect-ratio:1;object-fit:cover;border:1px solid rgba(255,216,74,.7);box-shadow:0 0 10px rgba(255,216,74,.35);opacity:0;transform:translateY(14px);animation:vicIn .5s forwards}
@@ -408,6 +430,7 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
   <div class="btns"><button class="btn" id="chBack">Back</button></div>
 </div>
 <div id="rTalk" aria-live="polite"><img id="rtImg" alt=""><div><b id="rtN"></b><span id="rtL"></span></div></div>
+<div id="goOv" role="dialog" aria-label="All cores lost"><span class="goK" id="goK"></span><b class="goT">All cores lost</b><div class="goC" aria-hidden="true"><i></i><i></i><i></i></div><div class="goM" id="goM"></div><div class="goS">Your upgrades and credits are kept.</div><div class="goR"><img id="goImg" alt=""><div><b id="goN"></b><span id="goL"></span></div></div><span class="goTap">Tap to continue</span></div>
 <div id="vicOv"><div class="vicT"><span>Eight worlds · eight champions</span><b>System champion</b><small id="vicS"></small></div><div class="vicP" id="vicP"></div><span class="vicTap">Tap to continue</span></div>
 <div id="statOv" role="dialog" aria-label="Career stats"><span class="hk">Career complete</span><b class="scH">System champion</b><div class="scCraft" id="scCraft"></div>
   <div class="scGrid" id="scGrid"></div><span class="hk">Best laps</span><div class="scBest" id="scBest"></div>
@@ -3174,6 +3197,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(tr
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(PAUSED)setPause(false);else setPause(true)}});
 function startCountdown(){prebuildAll();AU.mode='count';try{audioInit();sampRetry();setSound(AU.mus,AU.fx)}catch(e){} /* every race: wake audio, re-sync the mute buses, retry any missing samples */lookPass(true);st='count';count=4.6;AU.mode='count';lastCount=0;clearInterval(AU.waitT);{const w=startTrack();if(w>0){count=w;pop('Now playing: '+AU.trk.m.title)}else if(AU.ctx){count=99;const t0=performance.now(); // no song ready yet: hold on GET READY until one has loaded, so every race gets music
     AU.waitT=setInterval(()=>{if(st!=='count'){clearInterval(AU.waitT);return}const w2=startTrack();if(w2>0){clearInterval(AU.waitT);count=w2}else if(performance.now()-t0>8000){clearInterval(AU.waitT);count=4.6}},120)}}show(null);$('hud').classList.remove('hide');$('hint').classList.remove('hide');$('bBoost').classList.remove('hide')}
+function toGameOver(){const pl=PLANETS[CAR.p],ch=champ(),el=$('goOv');show('');$('hint').classList.add('hide');
+  $('goK').textContent='Planet '+(CAR.p+1)+' of '+PLANETS.length+'  ·  '+pl.n;$('goM').textContent=pl.n+' starts over from race 1.';
+  $('goImg').src='rivals/'+ch.n.toLowerCase()+'.jpg';$('goN').textContent=ch.n;$('goL').textContent='“'+ch.lose+'”';
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');const t0=performance.now();setTimeout(()=>{try{uiSamp('cb')}catch(e){}},2600)
+  el.onclick=()=>{if(performance.now()-t0<1200)return;el.classList.remove('on');el.onclick=null;toHub()}} /* game over: all three cores gone, the planet resets */
 function loseCore(){CAR.cores=(CAR.cores??3)-1;const pn=PLANETS[CAR.p].n;
   if(CAR.cores<=0){CAR.cores=3;CAR.race=1;CAR.pts=0;CAR.rp={};CAR.duel='';CAR.dv=0;return{reset:true,msg:'All cores lost  ·  '+pn+' starts over',ban:'All three cores lost: '+pn+' starts over from race 1. Your upgrades and credits stay.'}}
   return{reset:false,msg:'Core lost  ·  '+CAR.cores+' left',ban:'Core lost, '+CAR.cores+' left on '+pn+'. Try again, or upgrade in the hangar first.'}} /* cores: three tries per planet */
@@ -3194,9 +3222,9 @@ function showResults(){
       else{CAR.champ=true;CAR.ban=foe.name+': "'+ch.win+'"  You are the system champion.';CAR.trip={f:wp,t:wp,end:1,w:ch.win,wn:foe.name}}
       car='Beat '+foe.name+' one-on-one  ·  ';CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.cores=3;wins=PRACES+1;
       {const nw=RWS[DIFF()].filter(w=>!RWS[Math.max(0,DIFF()-1)].includes(w)||(DIFF()>0&&!RWS[DIFF()-1].length));if(nw.length&&!CAR.champ)CAR.ban+=' Rivals now carry '+nw.map(w=>WTYPES[w].name.toLowerCase()).join(' and ')+'.'}}
-    else{$('t1').textContent='Duel lost';wins=PRACES;const lt=loseCore();car=foe.name+' wins the duel  ·  '+lt.msg+'  ·  ';CAR.ban=foe.name+': "'+champ().lose+'"  '+lt.ban;if(lt.reset)wins=0}
+    else{$('t1').textContent='Duel lost';wins=PRACES;const lt=loseCore();car=foe.name+' wins the duel  ·  '+lt.msg+'  ·  ';CAR.ban=foe.name+': "'+champ().lose+'"  '+lt.ban;if(lt.reset){wins=0;CAR.over=1}}
     saveCar()}
-  else if(MODE==='career'&&!(pl>=1&&pl<=PNEED)){$('t1').textContent=ordinal(pl)+' place';wins=CAR.race-1;const lt=loseCore();car='Top '+PNEED+' needed  ·  '+lt.msg+'  ·  ';CAR.ban='Finish in the top '+PNEED+' to move on. '+lt.ban;if(lt.reset)wins=0;saveCar()}
+  else if(MODE==='career'&&!(pl>=1&&pl<=PNEED)){$('t1').textContent=ordinal(pl)+' place';wins=CAR.race-1;const lt=loseCore();car='Top '+PNEED+' needed  ·  '+lt.msg+'  ·  ';CAR.ban='Finish in the top '+PNEED+' to move on. '+lt.ban;if(lt.reset){wins=0;CAR.over=1}saveCar()}
   else if(MODE==='career'){const ord=[...finishOrder,...RACERS.filter(o=>!o.done).sort((a,b)=>b.prog-a.prog)],pts=PTS[pl]||0;CAR.ban='';
     const sp1=PK(P,'spons')&&pl<=5?1:0;CAR.pts+=Math.round(pts*rw)+sp1;if(CAR.purse>0)CAR.purse--;ord.forEach((o,i)=>{if(o!==P)CAR.rp[o.name]=(CAR.rp[o.name]||0)+(PTS[i+1]||0)});
     car='+'+(Math.round(pts*rw)+sp1)+' points  ·  ';resPts=car;CAR.race++;wins=CAR.race-1;
@@ -3478,7 +3506,7 @@ $('gList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
 $('gPrev').onclick=()=>{setClass((pick+CLASSES.length-1)%CLASSES.length,true);drawGarage()};$('gNext').onclick=()=>{setClass((pick+1)%CLASSES.length,true);drawGarage()};
 {const gt=document.querySelector('.gtop');gt.querySelector('div').appendChild($('gCr'));gt.appendChild($('gDone'));const db=document.querySelector('.gpanel .btns');if(db&&!db.children.length)db.remove()}
 $('gDone').onclick=()=>MODE==='career'?toHub():toMenu();$('bGo').onclick=()=>{if(SELM==='career'){SELM='quick';freshCareer()}else toChoose()};
-$('bMenu').onclick=()=>{MODE='quick';toMenu()};$('bAgain').onclick=()=>{if(performance.now()-overAt>600){if(MODE==='career'){const tr=CAR.trip;if(tr){CAR.trip=null;saveCar();if(tr.end)toVictory();else toTour(tr)}else toHub()}else toChoose()}};
+$('bMenu').onclick=()=>{MODE='quick';toMenu()};$('bAgain').onclick=()=>{if(performance.now()-overAt>600){if(MODE==='career'){if(CAR.over){CAR.over=0;saveCar();toGameOver();return}const tr=CAR.trip;if(tr){CAR.trip=null;saveCar();if(tr.end)toVictory();else toTour(tr)}else toHub()}else toChoose()}};
 function toPick(){CAR.offer=null;saveCar();toHub();return;st='pick';show('pick');const win=CAR.offer;
   $('pkCards').innerHTML=win.map(id=>{const [,n,r,mx,d]=PERK[id],have=(CAR.perks||{})[id]||0;const desc=id==='cash'?'+'+cashAmt().toLocaleString()+' credits right now':d;
     return`<button class="pkc r${r}" data-id="${id}"><span class="pki">${icoSvg(id,RARC[r])}</span><span class="pkt"><span class="pkr" style="color:${RARC[r]}">${RARN[r]}${have&&mx>1&&id!=='cash'?'  ·  have '+have:''}</span><b>${n}</b><span class="pkd">${desc}</span></span></button>`}).join('')}
