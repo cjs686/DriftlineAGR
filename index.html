@@ -4131,10 +4131,10 @@ function turnCorners(){const C=[],n=segs.length;let i=0;while(i<n){const g=segs[
   return C}
 function turnWarn(){const el=$('turnW');if(!el)return;if(st!=='race'||!segs.length||P.onSc||P.done){el.classList.remove('on');return}
   if(!TWC||TWC.segs!==segs){TWC={segs,C:turnCorners()}}
-  const sp=Math.hypot(P.vx,P.vz),rng=30;let best=null,bd=1e9;for(const c of TWC.C){const d=ahead(c.s,P.s);if(d<bd){bd=d;best=c}}
+  const sp=Math.hypot(P.vx,P.vz),rng=50;let best=null,bd=1e9;for(const c of TWC.C){const d=ahead(c.s,P.s);if(d<bd){bd=d;best=c}}
   if(!best||bd>rng||bd<2){el.classList.remove('on');return}
   const dir=best.dir*(P.flipK>.5?-1:1);el.classList.add('on');el.classList.toggle('l',dir<0);el.dataset.lv=best.lv;
-  const t=Math.max(.2,Math.min(.45,bd/30*.45));el.style.setProperty('--tp',t.toFixed(2)+'s');
+  const t=Math.max(.2,Math.min(.45,bd/50*.45));el.style.setProperty('--tp',t.toFixed(2)+'s');
   }
 function spTick2(dt){for(const f of SPT)try{f(dt)}catch(e){console.error(e)}}
 function spPost(dt){for(const f of SPPOST)try{f(dt)}catch(e){}}
