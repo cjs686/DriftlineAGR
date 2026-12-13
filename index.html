@@ -4054,7 +4054,7 @@ function subBuild(){const z=subFind();if(!z)return;const W=WMAIN/2,acc=spCol('a'
   // portals at both mouths
   for(const [ps,sd] of [[s0,1],[s1,-1]]){const p=spAt(ps,(PL2-(W+1.2))/2),g=new THREE.Group();g.position.set(p.x,p.deck,p.z);g.rotation.y=p.ry;SETG.add(g);const w=PL2+W+3;
     spMesh(BX(2,3,w+4),M.metal,0,H+1.5,0,0,g);spMesh(BX(2.1,.4,w+4.2),M.beacon,0,H+.1,0,0,g);const sg=new THREE.Mesh(PL(14,2.4),spSign(sd>0?'LINE 4':'EXIT',acc,14,2.4,1));sg.position.set(-1.1*sd,H+1.5,0);sg.rotation.y=-Math.PI/2*sd;g.add(sg)}
-  const N=5,ims=subTrain(acc,N);
+  const N=5,ims=subTrainD(acc,N);
   SUBS.push({s0,s1,stn,lat:W+3.6,N,ims,s:s0+N*15.6+6,home:s0+N*15.6+6,v:0,run:false,done:false,lap:-1});
   // more of the line out in the open: elevated track beside the road on the other straights, each with its own train
   for(const r of subRuns()){try{subViaduct(r.s0,r.s1,acc)}catch(e){console.error('line',e)}}
@@ -4067,6 +4067,15 @@ function subTrain(acc,N){const car=new THREE.Group(),plate=_tkL(0x2a2833),dk=_tk
   _tkBox(car,.12,.5,2.4,_tkB(0xfff8e0),7.56,1.3,0);_tkBox(car,.12,.9,2.6,_tkB(0x5af2ff),7.56,3,0);
   const ims=fwyMerge(car).map(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.m,N);im.frustumCulled=false;SETG.add(im);return im});
   ims.tags=ims.filter(im=>{const h=im.material.color.getHex();return h===0x5af2ff||h===0xc77dff}).map(im=>im.material);return ims}
+function subHoloTex(cols,glyph){const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.fillStyle='#08050f';g.fillRect(0,0,512,64);
+  for(let i=0;i<14;i++){const x=i*38;g.fillStyle=cols[i%cols.length];g.globalAlpha=.9;if(glyph){g.font='bold 34px monospace';g.fillText('ᚠᛃᚱᛟᚦᚷᛈᛉ'[i%8]+'≡',x+4,44)}else g.fillRect(x+4,10,26,44)}
+  g.globalAlpha=.25;g.fillStyle='#000';for(let y=0;y<64;y+=3)g.fillRect(0,y,512,1);const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(1.4,1);return t}
+function subTrainD(acc,N){const car=new THREE.Group(),body=_tkL(0x16151f),pu=_tkB(0xa64dff),cy=_tkB(0x5af2ff),mg=_tkB(0xff3ec8); // holo-ad commuter: black slab cars, sides are scrolling adverts in alien glyphs
+  const hm=new THREE.MeshBasicMaterial({map:subHoloTex(['#ff3ec8','#a64dff','#2f9bff','#5af2ff'],true)});hm.fog=false;
+  _tkBox(car,15,3.4,3,body,0,2.1,0);for(const z of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(14,1.6),hm);p.position.set(0,2.2,z*1.52);if(z<0)p.rotation.y=Math.PI;car.add(p)}
+  _tkBox(car,15.04,.2,3.04,pu,0,3.2,0);_tkBox(car,15.04,.2,3.04,pu,0,1.2,0);_tkBox(car,13,.18,2.4,cy,0,.35,0);
+  for(const k of [-5,0,5]){_tkBox(car,.1,1.4,.1,_tkL(0x3a3c48),k,4.5,.8);_tkBox(car,.3,.3,.3,mg,k,5.2,.8)}_tkBox(car,.12,.5,2.4,_tkB(0xfff8e0),7.56,1.3,0);_tkBox(car,.12,.9,2.6,cy,7.56,2.9,0);
+  const ims=fwyMerge(car).map(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.m,N);im.frustumCulled=false;SETG.add(im);return im});ims.holo=ims.filter(im=>im.material.map).map(im=>im.material.map);return ims}
 function subRuns(){const hd=s=>{const f=flatAt(s);return Math.atan2(f.uz,f.ux)},busy=s=>SUBS.some(T=>ahead(s,T.s0-70)<T.s1-T.s0+140),
     ok=s=>{let d=hd(s+5)-hd(s);d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.014||busy(s)||ahead(s,FIN-60)<170)return false;if(rollAt(s)||rollAt(s+30)||rollAt(s-30))return false;const g=segAtS(s);if(wAt(g,s-g.s0)<WMAIN-.6)return false;if(g.jump&&s-g.s0>g.jump.r0-30&&s-g.s0<(g.jump.g1||g.jump.r1)+30)return false;for(const B of BRANCHES)if(ahead(s,B.sA-30)<B.sB-B.sA+60)return false;return true};
   const runs=[];let a=-1;for(let s=0;s<=Ltot;s+=5){if(s<Ltot&&ok(s)){if(a<0)a=s}else if(a>=0){if(s-a>=190)runs.push({s0:a,s1:s});a=-1}}
@@ -4086,7 +4095,7 @@ function subLine(T,dt){const sp=Math.hypot(P.vx,P.vz),pIn=ahead(P.s,T.s0-90)<T.s
     const left=T.s1-12-T.s;if(left<60)T.v=Math.min(T.v,Math.max(0,left)*1.1);T.s+=T.v*dt;if(left<1){T.run=false;T.done=true;T.lap=lap}}
   if(T.done&&!pIn&&lap!==T.lap){T.done=false;T.s=T.home;T.v=0}
   for(let i=0;i<T.N;i++){const cs=T.s-i*15.6;frameAt(cs,_sbF);const f=flatAt(cs);map3(f.x+f.nx*T.lat,f.z+f.nz*T.lat,-.6,segAtS(cs),_sbP);_sbM.makeBasis(_sbF.T,_sbF.U,_sbF.N).setPosition(_sbP);if(cs<T.s0+2)_sbM.makeScale(0,0,0);for(const im of T.ims)im.setMatrixAt(i,_sbM)}
-  for(const im of T.ims)im.instanceMatrix.needsUpdate=true;if(T.ims.tags){const on=Math.sin(clock*9+T.s0)>-.6||Math.random()<.4;for(const m of T.ims.tags)m.visible=on}} // the neon tags flicker
+  for(const im of T.ims)im.instanceMatrix.needsUpdate=true;if(T.ims.holo)for(const t of T.ims.holo)t.offset.x=(clock*.15)%1;if(T.ims.tags){const on=Math.sin(clock*9+T.s0)>-.6||Math.random()<.4;for(const m of T.ims.tags)m.visible=on}} // the neon tags flicker
 
 /* ---------- GIANT DRAIN FANS: a colossal fan turns in the pit under each jump; its blades sweep through your arc ---------- */
 let FANS=[];const _fanV=new V3();
@@ -4162,9 +4171,9 @@ function spireTick(dt){if(!SPIRE)return;const S2=SPIRE,F=_spF;frameAt(P.s,F);con
 let FWY=null;const _fwH=new THREE.Matrix4().makeTranslation(0,.3,0),_fwM=new THREE.Matrix4(),_fwP=new V3(),_fwF=mkF(),_fwO=[];
 
 function fwyMerge(root){root.updateMatrixWorld(true);const by=new Map();
-  root.traverse(o=>{if(!o.isMesh)return;const m=o.material,key=(m.isMeshBasicMaterial?'b':'l')+m.color.getHex()+(m.userData.tint?'t':'');if(!by.has(key))by.set(key,{m,parts:[]});by.get(key).parts.push(o)});
-  const out=[];for(const {m,parts} of by.values()){const pos=[],nor=[];for(const o of parts){const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());g.applyMatrix4(o.matrixWorld);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));const mm=m.clone();if(m.userData.tint)mm.color.setHex(0xffffff);out.push({g,m:mm,tint:!!m.userData.tint})}
+  root.traverse(o=>{if(!o.isMesh)return;const m=o.material,key=(m.isMeshBasicMaterial?'b':'l')+m.color.getHex()+(m.userData.tint?'t':'')+(m.map?m.uuid:'');if(!by.has(key))by.set(key,{m,parts:[]});by.get(key).parts.push(o)});
+  const out=[];for(const {m,parts} of by.values()){const pos=[],nor=[],uv=[];for(const o of parts){const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());g.applyMatrix4(o.matrixWorld);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);if(g.attributes.uv)uv.push(...g.attributes.uv.array)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));if(uv.length*3===pos.length*2)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const mm=m.clone();if(m.userData.tint)mm.color.setHex(0xffffff);out.push({g,m:mm,tint:!!m.userData.tint})}
   return out}
 const _tkL=c=>new THREE.MeshLambertMaterial({color:c}),_tkB=c=>new THREE.MeshBasicMaterial({color:c}),_tkT=c=>{const m=_tkL(c);m.userData.tint=1;return m};
 function _tkBox(g,w,h,d,m,x,y,z,ry=0,rz=0,rx=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o}
