@@ -183,7 +183,7 @@ button{font:inherit;color:inherit}
 .firebtn{position:fixed;right:12px;top:188px;padding:6px 12px;border-radius:3px;border:1.5px solid #ff6060;background:rgba(60,6,10,.65);color:#fff;
   font:600 13px 'Barlow Condensed',sans-serif;display:flex;align-items:center;gap:8px;pointer-events:none;box-shadow:0 0 16px rgba(255,50,50,.55);transition:opacity .2s}
 .firebtn.hide{opacity:0;pointer-events:none}.firebtn{display:none!important}
-.wico{display:flex;flex-direction:column;align-items:center;margin-top:8px;transition:opacity .15s}.wico.off{opacity:0}
+.wico{display:flex;flex-direction:column;align-items:center;margin-top:8px;transition:opacity .15s}.wico.off{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
 .wbox{position:relative;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .wbox .wfr{position:absolute;inset:0;width:46px;height:46px;stroke-width:1.5;fill:rgba(6,6,10,.55)}
 .wbox svg{position:relative;width:30px;height:30px;fill:none;stroke:var(--wc,#fff);stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
@@ -3294,7 +3294,7 @@ function update(dt){
     if(HUDC.shw!==w){HUDC.shw=w;el.firstElementChild.firstElementChild.style.width=w}
     if(HUDC.shc!==cls){HUDC.shc=cls;el.className=cls.trim();el.setAttribute('aria-label','Shield '+P.shieldHP+' of '+mx)}}
   warpFrame(dt);magFrame(dt);{const wi=HUDC['@wIco']||(HUDC['@wIco']=$('wIco')),lk=st==='race'&&P.weapon==='seeker',w=lk?'seeker':P.weapon,on=(st==='race'||st==='count')&&!P.dead&&!!w;
-    if(HUDC.wOn!==on){HUDC.wOn=on;wi.classList.toggle('off',!on)}
+    if(HUDC.wOn!==on||(!on&&!wi.classList.contains('off'))){HUDC.wOn=on;wi.classList.toggle('off',!on);if(!on){wi.classList.remove('lk','dim');HUDC.wLk=HUDC.wDim=false;HUDC.wTy='';HUDC.wRs='';setTimeout(()=>{if(wi.classList.contains('off')){$('wPath').setAttribute('d','');$('wRes').setAttribute('d','')}},180)}} /* hard hide: drop lock/dim state and blank the glyph once faded, so no stale icon can linger */
     if(on){if(HUDC.wTy!==w){HUDC.wTy=w;$('wPath').setAttribute('d',WICO[w]||'');wi.style.setProperty('--wc',(WTYPES[w]||WTYPES.pulse).css)}
       const lock=lk&&P.lockTgt&&P.lockK>=.5,dim=(lk&&!P.lockTgt)||(w==='hook'&&!grTarget(P));if(HUDC.wLk!==lock){HUDC.wLk=lock;wi.classList.toggle('lk',lock)}if(HUDC.wDim!==dim){HUDC.wDim=dim;wi.classList.toggle('dim',dim)}
       const pp='';if(HUDC.wPp!==pp){HUDC.wPp=pp;$('wPips').textContent=pp}
