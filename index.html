@@ -484,16 +484,51 @@ const cam=new THREE.PerspectiveCamera(70,1,.1,1500);S.fog=new THREE.Fog(0x241510
 // ---------- Look: every world gets a disciplined palette (neutral + two accents), a lit horizon band, a wet deck, track graphics and a film finish ----------
 const WPAL=[ // each world owns a colour: n = neutral [hue,sat] that tints every surface; a/b = accents (warm hues map to a, cool to b); fog; hz = horizon [sky top, haze, band core, below]
   {n:[.69,.16],a:0xa64dff,b:0x2f9bff,fog:0x120a2c,hz:['#04030c','#140a32','#8a5cff','#0c0820']},   // Kessler Prime: night-blue concrete, neon purple, electric blue, violet haze
-  {n:[.46,.24],a:0x9dff5a,b:0x2fe6c8,fog:0x0a2a26,hz:['#020807','#0a2a24','#4fffc0','#061c18']},   // Abyss to Canopy: deep teal-green, lime canopy, aqua
+  {n:[.58,.3],a:0xff7a5a,b:0x3ae8ff,fog:0x082a44,lift:1.15,hz:['#01060e','#072a48','#5ad8ff','#041a30']},   // Abyss to Canopy: deep teal-green, lime canopy, aqua
   {n:[.11,.32],a:0xffc24a,b:0xa07bff,bs:.75,fog:0x3a2a12,hz:['#0a0804','#3a2a10','#ffd27a','#2a1e0a']},   // Mag Canyon: ochre sandstone, gold, magnet violet
   {n:[.74,.16],a:0xff3ec8,b:0x7a8cff,fog:0x120c24,hz:['#030208','#140c30','#a07cff','#0a0618']},   // Orbital Ring: violet hull, magenta, periwinkle
   {n:[.57,.32],a:0xdff6ff,b:0x4aa8ff,fog:0xcfe2f2,far:330,near:110,day:true,hz:['#0e3a78','#4a8ad0','#f2faff','#d6e8f6','#b8d2ea']},   // Cryos Glacier: ice blue, frost white, glacier blue; high above a sea of cloud
   {n:[.03,.06],a:0xff4a12,b:0xffb21f,fog:0x1a0805,far:400,near:80,hz:['#040203','#1e0705','#ff4a14','#8a2808']},  // Pyre Caldera: scorched red-black, lava, sulphur
   {n:[.68,.22],a:0xffe14a,b:0x3aa8ff,fog:0x0c0a2a,hz:['#030212','#140c3a','#7a6aff','#0a0826']},  // Voltgrid: storm indigo, electric yellow, arc blue
   {n:[.64,.14],a:0xff4fa8,b:0x5af2ff,fog:0x07040f,cave:true,hz:['#010102','#040209','#0a0614','#030207','#020104']}];  // Crystal Caverns: slate-black stone, rose crystal, ice crystal
+
+const LPAL=[ // per-level looks: each level overrides its world's palette (n neutral [hue,sat], a warm accent, b cool accent, fog, hz horizon, lift = brighter neutrals)
+ [{},
+  {n:[.8,.14],a:0xff3ea5,b:0x33e6ff,fog:0x1c0826,hz:['#06020a','#22082e','#ff4fb8','#140620']}, // Double Loop: synthwave magenta and cyan
+  {n:[.55,.13],a:0xffa83a,b:0x2ff0d0,fog:0x071a1e,hz:['#020608','#0a2228','#ffb45a','#06161a']}, // Hairpin Station: amber lamps, teal night
+  {n:[.63,.1],a:0xff3b3b,b:0x5c8cff,fog:0x0e0c18,hz:['#030305','#141020','#ff5a4a','#0c0a14'],lift:1.1}], // Storm Drain Leap: red warning lights, steel blue
+ [{n:[.58,.3],a:0xff7a5a,b:0x3ae8ff,fog:0x082a44,lift:1.15,hz:['#01060e','#072a48','#5ad8ff','#041a30']}, // Riptide Run: open-ocean blue, coral, bright cyan
+  {n:[.63,.32],a:0xffc04a,b:0x4a9bff,fog:0x05123a,lift:1.25,hz:['#000208','#03102a','#3a8aff','#020a1c']}, // Abyss Dive: deep sapphire, gold lamps
+  {n:[.52,.24],a:0xff9a4a,b:0x2ff0e0,fog:0x0e3a4a,lift:1.25,hz:['#061428','#1a4a6a','#ffc28a','#0c3040']}, // Breakers: turquoise surf, sunset orange
+  {n:[.67,.2],a:0xff5a8a,b:0x40fff0,fog:0x0c1630,lift:1.15,hz:['#02030a','#121a3a','#7ae0ff','#0a1028']}], // Maelstrom: storm slate, pink, aqua
+ [{},
+  {n:[.03,.3],a:0xff7a3a,b:0x3ad8c0,fog:0x2e1410,hz:['#0a0403','#3a160e','#ff8a5a','#2a100a']}, // Ore Rush: rust red, oxidised copper
+  {n:[.09,.22],a:0xffd84a,b:0x5aa0ff,fog:0x1e1810,hz:['#060504','#2a2010','#ffe08a','#1a140a']}, // Switchback Mine: lantern yellow in the dark
+  {n:[.58,.1],a:0xffb02a,b:0x8a7bff,bs:0,fog:0x14141a,lift:1.1,hz:['#030304','#16161e','#ffc05a','#0e0e14']}], // Deep Shaft: cold steel, gold mag
+ [{},
+  {n:[.6,.08],a:0xff6a3a,b:0x4af0ff,fog:0x0a1018,lift:1.15,hz:['#020306','#0c1424','#6ad8ff','#060a12']}, // Gyro: chrome white, teal
+  {n:[.62,.12],a:0xffc83a,b:0x4a7aff,fog:0x0c0e1a,hz:['#020205','#0e1024','#ffb84a','#080a16']}, // Launch Deck: hazard yellow, deck blue
+  {n:[.99,.12],a:0xff6a2a,b:0xff4ad0,fog:0x1a0a10,hz:['#050204','#24080e','#ff7a3a','#140608']}], // Re-entry: heat orange, plasma pink
+ [{},
+  {n:[.7,.22],a:0xffe0f0,b:0x8a7aff,fog:0xe2daf2,hz:['#3a2a78','#8a7ad0','#fff0fa','#e6dcf4','#cec2ea']}, // Frost Moguls: lavender dawn
+  {n:[.58,.1],a:0xffffff,b:0x5aa0d8,fog:0xdde4ea,far:260,near:70,hz:['#5a6a7a','#a8b4c0','#f4f6f8','#dde4ea','#c8d0d8']}, // Whiteout Hairpins: overcast grey-white
+  {n:[.6,.26],a:0xffd8a0,b:0x4a9aff,fog:0xf0e0d0,hz:['#2a3a78','#d09a7a','#fff0d8','#f0e0d0','#d8c8c0']}], // Avalanche: golden hour on snow
+ [{},
+  {n:[.05,.04],a:0xff6a2a,b:0xffd04a,fog:0x241a18,lift:1.15,hz:['#060404','#2a1e1a','#ff8a4a','#3a2018']}, // Cinder Switchbacks: ash grey, embers
+  {n:[.6,.06],a:0xffb02a,b:0x5ac8ff,fog:0x1a1010,hz:['#050303','#22100a','#ffc04a','#6a2a0a']}, // Magma Express: molten gold, cooled steel
+  {n:[.99,.1],a:0xff2a3a,b:0xff8a1a,fog:0x200408,hz:['#050102','#2a0408','#ff2a3a','#600a10']}], // Caldera: crimson night
+ [{},
+  {n:[.07,.2],a:0xff8a3a,b:0x3ae8ff,fog:0x1a0e0a,hz:['#050303','#22140c','#ff9a5a','#140a06']}, // Static Coils: copper and cyan sparks
+  {n:[.4,.14],a:0xd8ff3a,b:0x3affb0,fog:0x0a1a12,hz:['#020604','#0c2216','#a0ff5a','#061410']}, // Storm Swells: green storm light
+  {n:[.76,.18],a:0xff5ae0,b:0xa0a0ff,fog:0x120a2a,hz:['#03020a','#180e38','#d07aff','#0c0822']}], // Arc Leap: violet plasma
+ [{},
+  {n:[.76,.16],a:0xffc84a,b:0xb06aff,fog:0x0a0412}, // Shard Swells: amethyst and gold
+  {n:[.42,.18],a:0xb6ff6a,b:0x3affd0,fog:0x020a06}, // Facet Maze: emerald mirrors
+  {n:[.62,.18],a:0xffe08a,b:0x4a7aff,fog:0x02040f}]]; // Lumen Stairs: sapphire, white gold
+let CURM=0;
 let WP=WPAL[0];const _oAdd=S.add.bind(S);S.add=function(...a){for(const o of a)if(o)o.traverse(lookObj);return _oAdd(...a)};
 const LOM=new WeakMap(),_lc=new Map(),LKEEP=new Set(),_ca=new THREE.Color();
-function palCol(c,out){const h={};c.getHSL(h);const cool=!(h.h<.17||h.h>.9);if(h.s<.28||h.l<.1||(cool&&WP.bs&&h.s<WP.bs))return out.setHSL(WP.n[0],WP.n[1],WP.day?.5+.42*h.l:Math.min(.82,h.l*.95));const A={};
+function palCol(c,out){const h={};c.getHSL(h);const cool=!(h.h<.17||h.h>.9);if(h.s<.28||h.l<.1||(cool&&WP.bs&&h.s<WP.bs))return out.setHSL(WP.n[0],WP.n[1],WP.day?.5+.42*h.l:Math.min(.82,h.l*.95*(WP.lift||1)));const A={};
   (h.h<.17||h.h>.9?_ca.setHex(WP.a):_ca.setHex(WP.b)).getHSL(A);return out.setHSL(A.h,A.s,WP.day?Math.max(.52,Math.min(.82,h.l+.25)):Math.max(.32,Math.min(.66,h.l)))} // day worlds lift everything toward sunlit snow
 function rimify(m){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n float rimK=pow(1.0-abs(dot(normalize(normal),normalize(vViewPosition))),3.0);gl_FragColor.rgb+=vec3(0.18,0.84,1.0)*rimK*0.8;')};m.customProgramCacheKey=()=>'rim';m.needsUpdate=true}
 function craftOf(o){let x=o;while(x){if(x.userData&&x.userData.flames)return x;x=x.parent}return null}
@@ -506,7 +541,7 @@ let lookN=0;function lookPass(full){if(!full&&(++lookN%15))return;S.traverse(o=>
 function lookKeep(){for(const k in WTYPES)for(const n of ['top','halo','arch','tip','core'])WTYPES[k][n]&&LKEEP.add(WTYPES[k][n]);for(const m of WCYC)for(const n of ['top','halo','arch','tip','core'])m[n]&&LKEEP.add(m[n]);
   for(const m of [shotMat,shotGlow,shotSpr,seekSpr,seekMat,mineTop,mineGlow,shieldGlow,waveMat,railMat,railGlow,hookMat,tethMat])m&&LKEEP.add(m)}
 const _fogL=new THREE.Color();function lookFog(){sun.intensity=.75;sun.color.setHex(0xd6dcff);if(TR===5){hemi.groundColor.setHex(0x7a2208);sun.color.setHex(0xffc8a0)} /* Pyre: lit from below by the lava */if(WP.day){hemi.intensity=Math.max(hemi.intensity,1.15);hemi.color.setHex(0xe8f2ff);hemi.groundColor.setHex(0x8aa0b8);sun.intensity=Math.max(sun.intensity,1.05);sun.color.setHex(0xfff6ea)}S.fog.color.lerp(_fogL.setHex(WP.fog),WP.far?.92:.75);if(WP.far){S.fog.near=WP.near;S.fog.far=WP.far}else{S.fog.near=Math.min(S.fog.near,50);S.fog.far=Math.min(S.fog.far,240)}}
-function setLook(t){WP=WPAL[t]||WPAL[0];lookKeep();_lc.clear();for(const k in DEC){DEC[k].map.dispose();DEC[k].dispose();delete DEC[k]}const tm=M.track;tm.roughness=WP.day?.5:.3;tm.metalness=WP.day?.04:.18;tm.emissive.setHex(WP.day?0x2a3e58:0); // wet deck; sunlit frost up in the mountains
+function setLook(t){WP=Object.assign({},WPAL[t]||WPAL[0],(LPAL[t]||[])[CURM]||{});lookKeep();_lc.clear();for(const k in DEC){DEC[k].map.dispose();DEC[k].dispose();delete DEC[k]}const tm=M.track;tm.roughness=WP.day?.5:.3;tm.metalness=WP.day?.04:.18;tm.emissive.setHex(WP.day?0x2a3e58:0); // wet deck; sunlit frost up in the mountains
   S.traverse(o=>{const om=LOM.get(o);if(om)o.material=om});S.traverse(lookObj);document.documentElement.classList.toggle('noGrain',!!WP.day);const h=WP.hz;document.documentElement.style.setProperty('--hzbg',`linear-gradient(180deg,${h[0]} 0%,${h[1]} 30%,${h[2]}aa 39%,${h[2]} 42.5%,${h[1]} 46%,${h[3]} 54%,${h[4]||'#0b0b0d'} 72%)`)}
 function decalTex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 const DEC={};
@@ -1197,9 +1232,9 @@ let segs=[],chunks=[],Ltot=0;
 const THEMES=[
   {name:'Grey Sprawl',tag:'Combat · grip',desc:'Two laps through the concrete city, the quarry pass and the storm drains.',kinds:['city','mtn','sewer'],style:[0,1,2],smog:.45},
   {name:'Abyss to Canopy',tag:'Flow · slick',desc:'Two laps: dive through glass tubes in the abyss, skim the drowned city, then race the canopy and plunge back down.',kinds:['deep','flood','jungle'],style:[2,0,0],smog:.12,
-   biomes:[{bg:['0a0d0f','1a2226'],rail:'cdd6d8',neon:'2affd5',acc:'ff5a1f',sky:'aebcc0',gnd:'0a0e10',hi:.74},
-           {bg:['101311','262c28'],rail:'d8dcd2',neon:'b6ff4a',acc:'ff5a1f',sky:'c4cabe',gnd:'0f120f',hi:.84},
-           {bg:['121410','2c3026'],rail:'dcdccc',neon:'ff4fd8',acc:'ff5a1f',sky:'cfd2bc',gnd:'11130e',hi:.9}],
+   biomes:[{bg:['06101c','0e2a40'],rail:'d0e4f0',neon:'3ae8ff',acc:'ff7a5a',sky:'a8c8e8',gnd:'0a1420',hi:.92},
+           {bg:['0a1a24','1a3a48'],rail:'e0ecf0',neon:'2ff0e0',acc:'ff9a4a',sky:'c8e0e8',gnd:'0c1a20',hi:1},
+           {bg:['04081a','0c1a38'],rail:'c8d8f0',neon:'4a9bff',acc:'ffc04a',sky:'9ab4e0',gnd:'080c1a',hi:.96}],
    bkey:[[0,0],[.3,0],[.37,1],[.66,1],[.72,2],[.9,2],[.955,0],[1,0]],
    hkey:[[0,-22],[.12,-22],[.17,-30],[.23,-22],[.27,-20],[.37,-1],[.45,0],[.52,2],[.6,0],[.68,1],[.76,22],[.85,24],[.93,-22],[1,-22]],
    design:[[0,20,2],[1,3,2],[2,5,2],[3,3,2],[4,8,2,{pads:[[4,-.45]]}],[2,4,2],[0,14,2,{pads:[[7,.45]]}],[2,5,2],[4,22,2,{big:{r0:24,r1:54,h:10,g1:86}}],[6,6,2],[5,2,2],[6,10,2],[5,2,2]],
@@ -3588,9 +3623,9 @@ function toTour(tr){stopTrack();st='tour';AU.mode='menu';show('tour');$('hud').c
   const n=PLANETS.length,dest=Math.max(0,tr.t),ch=CHAMPS[Math.min(dest,CHAMPS.length-1)],pl=PLANETS[dest];
   $('tK').textContent=tr.end?'The Grand Tour · complete':'The Grand Tour · planet '+(dest+1)+' of '+n;
   if(tr.end){$('tN').textContent='System champion';$('tB').textContent='Eight worlds, eight champions, and you beat every one. The title is yours.';$('tQ').textContent=tr.wn+': "'+tr.w+'"'}
-  else if(tr.f<0){$('tN').textContent=pl.n;$('tB').textContent='You\'re an unknown pilot with a borrowed craft and no credits. First stop, '+pl.n+'.';$('tQ').textContent=ch.n+', '+ch.ti.charAt(0).toLowerCase()+ch.ti.slice(1)+': "'+ch.pre+'"'}
+  else if(tr.f<0){$('tN').textContent=pl.n;$('tB').textContent='You\'re an unknown pilot with a borrowed craft and no credits. First stop, '+pl.n+'.';$('tQ').textContent=''}
   else if(tr.view){$('tN').textContent=CAR.champ?'System champion':pl.n;$('tB').textContent=CAR.champ?'Every world conquered.':(dest)+' of '+n+' champions beaten. Next up: '+ch.n+', '+ch.ti.charAt(0).toLowerCase()+ch.ti.slice(1)+'.';$('tQ').textContent=''}
-  else{$('tN').textContent=pl.n;$('tB').textContent='Next stop, '+pl.n+'. '+pl.d.split('. ')[0]+'.';$('tQ').textContent=ch.n+', '+ch.ti.charAt(0).toLowerCase()+ch.ti.slice(1)+': "'+ch.pre+'"'}
+  else{$('tN').textContent=pl.n;$('tB').textContent='Next stop, '+pl.n+'. '+pl.d.split('. ')[0]+'.';$('tQ').textContent=''} /* the champion now speaks on the world screen, not here */
   {const nm=tr.end?tr.wn:tr.view?'':ch.n,im=$('tP');if(nm&&$('tQ').textContent){im.src='rivals/'+nm.toLowerCase()+'.jpg';im.alt=nm;im.hidden=false;portShow(nm,(PLANETS[CHAMPS.findIndex(c=>c.n===nm)]||PLANETS[0]).t)}else{im.hidden=true;portShow('')}} /* the rival's portrait beside their quote */
   drawTour();tourTick(0)}
 function drawTour(){const sv=$('tsolar'),cx=180,cy=122,done=new Set(PLANETS.slice(0,CAR.champ?PLANETS.length:Math.max(0,TOUR.tr.end?PLANETS.length:TOUR.tr.t)).map(p=>p.t));
@@ -3636,7 +3671,7 @@ function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Se
     $('hSt').innerHTML=(mi>=10?[...rows.slice(0,9).map(row),row(rows[mi],mi)]:rows.slice(0,10).map(row)).join('')} /* 1-5 down the left, 6-10 down the right; if you're further back your row takes the last slot */ // top 10, plus your own row if you're further back
   if(0)$('hInfo').textContent=(CAR.champ?'Start a new career to race the season again. It starts you from scratch: hangar parts and unlocks are wiped.':PLANETS[CAR.p].d+'  Weapons in play: '+RW().map(w=>WTYPES[w].name).join(', ')+'.  Win pays '+PRIZE(1).toLocaleString()+' cr.')+'  Craft: '+CLASSES[pick].name+'  ·  '+GAR.cr.toLocaleString()+' cr';
   const pk=Object.entries(CAR.perks||{}).filter(([id])=>id!=='cash');
-  {const ch=champ(),r=CAR.champ?null:ch;$('hRiv').style.display=r?'':'none';if(r){$('hRivP').src='rivals/'+r.n.toLowerCase()+'.jpg';portShow(r.n,PLANETS[CAR.p].t);$('hRivN').textContent=r.n;$('hRivT').textContent=r.ti;$('hRivQ').textContent='“'+(isDuel()?r.pre:(r.tk||[])[Math.min(CAR.race,PRACES)-1]||r.pre)+'”'}} /* the champion has something new to say before every race */
+  {const ch=champ(),r=CAR.champ?null:ch;$('hRiv').style.display=r?'':'none';if(r){$('hRivP').src='rivals/'+r.n.toLowerCase()+'.jpg';portShow(r.n,PLANETS[CAR.p].t);$('hRivN').textContent=r.n;$('hRivT').textContent=r.ti;$('hRivQ').textContent='“'+(isDuel()||(CAR.race||1)<=1?r.pre:(r.tk||[])[Math.min(CAR.race,PRACES)-1]||r.pre)+'”'}} /* the champion has something new to say before every race */
   if(0)$('hPerks').innerHTML=pk.length?'<span class="glbl">Run perks</span>'+pk.map(([id,n])=>`<span class="pchip" style="border-color:${RARC[PERK[id][2]]}" title="${PERK[id][4]}">${PERK[id][1]}${n>1?' ×'+n:''}${id==='purse'?' ('+(CAR.purse||0)+' left)':''}</span>`).join(''):'';
   $('hSkip').style.display='none'; /* the skip-a-world test shortcut stays hidden */
   $('hGo').textContent=CAR.champ?'New career':isDuel()?'Duel':'Race';careerLabel()}
@@ -3777,7 +3812,8 @@ const MAPS=[
  [{n:'Prism Plunge',surf:'facet',set:'prism',a:'A 120 m crystal drop',seed:81,hill:'mega',st:{L:[3650,3950]}},{n:'Shard Swells',surf:'geode',set:'shardswells',a:'Crest after crest of air',seed:82,hill:'coaster',crest:1.3,cgm:1.3},{n:'Facet Maze',surf:'mirror',set:'facet',a:'A maze of forked routes and a secret',seed:148,forks:4,secret:1,hill:'drops',st:{L:[3100,3500]}},{n:'Lumen Stairs',surf:'lumen',set:'lumen',a:'Four stair-step plunges',seed:84,hill:'terrace',lenMul:1.2}]];
 let QMAP=0;
 const mapIdx=()=>MODE==='career'?Math.max(0,Math.min(3,(CAR.race||1)-1)):QMAP;
-function mapTrack(th,i,seed){const m=MAPS[th][i],sd=seed||m.seed;return genTrack(th,sd,0,{map:m})||genTrack(th,sd,0,{map:Object.assign({},m,{maxRun:230,st:Object.assign({n:[18,22]},m.st||{})})})||genTrack(th,sd,0,{map:Object.assign({},m,{maxRun:0})})} /* twisty first; a looser twisty layout if the map's features won't fit; the classic layout as a last resort */
+function mapTrack(th,i,seed){const r=mapTrack0(th,i,seed);if(r)r.mi=i;return r}
+function mapTrack0(th,i,seed){const m=MAPS[th][i],sd=seed||m.seed;return genTrack(th,sd,0,{map:m})||genTrack(th,sd,0,{map:Object.assign({},m,{maxRun:230,st:Object.assign({n:[18,22]},m.st||{})})})||genTrack(th,sd,0,{map:Object.assign({},m,{maxRun:0})})} /* twisty first; a looser twisty layout if the map's features won't fit; the classic layout as a last resort */
 function seedFor(opt){if(MODE==='career'){if(!CAR.seed){CAR.seed=(Math.random()*1e6)|0;saveCar()}return hashS(CAR.seed,CAR.p,CAR.dv,CAR.race,opt)}return hashS(QSEED,TR,opt)}
 /* ---------- set pieces: each hand-tuned map dresses its own signature feature, in its world's materials ---------- */
 const SETG=new THREE.Group();S.add(SETG);const SETA=[];let SPWT=null,SPOK=0,SPR=Math.random,SPM2=null;const spM2=()=>SPM2||(SPM2=Object.assign(M.metal.clone(),{side:THREE.DoubleSide}));
@@ -3797,7 +3833,7 @@ function spSign(txt,col,w,h,glow){const c=document.createElement('canvas');c.wid
   g.fillStyle='rgba(8,9,12,.92)';g.fillRect(0,0,512,H);g.strokeStyle=col;g.lineWidth=10;g.strokeRect(8,8,496,H-16);
   if(txt)alienText(g,txt,col,512,H); /* the words are written in the foundry runes: every letter always maps to the same glyph */
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;const m=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});LKEEP.add(m);return m}
-function spCol(k){return '#'+new THREE.Color(WP===WPAL[4]?WP.b:WP.a).getHexString()} // every sign in a world wears that world's signature colour (Cryos uses its glacier blue; its frost white washes out)
+function spCol(k){return '#'+new THREE.Color(WP.day?WP.b:WP.a).getHexString()} // every sign in a world wears that world's signature colour (Cryos uses its glacier blue; its frost white washes out)
 const spBeam=()=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(WP.b).lerp(new THREE.Color(0xffffff),.5),transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});LKEEP.add(m);return m};
 function spDispose(){SETG.traverse(o=>{if(o.geometry&&o.geometry.userData.sp)o.geometry.dispose();if(o.material&&o.material.map&&o.material.map.isCanvasTexture){o.material.map.dispose();o.material.dispose()}});SETG.clear();SETA.length=0}
 function spTick(t){for(const a of SETA){if(a.k==='blink')a.o.visible=((t+a.ph)%1.6)<.8;else if(a.k==='sweep')a.o.rotation.z=Math.sin(t*.5+a.ph)*.45;else if(a.k==='spin')a.o.rotation.y=t*a.v+a.ph;else if(a.k==='flow'){a.o.material.map.offset.y=-t*a.v}else if(a.k==='sway')a.o.rotation.z=Math.sin(t*.6+a.ph)*.05;else if(a.k==='bob')a.o.position.y=a.y+Math.sin(t*1.2+a.ph)*a.a;else if(a.k==='spinz')a.o.rotation.z=t*a.v+a.ph;else if(a.k==='spinx')a.o.rotation.x=t*a.v+a.ph;else if(a.k==='flick'){const q=Math.sin(Math.floor(t*12+a.ph)*91.7)*43758.5;a.o.visible=(q-Math.floor(q))<.3}else if(a.k==='pulse'){a.o.scale.setScalar(1+.06*Math.sin(t*4+a.ph))}else if(a.k==='rise'){const f=(t*.25+a.ph)%1;a.o.position.y=a.y+f*a.a;a.o.scale.setScalar(.6+f)}}}
@@ -4778,7 +4814,7 @@ function portTick(dt){return;if(!PORT.mesh||!PORT.name)return;const vis=['tP3','
   const S2=192;if(!PORT.rt){PORT.rt=new THREE.WebGLRenderTarget(S2,S2);PORT.px=new Uint8Array(S2*S2*4);PORT.img=new ImageData(S2,S2)}
   const prevC=new THREE.Color();R.getClearColor(prevC);const prevA=R.getClearAlpha();R.setRenderTarget(PORT.rt);R.setClearColor(0x000000,0);R.clear();R.render(PORT.scene,PORT.cam);R.readRenderTargetPixels(PORT.rt,0,0,S2,S2,PORT.px);R.setRenderTarget(null);R.setClearColor(prevC,prevA);
   const d=PORT.img.data,src=PORT.px;for(let y=0;y<S2;y++){const a=(S2-1-y)*S2*4,b=y*S2*4;d.set(src.subarray(a,a+S2*4),b)}for(const c of vis)c.getContext('2d').putImageData(PORT.img,0,0)}
-function setTrack(i,cand){GANTS.clear();TR=i;setLook(i);WMUL=[1.32,1.6,1.32,1,1.25,1,1.2,1.41][i];WMAIN=WBASE*WMUL*(cand&&cand.hard?.9:1);BW_GORE=WMAIN*.36+1.5;LOOP.shift=WMAIN+3;LAPS=[2,2,2,3,3,3,3,3][i];CUR=cand||null;themeColours(i);TH=THEMES[i];TF=TFEEL[i]||TFEEL[0];GRAV=GRAV0*(TF.grav||1);try{localStorage.setItem('driftline-track',i)}catch(e){}
+function setTrack(i,cand){GANTS.clear();TR=i;CURM=cand&&cand.mi!=null?cand.mi:0;setLook(i);WMUL=[1.32,1.6,1.32,1,1.25,1,1.2,1.41][i];WMAIN=WBASE*WMUL*(cand&&cand.hard?.9:1);BW_GORE=WMAIN*.36+1.5;LOOP.shift=WMAIN+3;LAPS=[2,2,2,3,3,3,3,3][i];CUR=cand||null;themeColours(i);TH=THEMES[i];TF=TFEEL[i]||TFEEL[0];GRAV=GRAV0*(TF.grav||1);try{localStorage.setItem('driftline-track',i)}catch(e){}
   for(const c of chunks){if(c.g){S.remove(c.g);c.g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose()})}if(c.fx)S.remove(c.fx)}
   segs=[];chunks=[];shortcuts=[];WCORES.length=0;for(const b of blocks){S.remove(b.g);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}blocks=[];
   const src=i===0?T1:TH;LOOP.n=1;MAPF={};MEGAZ=null;if(cand){DESIGN=cand.design;HKEY=cand.hkey;BKEY=cand.bkey;Object.assign(LOOP,cand.loop);LOOP.shift=(WMAIN+3)*(LOOP.n||1);MAPF=cand.mapf||{};MEGAZ=cand.mz||null;GENP=cand.genp}else{const STR=[2.45,3.35,1.2,1.2,1.2,1.2,1.2,1.2][i];DESIGN=(src.design||T1.design).map(([h,k,wc,ex])=>[h,k*STR,wc,ex&&Object.assign({},ex,ex.pads?{pads:ex.pads.map(([t,l])=>[t*STR,l])}:{})]);HKEY=src.hkey||T1.hkey;BKEY=src.bkey;Object.assign(LOOP,src.loop||{s0:0,len:0})}BIOMES=src.biomes||T1.biomes;makeBiomeMats();applySurface(i);ZC.forEach((c,k)=>c.copy(BC[0][k]));
