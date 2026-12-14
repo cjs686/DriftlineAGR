@@ -3625,7 +3625,7 @@ $('qPrev').onclick=()=>qStep(-1);$('qNext').onclick=()=>qStep(1);
  addEventListener('pointerup',e=>{if(sx===null||e.pointerId!==sid)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(on()&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){SOL.swiped=true;qStep(dx<0?1:-1)}},true);
  addEventListener('keydown',e=>{if(!on())return;if(e.key==='ArrowLeft')qStep(-1);if(e.key==='ArrowRight')qStep(1)})}
 $('qBack').onclick=()=>toMenu();$('qGo').onclick=()=>{if(SOL.sel>7)return;PREV.on=false;MODE='quick';toSelect()};
-function toHub(){stopTrack();MODE='career';AU.mode='menu';if(CAR.craft!=null&&pick!==CAR.craft)setClass(CAR.craft);const wt=PLANETS[CAR.p].t;if(TR!==wt||!CUR||CUR.mapf!==MAPS[wt][mapIdx()])setTrack(wt,mapTrack(wt,mapIdx()));reset();st='hub';AU.mode='menu';show('hub');$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');drawHub()}
+function toHub(){if(!CAR.champ&&!CINE.on&&!(CAR.wi||{})[CAR.p]&&CSETS['w'+CAR.p]){CAR.wi=Object.assign({},CAR.wi,{[CAR.p]:1});saveCar();MODE='career';cineStart(()=>toHub(),'w'+CAR.p);return} /* first arrival at a world: its intro plays once */stopTrack();MODE='career';AU.mode='menu';if(CAR.craft!=null&&pick!==CAR.craft)setClass(CAR.craft);const wt=PLANETS[CAR.p].t;if(TR!==wt||!CUR||CUR.mapf!==MAPS[wt][mapIdx()])setTrack(wt,mapTrack(wt,mapIdx()));reset();st='hub';AU.mode='menu';show('hub');$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');drawHub()}
 function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Season complete':'Planet '+(CAR.p+1)+' of '+n;
   $('hPips').innerHTML=PLANETS.map((_,i)=>`<i class="${CAR.champ||i<CAR.p?'d':i===CAR.p?'c':''}"></i>`).join('');
   $('hName').textContent=CAR.champ?'System champion':PLANETS[CAR.p].n;{const c=CAR.cores??3;$('hCores').innerHTML=CAR.champ?'':[0,1,2].map(i=>`<i class="${i<c?'on':''}"></i>`).join('')+'<span>'+c+' core'+(c===1?'':'s')+' left</span>'}
@@ -4865,6 +4865,22 @@ const CCAPS=[{who:'Channel 9 · open band',txt:'The boom ended. The foundries we
   {who:'Channel 9 · open band',txt:'Only eight worlds still burn in the darkness.'},
   {who:'Channel 9 · you',txt:'Nobody knows your name. But they will.'}];
 const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+2*CBAR,k:'surge_3'}];
+/* world intros: 8 bars of the menu theme, two shots of the world's mechanics, one radio line per 4 bars, then the world's name */
+const OB='Channel 9 · open band',PC='Channel 9 · pit crew';
+const WINTRO=[
+ [[{m:0,cam:'chase',at:'drop'},{m:1,cam:'hero',at:'fwy'}],['Kessler Prime. Neon streets.','Here, we fight over scraps, hoping one day to escape the gutters.']],
+ [[{m:1,cam:'chase',at:.3},{m:3,cam:'hero',at:'drop'}],['Rusthollow. The last remnants of the old off-world mining operations barely hold together.','Hug the magnetised walls. Just watch out for the rock falls.']],
+ [[{m:1,cam:'chase',at:'drop'},{m:3,cam:'hero',at:.4}],['Thalassa. The city drowned. The tubes held.','Ride the light rivers, and beware of the local fauna.']],
+ [[{m:0,cam:'chase',at:'drop'},{m:2,cam:'hero',at:.35}],['Cryos. The ruins of Borealis Research Corp.','Drift on the ice, and survive the blizzards.']],
+ [[{m:0,cam:'chase',at:'drop'},{m:2,cam:'hero',at:.3}],['Pyre. What\'s left of the great forge.','The automation still carries on, and the vents are still active.']],
+ [[{m:0,cam:'chase',at:'crest'},{m:1,cam:'hero',at:'loop'}],['Zenith Ring. Home of the salvage conglomerate.','Ride the ceilings, but beware of the debris fields.']],
+ [[{m:0,cam:'chase',at:'drop'},{m:1,cam:'hero',at:'grip'}],['Fulgor. It once powered the solar system, before the meltdown.','The mag-lock strips will lock you in.']],
+ [[{m:0,cam:'chase',at:'drop'},{m:2,cam:'hero',at:.3}],['Prisma. Home of the crystal mines.','Find the crystal corridors. They have been known to bend space-time.']]];
+const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+2*CBAR+.1}};
+WINTRO.forEach(([sh,ln],p)=>{CSETS['w'+p]={shots:sh.map(x=>Object.assign({w:p},x)),caps:[{who:OB,txt:ln[0]},{who:PC,txt:ln[1]}],cues:[{t:CSHOT+2*CBAR,k:'surge_2'}],title:PLANETS[p].n.toUpperCase(),sub:'World '+(p+1)+' of '+PLANETS.length,tAt:CSHOT+2*CBAR+.1}});
+let CSX=CSETS.intro;
+function cineAt(at){if(typeof at==='number')return at*Ltot;try{if(at==='drop')return sDrop().sTop-110;if(at==='fwy'&&FWY)return FWY.s0-30;if(at==='crest'){const c=fCrests();if(c.length)return c[0]-90}if(at==='loop'&&LOOP&&LOOP.len)return LOOP.s0-70;if(at==='grip'){const z=ZONES.find(z=>z.kind==='grip');if(z)return z.s0-60}}catch(e){}return .3*Ltot}
+function cineWarp(o,s,v){s=((s%Ltot)+Ltot)%Ltot;const g=segAtS(s);o.ci=g.i;const p=pointAt(o.ci,s,o.lane||0);let ds=s-o.s;if(ds<-Ltot/2)ds+=Ltot;if(ds>Ltot/2)ds-=Ltot;o.prog+=ds;o.s=s;o.t=s-g.s0;o.x=p.x;o.z=p.z;o.a=o.tgt=Math.atan2(g.uz,g.ux);o.vx=g.ux*v;o.vz=g.uz*v;o.y=0;o.vy=0;o.air=false;o.falling=false;o.onSc=null}
 (function cineDom(){const st=document.createElement('style');st.textContent=`
 body.cineOn #pop,body.cineOn #rTalk{display:none!important}
 #cine{position:fixed;inset:0;z-index:400;pointer-events:none;display:none}#cine.on{display:block}
@@ -4884,7 +4900,7 @@ body.cineOn #pop,body.cineOn #rTalk{display:none!important}
   document.head.appendChild(st);const d=document.createElement('div');d.id='cine';
   d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1><div>Anti-gravity racing</div></div><button id="cineSkip">Skip ›</button><div id="cineGate"><span>Tap to start</span></div>';
   document.body.appendChild(d);d.querySelector('#cineSkip').onclick=e=>{e.stopPropagation();cineEnd()}})();
-function cineStart(done){audioInit();Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
+function cineStart(done,key){audioInit();CSX=CSETS[key]||CSETS.intro;{const ti=$('cineTitle');ti.querySelector('h1').textContent=CSX.title;ti.querySelector('h1').style.fontSize=key&&key!=='intro'?'min(11vw,64px)':'';ti.querySelector('div').textContent=CSX.sub}Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
   const c=AU.ctx;if(c&&c.state==='running'){if(!AU.th&&AU.thBuf){const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);src.start(c.currentTime+.05);AU.th={src,g,t0:c.currentTime+.05}}
     if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true}}} // the theme keeps playing; the shots start on its next bar line
@@ -4900,9 +4916,9 @@ function cineGo(){if(CINE.on||st!=='menu')return;if(cineReady()){cineStart();ret
   g.onclick=()=>{g.onclick=null;g.querySelector('span').textContent='';audioInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}const t0=performance.now();
     const wait=()=>{try{themeTick()}catch(e){}if(cineReady()||performance.now()-t0>3500){g.classList.remove('on');$('cineSkip').style.display='';cineStart()}else setTimeout(wait,80)};wait()}}
 addEventListener('splashout',()=>cineGo(),{once:true}); // the opening plays between the splash and the main menu
-function cineLoad(k){const sh=CSHOTS[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
+function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
-function cineCam(){const sh=CSHOTS[CINE.i];if(!sh)return;const k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT)),e=k*k*(3-2*k);
+function cineCam(){const sh=CSX.shots[CINE.i];if(!sh)return;const k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT)),e=k*k*(3-2*k);
   const tg=P,tp=tg.mesh?tg.mesh.position:_cv.set(tg.x,0,tg.z); /* the world streams in around P, so every shot follows P through the pack */
   if(sh.cam==='front'){const F=frameAt(tg.s+18-10*e,_cF);cam.position.copy(F.C).addScaledVector(F.U,2.2+1.2*e).addScaledVector(F.N,-3.5+7*e);cam.lookAt(tp)}
   else if(sh.cam==='chase'){const F=frameAt(tg.s-10,_cF),G=frameAt(tg.s+28,_cG);cam.position.copy(F.C).addScaledVector(F.U,2.6).addScaledVector(F.N,3.2*Math.sin(CINE.t*.6));cam.lookAt(G.C.addScaledVector(G.U,1.2))}
@@ -4910,16 +4926,16 @@ function cineCam(){const sh=CSHOTS[CINE.i];if(!sh)return;const k=Math.min(1,Math
   cam.fov=innerWidth<innerHeight?72:60;cam.updateProjectionMatrix()}
 function cineTick(dt){ // runs after update(), before the frame is drawn
   if(!CINE.on)return;const c=AU.ctx;if(CINE.sync&&c&&AU.th){const tt=c.currentTime-CINE.t0;if(tt<0){$('cineFade').style.opacity=1;return}CINE.t=tt}else CINE.t+=dt; // the music is the clock
-  if(CINE.t>=CDUR){cineEnd();return}
+  if(CINE.t>=CSX.shots.length*CSHOT){cineEnd();return}
   const want=Math.floor(CINE.t/CSHOT);
   if(want!==CINE.i){CINE.i=want;cineLoad(want);CINE.inT=CINE.sync&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t} // loads under black: the previous shot has just faded out
-  while(CINE.cue<CCUES.length&&CINE.t>=CCUES[CINE.cue].t){uiSamp(CCUES[CINE.cue].k,1.1);CINE.cue++}
+  while(CINE.cue<CSX.cues.length&&CINE.t>=CSX.cues[CINE.cue].t){uiSamp(CSX.cues[CINE.cue].k,1.1);CINE.cue++}
   cineCam();
   const lt=CINE.t-CINE.i*CSHOT,fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>CSHOT-.5?(lt-(CSHOT-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
   const ci=lt>.8&&lt<CSHOT-.7?CINE.i:-1,box=$('cineBox');
-  if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CCAPS[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
-  if(ci>=0){const cc=CCAPS[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/1.6))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
-  const T0=3*CSHOT+2*CBAR+.1,tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CDUR-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
+  if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CSX.caps[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
+  if(ci>=0){const cc=CSX.caps[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/Math.max(1.6,cc.txt.length*.035)))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
+  const T0=CSX.tAt,CD=CSX.shots.length*CSHOT,tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
 
 function frame(now){const iv=now-lastT,dt=Math.min(.033,iv/1000);lastT=now;if(st==='tour'||st==='hub')portTick(dt);if(SETA.length)spTick(now*.001);if(iv>0&&iv<250&&!document.hidden)governor(iv);if(prebuildI<chunks.length&&st!=='race')prebuild(4);requestAnimationFrame(frame);try{if(FX.stop>0){FX.stop--;R.render(S,cam)}else{fxSync();if(st==='victory')vicTick(dt);if(!PAUSED)tutTick(dt);if(!PAUSED&&!(TUT&&TUT.freeze))update(dt);cineTick(dt);R.render(S,cam)}}catch(e){console.error(e)}} /* schedule first: one bad frame must never freeze the game */
 requestAnimationFrame(frame);
