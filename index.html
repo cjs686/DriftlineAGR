@@ -5365,6 +5365,7 @@ return {grimeScene,dressTrack,mood}})();
 
 {const _st=setTrack;setTrack=function(){const r=_st.apply(this,arguments);try{GRIME.grimeScene();GRIME.dressTrack();GRIME.mood()}catch(e){console.error(e)}return r}} // every track gets the worn, industrial look
 setInterval(()=>{try{GRIME.grimeScene()}catch(e){}},1200); // and anything built later ages too
+{const RR=R.render.bind(R);R.render=function(sc,cm){if(sc!==S||!S.fog||!cm||!cm.isPerspectiveCamera)return RR(sc,cm);const n=S.fog.near,f=S.fog.far;S.fog.near=Math.min(n,44);S.fog.far=Math.min(f,270);RR(sc,cm);S.fog.near=n;S.fog.far=f}} // distance haze: the far scene softens into each track's own fog colour
 addEventListener('splashout',()=>cineGo(),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
