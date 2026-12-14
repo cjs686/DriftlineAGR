@@ -474,8 +474,8 @@ if(!window.THREE){$('mtag').textContent='Could not load the 3D engine. Reload to
 else{
 const T=3.6,TURN=3.6,LAT=2.4,ACC=2.2,VMIN=22,VMAX=54.5,RAMP=16,RAD=.5,LAND=20*T,SPAN=14*T,DEPTH=46,STEP=Math.PI/4,REP=.26,DRAW=300;let FIN=6*T,LAPS=3;
 // perf: MSAA only on low-density screens (high-dpi ones don't need it), soft-edged PCF shadows at 1024, and a resolution governor (see frame())
-const DPR=window.devicePixelRatio||1,PXMAX=Math.min(DPR,2),PXMIN=Math.min(DPR,.8);let px=Math.min(DPR,1.5);
-const R=new THREE.WebGLRenderer({antialias:DPR<1.5,alpha:true,powerPreference:'high-performance'});
+const DPR=window.devicePixelRatio||1,PXMAX=Math.min(DPR,2),PXMIN=Math.min(DPR,.8);let px=Math.min(DPR,2);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
 R.setPixelRatio(px);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 document.body.prepend(R.domElement);R.domElement.id='gl';
@@ -5278,6 +5278,93 @@ HANG.open=()=>{SEL=SEL||'engine';setGlow();buildShip();resize();$h('hgUI').hidde
 function hangOpen(){if(!HANG.open)hangBuild();HANG.open()}
 function hangClose(){HANG.on=false;document.getElementById('hgUI').hidden=true;lastT=performance.now();requestAnimationFrame(frame)} // hand the screen back to the game loop
 
+const GRIME=(()=>{
+/* ================= GRIME PASS: the hangar's look on a race track — worn textures on everything, industrial dressing along the deck ================= */
+const GR={done:new WeakSet(),cache:new Map(),props:[]};
+let GSEED=11;const gr=()=>{GSEED=(GSEED*16807)%2147483647;return GSEED/2147483647};
+const gcv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const gtex=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding;return t};
+const gspeck=(g,w,h,n,cols,sz=2)=>{for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.globalAlpha=gr()*.5;g.fillRect(gr()*w,gr()*h,1+gr()*sz,1+gr()*sz)}g.globalAlpha=1};
+const gstain=(g,w,h,n,col,r0,r1)=>{for(let i=0;i<n;i++){const x=gr()*w,y=gr()*h,r=r0+gr()*(r1-r0),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.ellipse(x,y,r,r*(.5+gr()*.6),gr()*3,0,7);g.fill()}};
+const gstreak=(g,w,h,n,col)=>{for(let i=0;i<n;i++){const x=gr()*w,y=gr()*h*.6,l=30+gr()*h*.5,q=g.createLinearGradient(0,y,0,y+l);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x,y,1+gr()*5,l)}};
+// a light, mostly-neutral dirt layer: multiplied over a surface's own colour so the world palette stays, the surface just ages
+const DIRT=gcv(512,512,(g,w,h)=>{g.fillStyle='#ddd8d0';g.fillRect(0,0,w,h);
+  for(let i=0;i<5;i++){const x=gr()*w,y=gr()*h,r=120+gr()*200,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(90,76,60,.22)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,h)} // broad, soft discolouring
+  gspeck(g,w,h,22000,['#9a9286','#bab2a6','#f0ece6'],1.5);
+  gstreak(g,w,h,90,'rgba(100,58,28,.28)');gstreak(g,w,h,40,'rgba(40,32,26,.25)'); // rust and water runs
+  gstain(g,w,h,24,'rgba(80,64,48,.18)',8,40); // small spills, kept faint
+  g.strokeStyle='rgba(50,42,34,.22)';g.lineWidth=1;for(let i=0;i<160;i++){g.beginPath();const x=gr()*w,y=gr()*h;g.moveTo(x,y);g.lineTo(x+(gr()-.5)*40,y+(gr()-.5)*6);g.stroke()} // scuffs
+  const b=g.createLinearGradient(0,h*.6,0,h);b.addColorStop(0,'rgba(0,0,0,0)');b.addColorStop(1,'rgba(40,30,20,.22)');g.fillStyle=b;g.fillRect(0,0,w,h)});
+const DIRTT=gtex(DIRT);
+function grimeMap(t){if(!t||!t.image)return t;const key=t.uuid;if(GR.cache.has(key))return GR.cache.get(key);const im=t.image,w=im.width||256,h=im.height||256;
+  if(!w||!h){GR.cache.set(key,t);return t}
+  const c=gcv(w,h,g=>{g.drawImage(im,0,0,w,h);g.globalCompositeOperation='multiply';g.globalAlpha=.85;g.drawImage(DIRT,0,0,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;gspeck(g,w,h,w*h/90,['rgba(0,0,0,.6)','rgba(255,255,255,.25)'])});
+  const n=new THREE.CanvasTexture(c);n.wrapS=t.wrapS;n.wrapT=t.wrapT;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.anisotropy=R.capabilities.getMaxAnisotropy();n.encoding=t.encoding;GR.cache.set(key,n);return n}
+GR.out=new WeakSet();GR.out.add(DIRTT);
+function grimeMat(m){if(!m)return;if(m.isMeshBasicMaterial||m.transparent&&m.opacity<.9||m.blending===THREE.AdditiveBlending)return;if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;
+  if(m.map){if(!GR.out.has(m.map)&&m.map.image&&(m.map.image instanceof HTMLCanvasElement||m.map.image instanceof HTMLImageElement)){const n=grimeMap(m.map);GR.out.add(n);m.map=n;m.needsUpdate=true}}
+  else if(!GR.done.has(m)){m.map=DIRTT;m.needsUpdate=true}
+  if(!GR.done.has(m)){GR.done.add(m);if(m.isMeshStandardMaterial)m.roughness=Math.min(1,m.roughness+.12);m.needsUpdate=true}}
+function grimeScene(){S.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;if(o.userData.noGrime)return;let p=o;while(p){if(RACERS.some(r=>r.mesh===p))return;p=p.parent}(Array.isArray(o.material)?o.material:[o.material]).forEach(grimeMat)})}
+
+/* ---------- dressing: gantries over the deck, pipe runs, a service walkway with clutter, cables, hazard signs ---------- */
+const GRTX={
+ rust:gtex(gcv(256,512,(g,w,h)=>{g.fillStyle='#6a5444';g.fillRect(0,0,w,h);gspeck(g,w,h,6000,['#3a2a20','#8a6a50','#a0603a']);gstreak(g,w,h,60,'rgba(130,60,20,.7)');gstain(g,w,h,20,'rgba(30,20,14,.6)',10,50)})),
+ yel:gtex(gcv(256,256,(g,w,h)=>{g.fillStyle='#b88a1c';g.fillRect(0,0,w,h);gspeck(g,w,h,3000,['#8a6612','#d0a03a']);for(let i=0;i<40;i++){g.fillStyle='rgba(50,40,30,.7)';g.beginPath();g.ellipse(gr()*w,gr()*h,2+gr()*9,1+gr()*5,gr()*3,0,7);g.fill()}gstain(g,w,h,14,'rgba(110,50,20,.55)',6,24)})),
+ haz:gtex(gcv(256,64,(g,w,h)=>{for(let x=-64;x<w+64;x+=32){g.fillStyle=(x/32)%2?'#1a1816':'#c8961e';g.beginPath();g.moveTo(x,0);g.lineTo(x+32,0);g.lineTo(x+64,h);g.lineTo(x+32,h);g.fill()}gspeck(g,w,h,1500,['#3a3026','#6a5a40']);gstain(g,w,h,8,'rgba(20,14,8,.6)',6,26)})),
+ steel:gtex(gcv(256,256,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,0);q.addColorStop(0,'#5a5e64');q.addColorStop(.5,'#7a7e84');q.addColorStop(1,'#505458');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.07)';for(let i=0;i<200;i++){const y=gr()*h;g.beginPath();g.moveTo(0,y);g.lineTo(w,y+(gr()-.5)*3);g.stroke()}gstain(g,w,h,12,'rgba(120,60,24,.45)',6,30)})),
+ crate:gtex(gcv(256,256,(g,w,h)=>{g.fillStyle='#4a3c2a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle=`rgba(0,0,0,${.1+gr()*.2})`;g.fillRect(0,y,w,2)}g.strokeStyle='#2a2016';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.beginPath();g.moveTo(0,0);g.lineTo(w,h);g.stroke();
+   g.font="700 34px 'Chakra Petch',sans-serif";g.fillStyle='rgba(220,210,190,.5)';g.textAlign='center';g.fillText('ORE-7',w/2,h*.4);gstain(g,w,h,6,'rgba(0,0,0,.45)',10,40)})),
+ drum:gtex(gcv(256,128,(g,w,h)=>{g.fillStyle='#6a2418';g.fillRect(0,0,w,h);for(const y of[h*.3,h*.7]){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,y-3,w,6)}gstreak(g,w,h,40,'rgba(150,80,30,.7)');gspeck(g,w,h,1500,['#00000066'])})),
+ grate:gtex(gcv(128,128,(g,w,h)=>{g.fillStyle='#2a2826';g.fillRect(0,0,w,h);g.fillStyle='#4a4642';for(let y=0;y<h;y+=8)g.fillRect(0,y,w,3);for(let x=0;x<w;x+=16)g.fillRect(x,0,3,h);gstain(g,w,h,6,'rgba(110,60,24,.45)',6,30)})),
+ sign:gtex(gcv(512,192,(g,w,h)=>{g.fillStyle='#b8901c';g.fillRect(0,0,w,h);g.fillStyle='#1a1612';g.fillRect(10,10,w-20,h-20);g.font="700 70px 'Chakra Petch',sans-serif";g.fillStyle='#d0a028';g.textAlign='center';g.fillText('SECTOR 4',w/2,100);g.font="600 30px 'Chakra Petch',sans-serif";g.fillText('HAUL ROAD · KEEP CLEAR',w/2,150);gstain(g,w,h,14,'rgba(40,20,8,.6)',8,40)})),
+ blob:gtex(gcv(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.3,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}))};
+const GRMX={rust:new THREE.MeshStandardMaterial({map:GRTX.rust,roughness:.85,metalness:.45}),yel:new THREE.MeshStandardMaterial({map:GRTX.yel,roughness:.7,metalness:.3}),haz:new THREE.MeshStandardMaterial({map:GRTX.haz,roughness:.8,metalness:.2}),
+  steel:new THREE.MeshStandardMaterial({map:GRTX.steel,roughness:.4,metalness:.8}),crate:new THREE.MeshStandardMaterial({map:GRTX.crate,roughness:.9,metalness:0}),drum:new THREE.MeshStandardMaterial({map:GRTX.drum,roughness:.7,metalness:.4}),
+  grate:new THREE.MeshStandardMaterial({map:GRTX.grate,roughness:.8,metalness:.6}),rubber:new THREE.MeshStandardMaterial({color:0x141414,roughness:.95,metalness:0}),copper:new THREE.MeshStandardMaterial({color:0xa0643a,roughness:.35,metalness:.9}),
+  sign:new THREE.MeshStandardMaterial({map:GRTX.sign,roughness:.8,metalness:.1}),lamp:new THREE.MeshBasicMaterial({color:0xffd8a0}),
+  glow:new THREE.SpriteMaterial({map:GRTX.blob,color:0xffb070,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8})};
+Object.values(GRMX).forEach(m=>{GR.done.add(m);if(m.map)GR.out.add(m.map)});
+function ginst(geo,mat,list){if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;im.userData.noGrime=1;list.forEach((m,i)=>im.setMatrixAt(i,m));im.instanceMatrix.needsUpdate=true;S.add(im);GR.props.push(im)}
+const _gm=new THREE.Matrix4(),_gq=new THREE.Quaternion(),_gs=new THREE.Vector3(),_gb=new THREE.Matrix4();
+function gmat(F,lat,up,fw,sx,sy,sz,rx=0,ry=0,rz=0){const p=F.C.clone().addScaledVector(F.N,lat).addScaledVector(F.U,up).addScaledVector(F.T,fw);_gb.makeBasis(F.N,F.U,F.T);_gq.setFromRotationMatrix(_gb);
+  const e=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz));_gq.multiply(e);return new THREE.Matrix4().compose(p,_gq.clone(),_gs.set(sx,sy,sz))}
+function clearAt(s,r=30){const h0=hAtS(s);for(let d=-r;d<=r;d+=5){const ss=((s+d)%Ltot+Ltot)%Ltot,g=segAtS(ss);if(g.jump||Math.abs(hAtS(ss)-h0)>2.5)return false}return true} // no gantry over a jump, a drop or a climb
+function dressTrack(){for(const o of GR.props){S.remove(o);if(o.geometry&&o.isMesh&&!o.isInstancedMesh)o.geometry.dispose()}GR.props.length=0;GSEED=11;
+  const F={C:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()},W=WMAIN/2,L={col:[],beam:[],haz:[],lamp:[],pipe:[],flange:[],walk:[],rail:[],post:[],crate:[],drum:[],sign:[]},glows=[];
+  const side=s=>Math.sin(s*.0023)>0?1:-1; const GANT=[0,2,5,6].includes(TR)&&!(WP&&WP.cave); // overhead gantries in the industrial worlds; walkways and pipes everywhere // the walkway and pipes swap sides now and then
+  let lastG=-999;
+  for(let s=20;s<Ltot-10;s+=2){frameAt(s,F);
+    // gantry every ~70 m where nothing is jumping
+    if(GANT&&s-lastG>70&&clearAt(s)){lastG=s;for(const k of[-1,1]){L.col.push(gmat(F,k*(W+2.2),4.5,0,.5,9,.5));L.haz.push(gmat(F,k*(W+2.2),1,0,.55,.8,.55))}
+      L.beam.push(gmat(F,0,9.1,0,2*W+5,.55,.6));L.haz.push(gmat(F,0,8.75,0,2*W+5,.14,.62));
+      for(const k of[-.45,.45]){L.lamp.push(gmat(F,k*W,8.3,0,1.2,.12,.35));const g=new THREE.Sprite(GRMX.glow);g.position.copy(F.C).addScaledVector(F.N,k*W).addScaledVector(F.U,8.15);g.scale.setScalar(3);glows.push(g)}
+      if(gr()<.4)L.sign.push(gmat(F,0,9.95,.31,3.2,1.2,.06))}
+    // pipe run and walkway on one side, in 6 m sections
+    if(s%6===0){const k=side(s),lat=k*(W+3.6);L.pipe.push(gmat(F,lat+k*.9,2.2,0,.32,6.05,.32,Math.PI/2,0,0));L.pipe.push(gmat(F,lat+k*1.3,1.4,0,.22,6.05,.22,Math.PI/2,0,0));L.flange.push(gmat(F,lat+k*.9,2.2,3,.42,.16,.42,Math.PI/2,0,0));
+      L.walk.push(gmat(F,lat-k*.6,-.05,0,2.2,.1,6.05));L.rail.push(gmat(F,lat-k*1.65,1.05,0,.06,.06,6.05));L.post.push(gmat(F,lat-k*1.65,.55,0,.07,1.1,.07));
+      for(let j=0;j<3;j++)L.post.push(gmat(F,lat+k*.9,1.1,(j-1)*2,.09,2.2,.09));
+      if(gr()<.35){const n=1+(gr()*3|0);for(let i=0;i<n;i++){const sz=.6+gr()*.5;L.crate.push(gmat(F,lat-k*(.2+gr()*.8),sz/2+i*sz*.98*(gr()<.4?1:0),(gr()-.5)*4,sz,sz,sz,0,gr()*1,0))}}
+      if(gr()<.3){for(let i=0;i<1+(gr()*2|0);i++)L.drum.push(gmat(F,lat-k*(.3+gr()*.8),.45,(gr()-.5)*4,.4,.9,.4,0,gr()*6,0))}}}
+  const B=new THREE.BoxGeometry(1,1,1),Cy=new THREE.CylinderGeometry(1,1,1,14);
+  ginst(B,GRMX.rust,L.col);ginst(B,GRMX.yel,L.beam);ginst(B,GRMX.haz,L.haz);ginst(B,GRMX.lamp,L.lamp);ginst(Cy,GRMX.steel,L.pipe);ginst(Cy,GRMX.rust,L.flange);ginst(B,GRMX.grate,L.walk);ginst(B,GRMX.steel,L.rail);ginst(B,GRMX.rust,L.post);
+  ginst(B,GRMX.crate,L.crate);ginst(Cy,GRMX.drum,L.drum);ginst(B,GRMX.sign,L.sign);
+  for(const g of glows){g.userData.noGrime=1;S.add(g);GR.props.push(g)}
+  // sagging cable bundles between gantries
+  let prev=null;for(let s=20;s<Ltot-10;s+=70){frameAt(s,F);const a=F.C.clone().addScaledVector(F.N,W+2.2).addScaledVector(F.U,8.6);if(prev&&a.distanceTo(prev)<90){const m=a.clone().add(prev).multiplyScalar(.5);m.y-=2.2;
+    const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([prev,m,a]),20,.07,6,false),GRMX.rubber);tb.userData.noGrime=1;S.add(tb);GR.props.push(tb)}prev=a}}
+// ash and dust drifting through the air around you
+const GDN=500,gdg=new THREE.BufferGeometry(),gdp=new Float32Array(GDN*3);for(let i=0;i<GDN;i++){gdp[i*3]=(Math.random()-.5)*60;gdp[i*3+1]=Math.random()*20;gdp[i*3+2]=(Math.random()-.5)*60}
+gdg.setAttribute('position',new THREE.BufferAttribute(gdp,3));const gDust=new THREE.Points(gdg,new THREE.PointsMaterial({color:0xd8c0a0,size:.09,transparent:true,opacity:.55,depthWrite:false}));gDust.frustumCulled=false;gDust.userData.noGrime=1;S.add(gDust);
+(function gLoop(t){const p=gdg.attributes.position,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,w=(v,c,h)=>c+((((v-c+h)%(2*h))+2*h)%(2*h))-h;
+  for(let i=0;i<GDN;i++){const x=p.getX(i)+Math.sin(i+t*.0003)*.01,y=p.getY(i)+.004*Math.sin(i*1.3+t*.0005)-.002,z=p.getZ(i);p.setXYZ(i,w(x,cx,30),w(y,cy+2,10),w(z,cz,30))}p.needsUpdate=true;requestAnimationFrame(gLoop)})(0);
+
+function mood(){if(WP&&WP.day)return;S.traverse(o=>{if(o.isLight&&!o.userData.gBase){o.userData.gBase=o.intensity}if(o.isLight)o.intensity=o.userData.gBase*(o.isHemisphereLight?.7:.85)});
+  if(WP&&WP.fog!==undefined){WP=Object.assign({},WP,{fog:new THREE.Color(WP.fog).multiplyScalar(.55).getHex()})}} // dimmer, dustier air
+return {grimeScene,dressTrack,mood}})();
+
+{const _st=setTrack;setTrack=function(){const r=_st.apply(this,arguments);try{GRIME.grimeScene();GRIME.dressTrack();GRIME.mood()}catch(e){console.error(e)}return r}} // every track gets the worn, industrial look
+setInterval(()=>{try{GRIME.grimeScene()}catch(e){}},1200); // and anything built later ages too
 addEventListener('splashout',()=>cineGo(),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
