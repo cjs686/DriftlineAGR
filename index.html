@@ -393,7 +393,7 @@ html.noGrain #grain{display:none} /* film grain reads as low resolution on brigh
   </div>
 </div>
 <div class="ov hide" id="select">
-  <h2 id="selT">Choose your craft</h2><p id="selN" style="margin:4px 0 0;font-size:13px" hidden>This craft is yours for the whole career.</p>
+  <h2 id="selT">Choose your craft</h2>
   <div class="cards" id="cards"></div><div class="cinfo" id="cInfo"></div>
   <div class="btns"><button class="btn" id="bBack">Back</button><button class="btn pri" id="bGo">Start race</button></div>
 </div>
@@ -3140,7 +3140,7 @@ let SELM='quick'; // craft select serves quick race (any craft, every time) and 
 function selBg(){const h=$('selT'),el=$('select');if(h)el.style.setProperty('--st',Math.max(0,h.getBoundingClientRect().top-el.getBoundingClientRect().top-14)+'px')} // measured on screen, so the panel line always sits above the title /* the dark panel starts just above the title, however tall the card list is */
 addEventListener('resize',()=>{if(st==='select')selBg()});
 function toSelect(m='quick'){SELM=m;if(m==='career')MODE='career';reset();stopTrack();st='select';AU.mode='menu';show('select');selBg();setTimeout(selBg,60);setTimeout(selBg,450); /* re-measure once the screen has slid into place */setClass(pick);
-  $('selN').hidden=m!=='career';$('bGo').textContent=m==='career'?'Start career':'Start race'}
+  $('bGo').textContent=m==='career'?'Start career':'Start race'}
 
 
 
@@ -3628,7 +3628,7 @@ function toTour(tr){stopTrack();st='tour';AU.mode='menu';show('tour');$('hud').c
   if(tr.end){$('tN').textContent='System champion';$('tB').textContent='Eight worlds, eight champions, and you beat every one. The title is yours.';$('tQ').textContent=tr.wn+': "'+tr.w+'"'}
   else if(tr.f<0){$('tN').textContent=pl.n;$('tB').textContent='You\'re an unknown pilot with a borrowed craft and no credits. First stop, '+pl.n+'.';$('tQ').textContent=''}
   else if(tr.view){$('tN').textContent=CAR.champ?'System champion':pl.n;$('tB').textContent=CAR.champ?'Every world conquered.':(dest)+' of '+n+' champions beaten. Next up: '+ch.n+', '+ch.ti.charAt(0).toLowerCase()+ch.ti.slice(1)+'.';$('tQ').textContent=''}
-  else{$('tN').textContent=pl.n;$('tB').textContent='Next stop, '+pl.n+'. '+pl.d.split('. ')[0]+'.';$('tQ').textContent=''} /* the champion now speaks on the world screen, not here */
+  else{$('tN').textContent=pl.n;$('tB').textContent='Next stop, '+pl.n+'.';$('tQ').textContent=''} /* the champion now speaks on the world screen, not here */
   {const nm=tr.end?tr.wn:tr.view?'':ch.n,im=$('tP');if(nm&&$('tQ').textContent){im.src='rivals/'+nm.toLowerCase()+'.jpg';im.alt=nm;im.hidden=false;portShow(nm,(PLANETS[CHAMPS.findIndex(c=>c.n===nm)]||PLANETS[0]).t)}else{im.hidden=true;portShow('')}} /* the rival's portrait beside their quote */
   drawTour();tourTick(0)}
 function drawTour(){const sv=$('tsolar'),cx=180,cy=122,done=new Set(PLANETS.slice(0,CAR.champ?PLANETS.length:Math.max(0,TOUR.tr.end?PLANETS.length:TOUR.tr.t)).map(p=>p.t));
