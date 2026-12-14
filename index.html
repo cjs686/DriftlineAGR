@@ -1060,7 +1060,7 @@ function flushPools(){for(const p of POOLS){let k=0;for(const it of p.items){if(
     p.im.setColorAt(k,_pc.copy(it.material.color).multiplyScalar(Math.max(0,it.material.opacity)));k++}
   p.im.count=k;if(k){p.im.instanceMatrix.needsUpdate=true;p.im.instanceColor.needsUpdate=true}}}
 {const _rr=R.render.bind(R);R.render=(sc,cm)=>{flushPools();_rr(sc,cm)}}
-const trails=ipool(PL(.13,.13),320,{flat:true}),sparks=ipool(BX(.08,.08,.08),60);let trI=0,spI=0;
+const trails=ipool(PL(.13,.13),320,{flat:true}),sparks=ipool(BX(.08,.08,.08),160);let trI=0,spI=0;
 const RN=320,rainPos=new Float32Array(RN*6),rain=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xa9b8ff,transparent:true,opacity:.3}));
 rain.geometry.setAttribute('position',new THREE.BufferAttribute(rainPos,3));rain.frustumCulled=false;S.add(rain);
 const drops=[];for(let i=0;i<RN;i++)drops.push({x:rnd(-40,40),y:rnd(-10,30),z:rnd(-40,40)});
@@ -2313,8 +2313,8 @@ function aiDrive(o,dt,cruise){
 const vis=o=>{const sp=Math.hypot(o.vx,o.vz);if(sp<.5)return o.a;let d=o.a-Math.atan2(o.vz,o.vx);d=Math.atan2(Math.sin(d),Math.cos(d));return o.a+d*.35};
 const white=new THREE.Color(0xfff6c8);
 function spawnTrail(x,z,col,y=0,o){if(o&&o.cl)y=FLIPH-1.2-y;const m=trails[trI++%trails.length];m.visible=true;m.life=.45;if(o&&o.onSc)mapSC(o.onSc,x,z,.5+y,m.position);else map3(x,z,.5+y,segs[o?o.ci:P.ci],m.position);m.material.color.copy(col);m.scale.set(1,1,1)}
-function spawnSparks(x,z,n){const b=mapAny(x,z,.4,new V3());for(let i=0;i<n;i++){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.25,.5);m.position.copy(b);m.v.set(rnd(-6,6),rnd(2,7),rnd(-6,6));m.material.color.copy(Math.random()<.4?ZC[3]:SPARKC)}}
-const SPARKC=new THREE.Color(0xffd27a);
+function spawnSparks(x,z,n){const b=mapAny(x,z,.4,new V3());for(let i=0;i<n;i++){const m=sparks[spI++%sparks.length];m.visible=true;m.scale.setScalar(1);m.life=rnd(.25,.5);m.position.copy(b);m.v.set(rnd(-6,6),rnd(2,7),rnd(-6,6));m.material.color.copy(Math.random()<.4?ZC[3]:SPARKC)}}
+const SPARKC=new THREE.Color(0xffd27a);const DSC=[new THREE.Color(0x3aa8ff),new THREE.Color(0xff8c28),new THREE.Color(0xc85aff)];
 
 const HTD={mom:.63,ramp:.15,bt:.8,rot:1,float:.6,wall:.968,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HTY={mom:.7,ramp:.15,bt:.8,rot:1,float:.6,wall:.8,cam:.5,bspd:1,bfov:20,wob:.15,ab:.6,cbob:.4,sway:0,swp:5},HT0={mom:0,ramp:.125,float:0,wall:0,cam:0,bspd:1,bfov:12,wob:0,ab:0,cbob:0,bt:0,rot:1,sway:0,swp:5};
 const HT=Object.assign({},HTD); /* handling tune (from the Handling test) */
@@ -3498,8 +3498,8 @@ function steerFrame(dt){
   {const w=HT.wob,sp=Math.hypot(P.vx,P.vz),sv=Math.min(1,sp/25),t=clock;if(w>0&&!P.air){const q=w*sv*(steerOn?.4:1),yr=(Math.sin(t*.9)*.6+Math.sin(t*.47+1.7)*.4)*.22*q;P.tgt+=yr*dt;HV.wy=(Math.sin(t*1.25)*.13+Math.sin(t*.61+2.1)*.07)*w*sv;HV.wp=Math.sin(t*1.25-.9)*.05*w*sv;HV.wr=-yr*.9+Math.sin(t*.8+.5)*.04*w*sv}else{HV.wy*=.95;HV.wp*=.95;HV.wr*=.95}
   {const w=HT.sway,sp=Math.hypot(P.vx,P.vz),sv=Math.min(1,sp/20),om=2*Math.PI/Math.max(1,HT.swp),t=clock;if(w>0&&!P.air){const f=Math.sin(t*om)+.55*Math.sin(t*om*.57+1.3);HV.sf=f*w*9*sv;HV.sy=(Math.sin(t*om*.8+.7)*.32+Math.sin(t*om*1.37)*.12)*w*sv;HV.sr=-f*.16*w*sv;HV.sp=Math.sin(t*om*.8-.4)*.07*w*sv}else{HV.sf=0;HV.sy*=.95;HV.sr*=.95;HV.sp=(HV.sp||0)*.95}}}
   if(P.slide&&!P.lock){const pst=slideStage(P);const pT=P.slideT;P.slideT+=(dt*1.35+Math.abs(steerU-lastU)*.6)*(P.icy?2:1)*(P.kind===2?.8:P.kind===3?1.2:1)*TF.charge*(P.chargeMul||1)*(P.air&&TR===1?1.5:1);if(P.kind===3&&pT<3.3&&P.slideT>=3.3){pop('Violet drift!','#c070ff');sfx('full')}const nst=slideStage(P);
-    if(Math.random()<.85){const c=Math.cos(P.a),s2=Math.sin(P.a);for(const lz of [.45,-.45]){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.12,.26);
-      if(P.onSc)mapSC(P.onSc,P.x-.85*c-lz*s2,P.z-.85*s2+lz*c,.25,m.position);else map3(P.x-.85*c-lz*s2,P.z-.85*s2+lz*c,.25,segs[P.ci],m.position);m.v.set(rnd(-2,2)-c*3,rnd(1.5,3.5),rnd(-2,2)-s2*3);m.material.color.copy(driftCol(P.slideT))}}
+    if(P.slideT>.594){const c=Math.cos(P.a),s2=Math.sin(P.a),sc=DSC[P.slideT<1.4?0:P.slideT<2.4?1:2];for(let r=0;r<2;r++)for(const lz of [.45,-.45]){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.3,.55);m.scale.setScalar(rnd(1.2,2));
+      const lo=rnd(-.3,.3);if(P.onSc)mapSC(P.onSc,P.x-.95*c-(lz+lo)*s2,P.z-.95*s2+(lz+lo)*c,.25,m.position);else map3(P.x-.95*c-(lz+lo)*s2,P.z-.95*s2+(lz+lo)*c,.25,segs[P.ci],m.position);const sp=rnd(5,11),sw=rnd(-4,4);m.v.set(P.vx*.55-c*sp-s2*sw,rnd(2,5.5),P.vz*.55-s2*sp+c*sw);m.material.color.copy(sc)}} /* drift sparks only once the boost is earned: blue, then orange, then purple as it grows */
     if(P.slide&&steerOn&&su*P.slide<-.15&&P.slideT>.4)driftPayout(); // counter-steer out of the slide
     if(sp<11){P.slide=0;P.slideT=0}}
   P.slideK+=((P.slide?1:0)-P.slideK)*Math.min(1,dt*3.5);P.slideVis+=((P.slide||0)*.42-P.slideVis)*Math.min(1,dt*4);
