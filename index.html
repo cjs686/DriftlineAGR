@@ -5177,9 +5177,22 @@ function sparks(p,n,col,up=3){for(let i=0;i<n;i++){const m=new THREE.Mesh(spG,ne
 function tickSparks(dt){for(let i=SPK.length-1;i>=0;i--){const m=SPK[i],u=m.userData;u.l-=dt;if(u.l<=0){HS.remove(m);m.material.dispose();SPK.splice(i,1);continue}u.v.y-=11*dt;m.position.addScaledVector(u.v,dt);m.lookAt(m.position.clone().add(u.v));
   if(m.position.y<.03){m.position.y=.03;u.v.y*=-.3;u.v.x*=.55;u.v.z*=.55}m.material.opacity=Math.min(1,u.l*2)}}
 const S2=(n,...a)=>{try{sfx(n,...a)}catch(e){}};
+let WB=null; // install weld: low electrical buzz, a sizzling arc over it, a thunk to finish, all in a dark hangar reverb (option B)
+function weldSfx(){const A=AU.ctx;if(!A||A.state!=='running'||!AU.fxBus)return;try{
+  if(!WB){const out=A.createGain();out.gain.value=.55;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.5;out.connect(lp);lp.connect(AU.fxBus);
+    const rv=A.createConvolver(),len=A.sampleRate*3.2|0,ir=A.createBuffer(2,len,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let f=0;for(let i=0;i<len;i++){const t=i/A.sampleRate,e=Math.pow(1-i/len,2.6)*(t<.012?t/.012:1);f+=(Math.random()*2-1-f)*.35;d[i]=f*e*(1+.25*Math.sin(t*420))}}
+    rv.buffer=ir;const rg=A.createGain();rg.gain.value=.55;rv.connect(rg);rg.connect(out);WB={out,rv}}
+  const t=A.currentTime+.02,g=A.createGain(),dg=A.createGain(),wg=A.createGain();dg.gain.value=.6;wg.gain.value=.75;g.connect(dg);g.connect(wg);dg.connect(WB.out);wg.connect(WB.rv);
+  const nb=sec=>{const b=A.createBuffer(1,A.sampleRate*sec|0,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+  const nz=(t0,dur,f,Q,vol,atk=.005)=>{const s2=A.createBufferSource();s2.buffer=nb(dur+.1);const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=Q;const gg=A.createGain();gg.gain.setValueAtTime(0,t0);gg.gain.linearRampToValueAtTime(vol,t0+atk);gg.gain.exponentialRampToValueAtTime(.0001,t0+dur);s2.connect(fl);fl.connect(gg);gg.connect(g);s2.start(t0);s2.stop(t0+dur+.05)};
+  {const o=A.createOscillator(),o2=A.createOscillator(),gg=A.createGain(),fl=A.createBiquadFilter();o.type='sawtooth';o.frequency.value=58;o2.type='square';o2.frequency.value=116.2;fl.type='lowpass';fl.frequency.value=600;
+   gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.07,t+.15);gg.gain.setValueAtTime(.07,t+1.7);gg.gain.exponentialRampToValueAtTime(.0001,t+2.3);o.connect(fl);o2.connect(fl);fl.connect(gg);gg.connect(g);o.start(t);o2.start(t);o.stop(t+2.4);o2.stop(t+2.4)} // mains hum
+  nz(t,2.3,1500,.8,.07,.15);for(let i=0;i<30;i++)nz(t+.1+Math.random()*2,.04,700+Math.random()*900,4,.1*Math.random()); // sizzle and crackle
+  [1,2.32,3.86,5.4].forEach((m,i)=>{const o=A.createOscillator(),gg=A.createGain(),tt=t+2.25;o.type=i?'sine':'triangle';o.frequency.value=70*m;gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.22/(1+i*1.4),tt+.004);gg.gain.exponentialRampToValueAtTime(.0001,tt+1.2/(1+i*.6));o.connect(gg);gg.connect(g);o.start(tt);o.stop(tt+1.3)});nz(t+2.25,.06,210,2,.18) // the closing thunk
+ }catch(e){}}
 function sparkCloud(p,dur){let t=0;const fl=new THREE.PointLight(0xffd8a0,0,9);fl.position.copy(p);HS.add(fl);const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glowBlob,color:0xffe0b0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));halo.position.copy(p);HS.add(halo);
   const smoke=[];const id=setInterval(()=>{t+=.06;const k=t<dur*.55?1:Math.max(0,1-(t-dur*.55)/(dur*.45));sparks(p.clone().add(V((Math.random()-.5)*.9,(Math.random()-.2)*.6,(Math.random()-.5)*.9)),Math.round(16*k),Math.random()<.6?0xffe0a0:JET.getHex(),3.2);
-    fl.intensity=k*(3+Math.random()*4);halo.scale.setScalar((1.6+Math.random()*.8)*k+.01);halo.material.opacity=k;if(Math.random()<.3*k)S2('zap');
+    fl.intensity=k*(3+Math.random()*4);halo.scale.setScalar((1.6+Math.random()*.8)*k+.01);halo.material.opacity=k;
     if(Math.random()<.5*k){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T.glowBlob,color:0x6a625a,transparent:true,opacity:.35,depthWrite:false}));s.position.copy(p).add(V((Math.random()-.5)*.6,.2,(Math.random()-.5)*.6));s.scale.setScalar(.5);HS.add(s);smoke.push(s)}
     if(t>=dur){clearInterval(id);HS.remove(fl,halo)}},60);
   const sm=()=>{let alive=false;for(const s of smoke){if(s.material.opacity<=0)continue;alive=true;s.position.y+=.012;s.scale.multiplyScalar(1.015);s.material.opacity-=.004}if(alive||t<dur)requestAnimationFrame(sm);else smoke.forEach(s=>HS.remove(s))};sm()}
@@ -5239,7 +5252,7 @@ $h('hgBuy').onclick=()=>{const k=SEL,kt=kitOf(pick),t=kt[k];if(BUSY||t>=TIERS||k
     [.3,q=>{grip=q;setCrane()},()=>{S2('land',6);HS.remove(part);carried.add(part);part.position.set(0,-(pickY-SEAT.y-part.userData.lift)+.62,0);onBench=null}],
     [.8,q=>{CR.y=lerp(pickY,5,q);setCrane()}],
     [1.8,q=>{CR.x=lerp(SEAT.x,slot.x,q);CR.z=lerp(SEAT.z,slot.z,q);setCrane();part.rotation.y=-.5+q*1.4}],
-    [1,q=>{CR.y=lerp(5,dropY,q);setCrane()},()=>{S2('land',8);sparkCloud(slot,2.4)}],
+    [1,q=>{CR.y=lerp(5,dropY,q);setCrane()},()=>{S2('land',8);sparkCloud(slot,2.4);weldSfx()}],
     [.7,q=>{part.scale.multiplyScalar(1-q*.2);grip=1-q;setCrane()},()=>{carried.remove(part);buildShip()}], // the sparks hide the swap to the upgraded craft
     [1,q=>{CR.y=lerp(dropY,5,q);setCrane()}],
   ],()=>{BUSY=false;clawLamp.intensity=0;toast(PARTS[k].tiers[t][0]+' installed');drawUI();swipeTo(k,1);seq([[1.4,q=>{CR.x=lerp(slot.x,0,q);CR.z=lerp(slot.z,-.6,q);setCrane()}]])})};
