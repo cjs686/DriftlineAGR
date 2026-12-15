@@ -6146,7 +6146,7 @@ const SKYD=(()=>{const MODES={s1:1,s5:5,s9:9,s11:11,s12:12,s9a:9.5,s11a:11.5,s13
 const EXPO=[[1.81,1.52,1.88,1.46],[1.57,1.57,1.53,1.4],[1.26,1.83,1.5,1.62],[1.63,1.85,1.57,1.79],[1.19,1.31,1.18,1.32],[1.67,1.87,1.81,1.66],[1.74,2.08,2.01,2.33],[1.58,1.67,1.58,1.4]]; // per-track exposure, so the darker look still reads
 {const d=document,sn=d.createElement('div');sn.id='lkSnow';sn.innerHTML='<div class="f"></div>';d.body.appendChild(sn);const r2=d.createElement('div');r2.id='lkRoll2';d.body.appendChild(r2);
  setTimeout(()=>{const src=d.querySelector('#bSnow .f');if(src)sn.querySelector('.f').style.backgroundImage=src.style.backgroundImage},50)}
-window.LOOKV={fx:.21,toon:1,ani:.40,crt:.57};
+window.LOOKV={fx:0,toon:1,ani:1,crt:0,glo:0}; // look: full 80s recolour; glow, filter and CRT off
 /* every material the craft are drawn with writes alpha .992 instead of 1, so the look pass can find them for free */
 const TFLAG={done:false,f:0,mark(){const on=m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];if(ms.every(x=>x&&!x.transparent&&x.visible!==false&&!x.depthWrite===false))m.layers.enable(2);else m.layers.disable(2)};for(const o of RACERS)if(o.mesh)o.mesh.traverse(on);if(P.mesh)P.mesh.traverse(on);this.done=true}}; // the craft also live on layer 2, so they can be drawn alone as a mask
 const LOOKP=(()=>{
@@ -6164,8 +6164,8 @@ const LOOKP=(()=>{
  const BS=new THREE.Scene();BS.add(new THREE.Mesh(geo,BM));
  // pass 2: the look. The heavy cartoon work runs only on the craft's pixels; everything else is a grade, glow, grain and the rolling bar
  const QM=new THREE.ShaderMaterial({uniforms:{t:{value:RT.texture},bt:{value:BT.texture},mk:{value:MK.texture},tx:{value:new THREE.Vector2(1,1)},btx:{value:new THREE.Vector2(1,1)},tm:{value:0},ts:{value:0},ex:{value:1},fx:{value:.25},
-   lv:{value:4},amt:{value:1},edge:{value:1},sat:{value:1.22},blur:{value:1},ani:{value:.45}},blending:THREE.NoBlending,depthTest:false,depthWrite:false,vertexShader:VS,
-  fragmentShader:`precision highp float;varying vec2 vU;uniform sampler2D t,bt,mk;uniform float lv,amt,edge,sat,blur,ani,tm,ts,ex,fx;uniform vec2 tx,btx;
+   lv:{value:4},amt:{value:1},edge:{value:1},sat:{value:1.22},blur:{value:1},ani:{value:.45},glo:{value:0}},blending:THREE.NoBlending,depthTest:false,depthWrite:false,vertexShader:VS,
+  fragmentShader:`precision highp float;varying vec2 vU;uniform sampler2D t,bt,mk;uniform float lv,amt,edge,sat,blur,ani,tm,ts,ex,fx,glo;uniform vec2 tx,btx;
    void main(){vec4 s=texture2D(t,vU);vec3 c=s.rgb;float veh=texture2D(mk,vU).r;float sa=.82;
     if(veh>.5){ // the craft: smoothed, flattened into soft bands, outlined where the craft meets anything else
       vec4 a1=texture2D(t,vU+vec2(1,1)*tx),a2=texture2D(t,vU+vec2(-1,1)*tx),a3=texture2D(t,vU+vec2(1,-1)*tx),a4=texture2D(t,vU+vec2(-1,-1)*tx);
@@ -6175,9 +6175,9 @@ const LOOKP=(()=>{
     }else{c*=ex;c=(c-.5)*1.18+.5;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sa);c*=1.06;c=clamp(c,0.,1.);}
     vec3 h=(texture2D(bt,vU).rgb*2.+texture2D(bt,vU+vec2(1.5,0)*btx).rgb+texture2D(bt,vU-vec2(1.5,0)*btx).rgb+texture2D(bt,vU+vec2(0,1.5)*btx).rgb+texture2D(bt,vU-vec2(0,1.5)*btx).rgb)/6.;
     float l=dot(c,vec3(.299,.587,.114));vec3 gr=c*mix(vec3(.22,.16,.42)*2.2,vec3(1.,.8,.82)*1.15,smoothstep(.05,.7,l));
-    gr=mix(vec3(dot(gr,vec3(.299,.587,.114))),gr,1.25);gr=gr*.94+vec3(.035,.025,.055);gr+=h*vec3(1.,.55,.75)*2.4;
+    gr=mix(vec3(dot(gr,vec3(.299,.587,.114))),gr,1.25);gr=gr*.94+vec3(.035,.025,.055);
     vec2 hp=fract(gl_FragCoord.xy*vec2(.1031,.103)+fract(tm*.371));hp+=dot(hp,hp.yx+33.33);float n=fract((hp.x+hp.y)*hp.x)-.5; // kept small so phones' lower-precision maths can't overflow into a white screen
-    gr+=n*.05;c=mix(c,clamp(gr,0.,1.),ani);
+    gr+=n*.05;c=mix(c,clamp(gr,0.,1.),ani);c=clamp(c+h*vec3(1.,.55,.75)*2.4*glo,0.,1.); // recolour and glow are separate dials
     if(fx>.01){float sh=fx*fx*2.5;c.r=mix(c.r,texture2D(t,vU+vec2(sh,0)*tx).r*ex,min(1.,fx*1.5));c.b=mix(c.b,texture2D(t,vU-vec2(sh,0)*tx).b*ex,min(1.,fx*1.5));
       c*=1.-fx*.35*(.5+.5*sin(gl_FragCoord.y*1.6));}
     c+=n*fx*.5; // TV static, now drawn here instead of as a separate full-screen layer
@@ -6186,12 +6186,12 @@ const LOOKP=(()=>{
  const QS=new THREE.Scene();QS.add(new THREE.Mesh(geo,QM));const sz=new THREE.Vector2();
  const o=R.render;const look=function(a,b){R.getDrawingBufferSize(sz);
    if(RT.width!==sz.x||RT.height!==sz.y){RT.setSize(sz.x,sz.y);MK.setSize(sz.x,sz.y);BT.setSize(Math.max(1,sz.x>>3),Math.max(1,sz.y>>3))}
-   const ex=(EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1,U=QM.uniforms,k=LOOKV.toon;U.lv.value=12-8*k;U.amt.value=Math.min(1,k*1.3);U.edge.value=Math.min(1,k*1.2);U.sat.value=.82+.4*k;U.blur.value=Math.min(1,k*1.5);U.ani.value=LOOKV.ani;U.fx.value=LOOKV.fx;U.ex.value=ex;U.tx.value.set(1/sz.x,1/sz.y);U.btx.value.set(1/BT.width,1/BT.height);const now=performance.now();U.tm.value=(now%10000)/37.;U.ts.value=now/1000;
+   const ex=(EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1,U=QM.uniforms,k=LOOKV.toon;U.lv.value=12-8*k;U.amt.value=Math.min(1,k*1.3);U.edge.value=Math.min(1,k*1.2);U.sat.value=.82+.4*k;U.blur.value=Math.min(1,k*1.5);U.ani.value=LOOKV.ani;U.glo.value=LOOKV.glo||0;U.fx.value=LOOKV.fx;U.ex.value=ex;U.tx.value.set(1/sz.x,1/sz.y);U.btx.value.set(1/BT.width,1/BT.height);const now=performance.now();U.tm.value=(now%10000)/37.;U.ts.value=now/1000;
    BM.uniforms.tx.value.set(1/sz.x,1/sz.y);BM.uniforms.ex.value=ex;
    R.setRenderTarget(RT);o.call(this,a,b);
    if(!TFLAG.done||(++TFLAG.f)%120===0)TFLAG.mark();
    if(LOOKV.toon>0){R.getClearColor(_cc);const ca=R.getClearAlpha(),lm=b.layers.mask;try{R.setRenderTarget(MK);R.setClearColor(0,0);R.clear();S.overrideMaterial=WM;b.layers.set(2);o.call(this,a,b)}finally{b.layers.mask=lm;S.overrideMaterial=null;R.setClearColor(_cc,ca)}}
-   R.setRenderTarget(BT);o.call(this,BS,QC);R.setRenderTarget(null);o.call(this,QS,QC)};
+   if(LOOKV.glo>0){R.setRenderTarget(BT);o.call(this,BS,QC)}R.setRenderTarget(null);o.call(this,QS,QC)};
  // if anything fails on this phone: first drop the multisampled image, then (only if it still fails) the look itself
  const fail=(e)=>{S.overrideMaterial=null;R.setRenderTarget(null);if(W2){W2=false;RT.dispose();RT=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});QM.uniforms.t.value=RT.texture;BM.uniforms.t.value=RT.texture;window.LOOKST='ON · PLAIN (MSAA FAILED)'}else{window.__noLook=true;window.LOOKST='OFF: '+String(e&&e.message||e).slice(0,60)}};
  let chk=0;R.render=function(a,b){if(a!==S||window.__noLook)return o.call(this,a,b);try{look.call(this,a,b);
@@ -6203,7 +6203,7 @@ const LOOKP=(()=>{
 /* ===== sliders for the look (filter, cartoon, 80s anime) ===== */
 {const P=document.createElement('div');P.id='lkP';document.body.appendChild(P);['pointerdown','touchstart','touchmove','mousedown'].forEach(ev=>P.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
  const row=(k,l)=>`<label><span>${l}</span><input type="range" min="0" max="100" value="${Math.round(LOOKV[k]*100)}" data-k="${k}"><b>${Math.round(LOOKV[k]*100)}%</b></label>`;
- P.innerHTML='<button class="lkH">HIDE SLIDERS</button><div class="lkB">'+row('crt','CRT')+row('fx','FILTER')+row('toon','CARTOON')+row('ani','80s ANIME')+'<div class="lkS"></div></div>';setInterval(()=>{const e=P.querySelector('.lkS');if(e)e.textContent='LOOK '+(window.LOOKST||'?')},500);P.querySelector('.lkH').onclick=e=>{e.stopPropagation();const h=P.classList.toggle('hid');e.target.textContent=h?'SHOW SLIDERS':'HIDE SLIDERS'};
+ P.innerHTML='<button class="lkH">HIDE SLIDERS</button><div class="lkB">'+row('crt','CRT')+row('fx','FILTER')+row('toon','CARTOON')+row('ani','RECOLOR')+row('glo','GLOW')+'<div class="lkS"></div></div>';setInterval(()=>{const e=P.querySelector('.lkS');if(e)e.textContent='LOOK '+(window.LOOKST||'?')},500);P.querySelector('.lkH').onclick=e=>{e.stopPropagation();const h=P.classList.toggle('hid');e.target.textContent=h?'SHOW SLIDERS':'HIDE SLIDERS'};
  const apply=()=>{document.body.style.setProperty('--fx',LOOKV.fx);document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('fxJit',LOOKV.fx>.35)};
  P.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LOOKV[k]=+e.target.value/100;apply()}});P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;LOOKV[k]=+e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';apply()});apply()}
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu()}),{once:true}); // the opening plays between the splash and the main menu
