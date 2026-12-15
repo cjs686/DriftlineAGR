@@ -3517,6 +3517,11 @@ function setSound(mus,fx){AU.mus=mus;AU.fx=fx;try{localStorage.setItem('driftlin
   document.querySelectorAll('.sndM').forEach(b=>{b.textContent=mus?'Music on':'Music off';b.setAttribute('aria-pressed',mus)});document.querySelectorAll('.sndF').forEach(b=>{b.textContent=fx?'Effects on':'Effects off';b.setAttribute('aria-pressed',fx)})}
 document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend().catch(()=>{});else if(!PAUSED)AU.ctx.resume().catch(()=>{})});
 const anow=()=>AU.ctx.currentTime+(AU.tOff||0);
+/* channel-change static: hiss over a 60 Hz mains buzz (option B). Its own bus into master, so it plays in menus too (the effects bus is muted there); follows the Effects setting */
+window.snowSfx=ms=>{const c=AU.ctx;if(!c||c.state!=='running'||!AU.fx||!AU.master||!AU.noise)return;const t=c.currentTime+.005,d=Math.max(.12,ms/1000);if(t<(AU.snEnd||0)-.06)return;AU.snEnd=t+d;
+ const eg=(v)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+d-.06);g.gain.linearRampToValueAtTime(0,t+d);g.connect(AU.master);return g};
+ const s=c.createBufferSource();s.buffer=AU.noise;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=1400;hp.Q.value=.5;s.connect(hp);hp.connect(eg(.3));s.start(t,Math.random()*1.5);s.stop(t+d+.05);
+ const o=c.createOscillator();o.type='sawtooth';o.frequency.value=60;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;o.connect(lp);lp.connect(eg(.22));o.start(t);o.stop(t+d+.05)};
 function env(g,t,a,peak,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
 function tone(f,t,d,{type='sine',vol=.2,a=.005,to=null,dest=AU.os,send=0,echo=0,filt=0,det=0,Q=0,fto=0}={}){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;
   if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);let n=o;if(filt){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(filt,t);fl.frequency.exponentialRampToValueAtTime(fto||Math.max(90,filt*.25),t+a+d);if(Q)fl.Q.value=Q;o.connect(fl);n=fl}
@@ -5971,8 +5976,8 @@ const sn=mk('div','bSnow','<div class="f"></div><div class="psb"><div class="cb"
 {const c=d.createElement('canvas'),W=96,H=176;c.width=W;c.height=H*4;const g=c.getContext('2d'),im=g.createImageData(W,H*4);for(let y=0,i=0;y<H*4;y++){const band=Math.random()<.07?70:0;for(let x=0;x<W;x++,i+=4){const v=Math.min(255,Math.random()*255+band);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}}g.putImageData(im,0,0);sn.querySelector('.f').style.backgroundImage=`url(${c.toDataURL()})`}
 let snowEnd=0,snowT=0;const HOLD=new Set();
 const snowSync=()=>{const on=HOLD.size>0||performance.now()<snowEnd;sn.classList.toggle('on',on);sn.classList.toggle('hold',HOLD.size>0);clearTimeout(snowT);if(on&&!HOLD.size)snowT=setTimeout(snowSync,snowEnd-performance.now()+5)};
-const burst=ms=>{snowEnd=Math.max(snowEnd,performance.now()+ms);snowSync()};
-const hold=(k,on)=>{const had=HOLD.has(k);on?HOLD.add(k):HOLD.delete(k);if(!on&&had)snowEnd=Math.max(snowEnd,performance.now()+140);snowSync()};
+const burst=ms=>{try{window.snowSfx&&window.snowSfx(ms)}catch(e){}snowEnd=Math.max(snowEnd,performance.now()+ms);snowSync()};
+const hold=(k,on)=>{const had=HOLD.has(k);on?HOLD.add(k):HOLD.delete(k);if(!on&&had){snowEnd=Math.max(snowEnd,performance.now()+140);if(!HOLD.size)try{window.snowSfx&&window.snowSfx(140)}catch(e){}}snowSync()};
 // channel on-screen display
 const CH={vic:['99','SPECIAL REPORT'],splash:['00','STAND BY'],menu:['03','DRIFTLINE NET'],quick:['04','QUICK RACE'],select:['05','CRAFT SELECT'],ov:['06','RESULTS'],hub:['07','CAREER'],tour:['08','THE GRAND TOUR'],garage:['09','HANGAR'],pick:['10','PERKS'],choose:['11','TRACKS'],hang:['09','HANGAR']};
 const osd=mk('div','bOsd','<div class="l"><span class="n">CH 03</span><small class="s">DRIFTLINE NET</small></div><div class="r"><span><i>●</i> LIVE</span><small class="c">00:00</small></div>');
