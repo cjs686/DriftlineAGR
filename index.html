@@ -546,6 +546,7 @@ body.bcOn #hub .hst{display:none!important}
 #rTalk{top:calc(max(10px,env(safe-area-inset-top)) + 150px)!important}
 /* brighter picture in races to make up for the scanlines and vignette */
 body.bcOn.tRace #gl{filter:brightness(1.2) saturate(1.06)}
+body.bcOn.tRace.w7 #gl{filter:brightness(1.45) saturate(1.12)}
 body.tRace #crt .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
 body.tRace #crt .vig{background:radial-gradient(ellipse 125% 100% at 50% 50%,transparent 62%,rgba(0,0,0,.4) 88%,#000 100%)}
 
@@ -820,7 +821,8 @@ let lookN=0;function lookPass(full){if(!full&&(++lookN%15))return;S.traverse(o=>
 function lookKeep(){for(const k in WTYPES)for(const n of ['top','halo','arch','tip','core'])WTYPES[k][n]&&LKEEP.add(WTYPES[k][n]);for(const m of WCYC)for(const n of ['top','halo','arch','tip','core'])m[n]&&LKEEP.add(m[n]);
   for(const m of [shotMat,shotGlow,shotSpr,seekSpr,seekMat,mineTop,mineGlow,shieldGlow,waveMat,railMat,railGlow,hookMat,tethMat])m&&LKEEP.add(m)}
 const _fogL=new THREE.Color();function lookFog(){sun.intensity=.75;sun.color.setHex(0xd6dcff);if(TR===5){hemi.groundColor.setHex(0x7a2208);sun.color.setHex(0xffc8a0)} /* Pyre: lit from below by the lava */if(WP.day){hemi.intensity=Math.max(hemi.intensity,1.15);hemi.color.setHex(0xe8f2ff);hemi.groundColor.setHex(0x8aa0b8);sun.intensity=Math.max(sun.intensity,1.05);sun.color.setHex(0xfff6ea)}S.fog.color.lerp(_fogL.setHex(WP.fog),WP.far?.92:.75);if(WP.far){S.fog.near=WP.near;S.fog.far=WP.far}else{S.fog.near=Math.min(S.fog.near,50);S.fog.far=Math.min(S.fog.far,240)}}
-function setLook(t){WP=Object.assign({},WPAL[t]||WPAL[0],(LPAL[t]||[])[CURM]||{});lookKeep();_lc.clear();for(const k in DEC){DEC[k].map.dispose();DEC[k].dispose();delete DEC[k]}const tm=M.track;tm.roughness=WP.day?.5:.3;tm.metalness=WP.day?.04:.18;tm.emissive.setHex(WP.day?0x2a3e58:0); // wet deck; sunlit frost up in the mountains
+function prismLift(w){const c=new THREE.Color(w.fog),h={};c.getHSL(h);c.setHSL(h.h,Math.min(.6,h.s+.1),Math.max(h.l,.2));return Object.assign({},w,{fog:c.getHex(),lift:1.85,hz:(w.hz||[]).map(x=>{const q=new THREE.Color(x),k={};q.getHSL(k);q.setHSL(k.h,k.s,Math.min(.55,Math.max(k.l*3,k.l+.14)));return '#'+q.getHexString()})})} /* Prisma: lighter air, brighter rock and sky so the caves read through the CRT */
+function setLook(t){WP=Object.assign({},WPAL[t]||WPAL[0],(LPAL[t]||[])[CURM]||{});if(t===7)WP=prismLift(WP);lookKeep();_lc.clear();for(const k in DEC){DEC[k].map.dispose();DEC[k].dispose();delete DEC[k]}const tm=M.track;tm.roughness=WP.day?.5:.3;tm.metalness=WP.day?.04:.18;tm.emissive.setHex(WP.day?0x2a3e58:t===7?0x241a3c:0); // wet deck; sunlit frost up in the mountains
   S.traverse(o=>{const om=LOM.get(o);if(om)o.material=om});S.traverse(lookObj);document.documentElement.classList.toggle('noGrain',!!WP.day);const h=WP.hz;document.documentElement.style.setProperty('--hzbg',`linear-gradient(180deg,${h[0]} 0%,${h[1]} 30%,${h[2]}aa 39%,${h[2]} 42.5%,${h[1]} 46%,${h[3]} 54%,${h[4]||'#0b0b0d'} 72%)`)}
 function decalTex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 const DEC={};
@@ -2082,7 +2084,7 @@ function caveFrame(dt){if(TR!==7)return;CAVEL=Math.max(.0,CAVEL-dt*.35);
     for(const a of ARCH)if(crossed(a)){if(o===P)CAVEL=1} /* the arches still flare as you pass, but no longer boost */
     for(const G of GATES)if(crossed(G.a)){const l=latOf(o,segs[o.ci]),W=wAt(segs[o.ci],o.t);if(l*G.side>.4&&Math.abs(l)<W/2){beamStart(o,G);break}}}
   if(P)for(const G of GATES)G.rs.forEach((r,k)=>{const p=ahead(P.s,r),gl=p>0&&p<30?1-p/30:0,mt=G.mats[k];mt.opacity=.55+.45*gl;mt.color.setHex(gl>.5?0xffffff:k%2?0x5af2ff:0xff4fa8)});
-  hemi.intensity=.7+.5*CAVEL;sun.intensity=.5+.5*CAVEL;S.fog.near=40+30*CAVEL;S.fog.far=190+110*CAVEL} // lit by the crystals you pass; the edge lines keep the road readable either way
+  hemi.intensity=1.7+.4*CAVEL;sun.intensity=1.2+.4*CAVEL;hemi.groundColor.setHex(0x3a2a58);S.fog.near=60+30*CAVEL;S.fog.far=260+60*CAVEL} // lit by the crystals you pass; the edge lines keep the road readable either way
 function segDist(a,b,c,d){const pd=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=L?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz)};
   const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);if(cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0)return 0;return Math.min(pd(a,c,d),pd(b,c,d),pd(c,a,b),pd(d,a,b))}
 function insideMain(x,z,pad=0){for(const g of segs){const r=mseg(g,x,z);if(r&&r.m>-pad)return true}return false}
@@ -5641,7 +5643,7 @@ gdg.setAttribute('position',new THREE.BufferAttribute(gdp,3));const gDust=new TH
 (function gLoop(t){const p=gdg.attributes.position,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,w=(v,c,h)=>c+((((v-c+h)%(2*h))+2*h)%(2*h))-h;
   for(let i=0;i<GDN;i++){const x=p.getX(i)+Math.sin(i+t*.0003)*.01,y=p.getY(i)+.004*Math.sin(i*1.3+t*.0005)-.002,z=p.getZ(i);p.setXYZ(i,w(x,cx,30),w(y,cy+2,10),w(z,cz,30))}p.needsUpdate=true;requestAnimationFrame(gLoop)})(0);
 
-function mood(){if(WP&&WP.day)return;S.traverse(o=>{if(o.isLight&&!o.userData.gBase){o.userData.gBase=o.intensity}if(o.isLight)o.intensity=o.userData.gBase*(o.isHemisphereLight?.7:.85)});
+function mood(){if(WP&&(WP.day||TR===7))return;S.traverse(o=>{if(o.isLight&&!o.userData.gBase){o.userData.gBase=o.intensity}if(o.isLight)o.intensity=o.userData.gBase*(o.isHemisphereLight?.7:.85)});
   if(WP&&WP.fog!==undefined){WP=Object.assign({},WP,{fog:new THREE.Color(WP.fog).multiplyScalar(.55).getHex()})}} // dimmer, dustier air
 return {grimeScene,dressTrack,mood}})();
 
@@ -5681,7 +5683,7 @@ const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{co
   if(splOn)setCh('splash',false);else if(top&&!hang)setCh(top,false);
 if(hang)setCh('hang',false);
   const ch=d.getElementById('choose'),ld=ch&&!ch.classList.contains('hide')&&d.getElementById('chT').classList.contains('ldp');hold('ch',!!ld);
-  const hub=d.getElementById('hub'),hubOn=!!(hub&&!hub.classList.contains('hide'));d.body.classList.toggle('hubOn',hubOn);if(hubOn)hubPrep();d.body.classList.toggle('bHang',!!hang);if(hg&&!hg.dataset.bc)hgPrep(hg);
+  const hub=d.getElementById('hub'),hubOn=!!(hub&&!hub.classList.contains('hide'));d.body.classList.toggle('hubOn',hubOn);if(hubOn)hubPrep();d.body.classList.toggle('bHang',!!hang);d.body.classList.toggle('w7',TR===7);if(hg&&!hg.dataset.bc)hgPrep(hg);
   d.body.classList.toggle('bcOn',any||hang||RACECRT);d.body.classList.toggle('bMenu',(any||hang)&&!(d.getElementById('howOv')||{}).offsetParent);d.body.classList.toggle('tRace',!any&&!hang);
   d.body.classList.toggle('feedOn',!!(menu&&!menu.classList.contains('hide'))&&!hang);
   d.querySelectorAll('#menu .mlinks button').forEach(b=>b.classList.toggle('bOff',/off/i.test(b.textContent)))};
