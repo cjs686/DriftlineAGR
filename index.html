@@ -6196,7 +6196,7 @@ const LOOKP=(()=>{
  const QS=new THREE.Scene();QS.add(new THREE.Mesh(geo,QM));const sz=new THREE.Vector2();
  const o=R.render;const look=function(a,b){R.getDrawingBufferSize(sz);
    if(RT.width!==sz.x||RT.height!==sz.y){RT.setSize(sz.x,sz.y);MK.setSize(sz.x,sz.y);BT.setSize(Math.max(1,sz.x>>3),Math.max(1,sz.y>>3))}
-   const ex=((EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1)*(.92+.08*LOOKV.crt),U=QM.uniforms,k=LOOKV.toon;U.lv.value=12-8*k;U.amt.value=Math.min(1,k*1.3);U.edge.value=Math.min(1,k*1.2);U.sat.value=.82+.4*k;U.blur.value=Math.min(1,k*1.5);U.ani.value=LOOKV.ani;U.glo.value=LOOKV.glo||0;U.fx.value=LOOKV.fx;U.ex.value=ex;U.tx.value.set(1/sz.x,1/sz.y);U.btx.value.set(1/BT.width,1/BT.height);const now=performance.now();U.tm.value=(now%10000)/37.;U.ts.value=now/1000;
+   const ex=((EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1),U=QM.uniforms,k=LOOKV.toon;U.lv.value=12-8*k;U.amt.value=Math.min(1,k*1.3);U.edge.value=Math.min(1,k*1.2);U.sat.value=.82+.4*k;U.blur.value=Math.min(1,k*1.5);U.ani.value=LOOKV.ani;U.glo.value=LOOKV.glo||0;U.fx.value=LOOKV.fx;U.ex.value=ex;U.tx.value.set(1/sz.x,1/sz.y);U.btx.value.set(1/BT.width,1/BT.height);const now=performance.now();U.tm.value=(now%10000)/37.;U.ts.value=now/1000;
    BM.uniforms.tx.value.set(1/sz.x,1/sz.y);BM.uniforms.ex.value=ex;
    R.setRenderTarget(RT);o.call(this,a,b);
    if(!TFLAG.done||(++TFLAG.f)%120===0)TFLAG.mark();
