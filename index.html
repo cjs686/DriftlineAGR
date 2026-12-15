@@ -723,6 +723,10 @@ body.tRace.fxJit #gl{animation:lkJit 5s steps(1) infinite}
 #splash .sptap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + max(9vh,40px));text-align:center;font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.32em;color:#e9e6df;text-transform:uppercase;opacity:0;transition:opacity .6s;pointer-events:none}#splash.tap .sptap{opacity:1;animation:spTap 1.6s ease-in-out .6s infinite}@keyframes spTap{50%{opacity:.35}}#splash.lo .sptap{opacity:0;animation:none}
 @keyframes spFade{to{opacity:1}}@keyframes spOut{from{opacity:1}to{opacity:0}}
 </style>
+<script>/* frame rate locked to 30 fps: each animation loop runs at most every 1/30 s */
+{const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window),last=new WeakMap(),cur=new Map();let n=0;
+ window.requestAnimationFrame=cb=>{const id=++n,go=t=>{const l=last.get(cb)||0;if(t-l<33.3-3){cur.set(id,raf(go));return}cur.delete(id);last.set(cb,t);cb(t)};cur.set(id,raf(go));return id};
+ window.cancelAnimationFrame=id=>{const r=cur.get(id);if(r!=null){caf(r);cur.delete(id)}}}</script>
 <script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const locked=()=>!window.__audioLocked||window.__audioLocked();const go=()=>{if(!(t&&l)||gone)return;if(locked())sp.classList.add('tap');else hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(()=>{if(!locked())hide();else{t=l=true;go()}},10000);sp.addEventListener('click',()=>{try{window.__unlock&&window.__unlock()}catch(e){}hide(true)})} /* phones keep sound locked until a tap: then the splash waits on 'Tap to start' */ /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
 <div class="vig"></div>
 <div class="grain" id="grain"></div>
@@ -1515,6 +1519,7 @@ makeCraft=window.makeCraft=function(podCol,eng,glow,kind=0,num='07',kit=null){ki
   g.traverse(m=>{if(m.isMesh&&m.material&&m.material.isShaderMaterial){try{LKEEP.add(m.material)}catch(e){}}});
   g.scale.setScalar(SC[kind]);S.add(g);return g}}
 
+const _ckv=new THREE.Vector3();
 const CLASSES=[ /* the only difference between craft is their base stats */
   {name:'RZ-1 Razor',cls:'Light',acc:2,ramp:16.8,vmax:46.4,lat:3.1,turn:4.3,mass:.75,bars:[5,2,4.5]},
   {name:'KS-2 Kestrel',cls:'Aero',acc:1.4,ramp:16.2,vmax:57.5,lat:2.3,turn:3.6,mass:.95,bars:[2.5,4.5,2.5]},
@@ -3955,7 +3960,7 @@ function update(dt){
     if(caveK>.05&&!P.onSc){const sb=P.s-back*.9,F=frameAt(sb,_FK),d=_cb.subVectors(camPos,F.C),lat=d.dot(F.N),e=wAt(segAtS(((sb%Ltot)+Ltot)%Ltot),0)/2+4,lc=Math.max(-e,Math.min(e,lat));camPos.addScaledVector(F.N,(lc-lat)*caveK)} // never let the cam swing through the cave wall
     if(BANK.on&&!P.onSc&&!P.flipK){const sb=P.s-back*.9,b=bankAt(sb);if(b){const F=frameAt(sb,_FK),d=_cb.subVectors(camPos,F.C),lat=d.dot(F.N),up=d.dot(F.U),e=(BKHW||WMAIN/2)-.6,lc=Math.max(-e,Math.min(e,lat)),hm=bankH(b,lc)+.8; // keep the chase cam inside the half-pipe, never behind its wall
       camPos.addScaledVector(F.N,lc-lat).addScaledVector(F.U,Math.max(0,hm-up))}}}
-  frustum();shake*=Math.exp(-6*dt);cam.position.copy(camPos);cam.up.copy(camUp);cam.lookAt(camT);
+  frustum();shake*=Math.exp(-6*dt);cam.position.copy(camPos);if(P.mesh&&(st==='race'||st==='count'||st==='done')){const c=P.mesh.position;cam.position.copy(c).addScaledVector(_ckv.subVectors(camPos,c),.7)} /* race camera sits at 70% of its old distance */cam.up.copy(camUp);cam.lookAt(camT);
   if(shake>.01){cam.position.x+=rnd(-shake,shake)*.5;cam.position.y+=rnd(-shake,shake)*.5;cam.position.z+=rnd(-shake,shake)*.5}if(HT.cbob>0&&st==='race'&&camMode!==1){const b=HT.cbob,sv=Math.min(1,Math.hypot(P.vx,P.vz)/60);cam.position.addScaledVector(camUp,(HV.y*.6+Math.sin(clock*1.7)*.05+Math.sin(clock*3.1+1)*.025)*b+(Math.random()-.5)*.03*b*sv);const rx=-Math.sin(P.a),rz=Math.cos(P.a);cam.position.x+=(Math.sin(clock*1.3)*.04+HV.r*.25)*b*rx;cam.position.z+=(Math.sin(clock*1.3)*.04+HV.r*.25)*b*rz}
   S.fog.color.copy(ZC[1]).lerp(smogC,TH.smog);{const wd=wk('deep');S.fog.near=60-35*wd;S.fog.far=250-120*wd}lookFog();lookPass(false);if(SPTINT)SPTINT.style.opacity=0;spPost(dt);alpFrame(1/60);caveFrame(dt);prevFrame(dt);solarTick(dt);tourTick(dt);
   sun.position.set(R3.pos.x-10,R3.pos.y+26,R3.pos.z+8);sun.target.position.copy(R3.pos);
