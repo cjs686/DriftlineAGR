@@ -3516,7 +3516,7 @@ function reset(){{const e=document.getElementById('rTalk');if(e)e.classList.remo
   warpT=0;warpKick=0;for(const m of WR){m.life=0;m.visible=false}for(const m of WS){m.life=0;m.visible=false}warpFlash.material.opacity=0;
   for(const sc of shortcuts){if(sc.perm)continue;sc.phase='ghost';sc.solid=false;sc.t=0;sc.owner=null}hinted=null;
   for(const r of rocks){S.remove(r.mesh);S.remove(r.ring)}rocks=[];fwyReset();for(const T of SUBS){T.run=false;T.done=false;T.s=T.home;T.v=0}rockSpots.forEach(sp=>sp.lap=-1);
-  for(const m of trails){m.visible=false;m.life=0}for(const m of sparks){m.visible=false;m.life=0}
+  for(const m of trails){m.visible=false;m.life=0}for(const m of sparks){m.visible=false;m.life=0}window.CLD&&CLD.clear();
   {// staggered single-file grid, alternating sides, you start last
    const start=FIN-.8*T;place(P,start,.5);
    RORDER.forEach((n,i)=>{const o=AIS.find(o=>o.name===n);const dm=MODE==='career'?[.80,.82,.84,.86,.88,.90,.92,.94,.96,.97,.99,1][DIFF()]:1,rk={};o.pk={...rk};o.vmax=o.max=CLASSES[pick].vmax*(MODE==='career'?.84*(1+.18*Math.min(TIERS,CAR.p+1)/TIERS)*(1+.05*(CAR.ng||0)):1)*o.rel*dm*Math.pow(1.03,rk.thr||0);o.lat=o.lat0*Math.pow(1.08,rk.grip||0);o.shBonus=rk.cell||0;o.padMul=1+.25*(rk.burn||0);o.chargeMul=Math.pow(1.15,rk.qchg||0);o.quickArm=MODE==='career'&&DIFF()>=6;o.shieldHP=SHMAX(o);o.under=0;o.skill=Math.min(1,o.sk0+(MODE==='career'?DIFF()*.03+((CAR.perks||{}).gauntlet?.1:0):0));/* career pace: % of your craft with every engine tier on sale by this world fitted (career detune .84 included) */o.gridK=i});
@@ -3927,9 +3927,8 @@ function steerFrame(dt){
   else{P.abK=0;P.yr=(P.yr||0)*Math.exp(-9*dt);P.tgt=P.a+P.yr*dt}
   {const w=HT.wob,sp=Math.hypot(P.vx,P.vz),sv=Math.min(1,sp/25),t=clock;if(w>0&&!P.air){const q=w*sv*(steerOn?.4:1),yr=(Math.sin(t*.9)*.6+Math.sin(t*.47+1.7)*.4)*.22*q;P.tgt+=yr*dt;HV.wy=(Math.sin(t*1.25)*.13+Math.sin(t*.61+2.1)*.07)*w*sv;HV.wp=Math.sin(t*1.25-.9)*.05*w*sv;HV.wr=-yr*.9+Math.sin(t*.8+.5)*.04*w*sv}else{HV.wy*=.95;HV.wp*=.95;HV.wr*=.95}
   {const w=HT.sway,sp=Math.hypot(P.vx,P.vz),sv=Math.min(1,sp/20),om=2*Math.PI/Math.max(1,HT.swp),t=clock;if(w>0&&!P.air){const f=Math.sin(t*om)+.55*Math.sin(t*om*.57+1.3);HV.sf=f*w*9*sv;HV.sy=(Math.sin(t*om*.8+.7)*.32+Math.sin(t*om*1.37)*.12)*w*sv;HV.sr=-f*.16*w*sv;HV.sp=Math.sin(t*om*.8-.4)*.07*w*sv}else{HV.sf=0;HV.sy*=.95;HV.sr*=.95;HV.sp=(HV.sp||0)*.95}}}
-  if(P.slide&&!P.lock){const pst=slideStage(P);const pT=P.slideT;P.slideT+=(dt*1.35+Math.abs(steerU-lastU)*.6)*(P.icy?2:1)*(P.kind===2?.8:P.kind===3?1.2:1)*TF.charge*(P.chargeMul||1)*(P.air&&TR===1?1.5:1);if(P.kind===3&&pT<3.3&&P.slideT>=3.3){pop('Violet drift!','#c070ff');sfx('full')}const nst=slideStage(P);
-    if(P.slideT>.594){const c=Math.cos(P.a),s2=Math.sin(P.a),sc=DSC.copy(P.mesh.userData.jetCol||SPARKC).lerp(WHC,P.slideT<1.4?0:P.slideT<2.4?.3:.6);for(let r=0;r<2;r++)for(const lz of [.45,-.45]){const m=sparks[spI++%sparks.length];m.visible=true;m.life=rnd(.3,.55);m.scale.setScalar(rnd(1.2,2));
-      const lo=rnd(-.3,.3);if(P.onSc)mapSC(P.onSc,P.x-.95*c-(lz+lo)*s2,P.z-.95*s2+(lz+lo)*c,.25,m.position);else map3(P.x-.95*c-(lz+lo)*s2,P.z-.95*s2+(lz+lo)*c,.25,segs[P.ci],m.position);const sp=rnd(5,11),sw=rnd(-4,4);m.v.set(P.vx*.55-c*sp-s2*sw,rnd(2,5.5),P.vz*.55-s2*sp+c*sw);m.material.color.copy(sc)}} /* drift sparks only once the boost is earned: blue, then orange, then purple as it grows */
+  if(P.slide&&!P.lock){if(!P.air&&window.CLD)CLD.emit(P,P.mesh.userData.jetCol||SPARKC,Math.cos(P.a),Math.sin(P.a),dt,P.slideT>.594); /* big cartoon smoke out the back for the whole drift */const pst=slideStage(P);const pT=P.slideT;P.slideT+=(dt*1.35+Math.abs(steerU-lastU)*.6)*(P.icy?2:1)*(P.kind===2?.8:P.kind===3?1.2:1)*TF.charge*(P.chargeMul||1)*(P.air&&TR===1?1.5:1);if(P.kind===3&&pT<3.3&&P.slideT>=3.3){pop('Violet drift!','#c070ff');sfx('full')}const nst=slideStage(P);
+    if(P.slideT>.594){const c=Math.cos(P.a),s2=Math.sin(P.a),sc=DSC.copy(P.mesh.userData.jetCol||SPARKC).lerp(WHC,P.slideT<1.4?0:P.slideT<2.4?.3:.6);} /* drift sparks only once the boost is earned: blue, then orange, then purple as it grows */
     if(P.slide&&steerOn&&su*P.slide<-.15&&P.slideT>.4)driftPayout(); // counter-steer out of the slide
     if(sp<11){P.slide=0;P.slideT=0}}
   P.slideK+=((P.slide?1:0)-P.slideK)*Math.min(1,dt*3.5);P.slideVis+=((P.slide||0)*.42-P.slideVis)*Math.min(1,dt*4);
@@ -6075,6 +6074,47 @@ const decorate=(tex,o,acc)=>{if(!tex||!tex.image||!tex.image.getContext)return t
  window.__mkRe=()=>{try{setClass(pick)}catch(e){}AIS.forEach((a,i)=>{if(a.mesh)restyle(a.mesh,i+1,true,a.col&&a.col.getHexString())})}; // the mecha paint brings its own cel shading and outlines
 }
 window.__mkRe&&window.__mkRe(); // craft built before this point get the mecha paint too
+/* ===== drift smoke: big jet-coloured cartoon clouds out of the back once the drift boost is primed ===== */
+const CLD=(()=>{
+ const W=256,BL=[[0,.12,.6],[-.45,.22,.42],[.45,.2,.44],[-.2,-.3,.44],[.24,-.32,.42],[0,.45,.38],[-.55,-.05,.3],[.58,-.08,.3]],SC=.36;
+ const cp=(x,k=1,dx=0,dy=0)=>{x.beginPath();for(const[a,b,s]of BL){const cx=W/2+(a+dx)*W*SC,cy=W/2+(b+dy)*W*SC;x.moveTo(cx+s*W*SC*k,cy);x.arc(cx,cy,s*W*SC*k,0,7)}};
+ const mk=draw=>{const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');draw(x);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+ const sil=mk(x=>{cp(x,1.1);x.fillStyle='#fff';x.fill()}); // outline layer: the silhouette, a little bigger than the fill
+ const TX={
+  A:mk(x=>{cp(x,.96);x.fillStyle='#d9dbe8';x.fill();x.save();cp(x,.96);x.clip();cp(x,.86,-.1,-.16);x.fillStyle='#fff';x.fill();x.restore()}),
+  B:mk(x=>{cp(x,.96);x.fillStyle='#9a9a9a';x.fill();x.save();cp(x,.96);x.clip();cp(x,.86,-.1,-.16);x.fillStyle='#fff';x.fill();x.restore()}),
+  C:mk(x=>{cp(x,.96);x.fillStyle='#8a5cff';x.fill();x.save();cp(x,.96);x.clip();cp(x,.9,-.14,-.2);x.fillStyle='#ff9ad8';x.fill();cp(x,.8,-.2,-.28);x.fillStyle='#fff';x.fill();x.restore()}),
+  D:mk(x=>{cp(x,.96);x.fillStyle='#cfd3e4';x.fill();x.save();cp(x,.96);x.clip();cp(x,.86,-.1,-.16);x.fillStyle='#fff';x.fill();x.restore();x.strokeStyle='#0a0a12';x.lineWidth=W*.022;x.lineCap='round';x.beginPath();x.arc(W*.42,W*.46,W*.08,3.5,5);x.stroke()})};
+ const doodle=mk(x=>{x.strokeStyle='#ffd23f';x.lineWidth=W*.03;x.lineCap='round';x.beginPath();for(let i=0;i<3;i++){const a=-1.2+i*1.1,r1=W*.36,r2=W*.48;x.moveTo(W/2+Math.cos(a)*r1,W/2+Math.sin(a)*r1);x.lineTo(W/2+Math.cos(a)*r2,W/2+Math.sin(a)*r2)}x.stroke()});
+ const OLC={A:0x0a0a12,B:0x0a0a12,C:0x2a1640,D:0x0a0a12};
+ const N=200,geo=new THREE.PlaneGeometry(1,1);
+ const layer=(tex,ro,dw)=>{const im=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.5,depthWrite:dw,fog:false,side:THREE.DoubleSide}),N);im.frustumCulled=false;im.renderOrder=ro;
+   for(let i=0;i<N;i++)im.setColorAt(i,new THREE.Color(1,1,1));im.count=0;S.add(im);try{LKEEP.add(im.material)}catch(e){}return im};
+ const OL=layer(sil,5,false),FILL={},DD=layer(doodle,7,false);for(const k in TX)FILL[k]=layer(TX[k],6,true); // every outline draws before any fill: one line round the whole mass
+ const it=[];for(let i=0;i<N;i++)it.push({life:0,max:1,p:new THREE.Vector3(),v:new THREE.Vector3(),r0:1,r1:3,r:0,vr:0,dd:false,c:new THREE.Color()});
+ let ii=0,acc=0,style='B',lt=performance.now();const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_qz=new THREE.Quaternion(),_z=new THREE.Vector3(0,0,1),_sv=new THREE.Vector3(),_c=new THREE.Color(),_j=new THREE.Color(),WH=new THREE.Color(1,1,1);
+ const hideAll=()=>{OL.count=0;DD.count=0;for(const k in FILL)FILL[k].count=0};
+ return {
+  get style(){return style},set style(v){style=v;hideAll();for(const o of it)o.life=0},
+  emit(P,jet,c,s2,dt,primed){if(!primed){acc=0;return}acc+=dt*45; /* only once the boost is primed: 3x the clouds */while(acc>=1){acc--;
+    const u=rnd(-1,1),o=it[ii++%N],bx=P.x-1.4*c+u*.55*s2,bz=P.z-1.4*s2-u*.55*c;
+    if(P.onSc)mapSC(P.onSc,bx,bz,.6,o.p);else map3(bx,bz,.6,segs[P.ci],o.p);
+    const out=-(P.slide||0)*rnd(2.5,5),bk=rnd(4,8); // roll out behind you and away from the slide
+    o.v.set(P.vx*.45-c*bk-s2*out+s2*u*2,rnd(1.2,2.6),P.vz*.45-s2*bk+c*out-c*u*2);
+    o.max=o.life=rnd(1.3,1.9);o.r0=rnd(.6,.9);o.r1=rnd(2.6,3.8)*1.1;o.r=rnd(0,6.28);o.vr=rnd(-.6,.6);o.dd=Math.random()<.18;o.c.copy(jet)}},
+  tick(cm){const now=performance.now(),dt=Math.min(.05,(now-lt)/1000);lt=now;const F=FILL[style];let k=0,kd=0;
+   for(const o of it){if(o.life<=0)continue;o.life-=dt;if(o.life<=0)continue;const a=1-o.life/o.max;
+    o.v.multiplyScalar(Math.pow(.25,dt));o.v.y+=.5*dt;o.p.addScaledVector(o.v,dt);o.r+=o.vr*dt;
+    const gr=1-Math.pow(1-Math.min(1,a/.5),3),sh=a>.72?Math.max(0,1-(a-.72)/.28):1;let s=(o.r0+(o.r1-o.r0)*gr)*sh;{const d=o.p.distanceTo(cm.position);s=Math.min(s,d*.42)*Math.min(1,Math.max(0,(d-1.2)/1.5))} /* never bigger than about a quarter of the screen; gone before it reaches the camera */if(s<.05)continue; // swell fast, hang, then shrink away
+    _qz.setFromAxisAngle(_z,o.r);_q.copy(cm.quaternion).multiply(_qz);_sv.setScalar(s);_m.compose(o.p,_q,_sv);
+    OL.setMatrixAt(k,_m);OL.setColorAt(k,_c.setHex(OLC[style]));F.setMatrixAt(k,_m);
+    F.setColorAt(k,style==='B'?_c.copy(o.c).lerp(WH,Math.min(.85,a*1.1)):WH);k++;
+    if(style==='D'&&o.dd&&a<.6){_sv.setScalar(s*1.5);_m.compose(o.p,_q,_sv);DD.setMatrixAt(kd,_m);kd++}}
+   for(const m of [OL,F,DD]){}OL.count=k;F.count=k;DD.count=kd;for(const m of [OL,F,DD])if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}},
+  clear(){for(const o of it)o.life=0;hideAll()}}})();
+{const _r=R.render;R.render=function(a,b){if(a===S&&b)CLD.tick(b);return _r.call(this,a,b)}}
+window.CLD=CLD;
+
 requestAnimationFrame(frame);
 }
 }
