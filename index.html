@@ -683,7 +683,24 @@ body[data-psy=p3] #psy .b{background:radial-gradient(circle at 50% 50%,rgba(255,
 
 #statOv>.hk:not(:first-child),#statOv .scBest{display:none!important}
 body:has(#vicOv.on) #bOsd,body:has(#statOv.on) #bOsd{display:flex!important}
-</style></head>
+</style><style>/* ===== the 'still look' in races: a light TV filter over a cartoon + 80s-anime picture ===== */
+body.tRace #crt .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 1px,transparent 1px 3px)!important;opacity:calc(.45 + var(--fx,.2) * .55)}
+body.tRace #crt .roll{height:26vh;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.09) 45%,rgba(0,0,0,.18) 55%,rgba(255,255,255,0))!important;animation:bRoll 5.5s linear infinite!important;opacity:calc(var(--fx,.2) * 1.4)}
+#lkRoll2{position:fixed;left:0;right:0;height:10vh;top:0;z-index:85;pointer-events:none;display:none;opacity:calc(var(--fx,.2) * 1.4);background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.06),rgba(255,255,255,0));animation:bRoll 9s linear infinite -3s}
+#lkSnow{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;display:none;opacity:calc(var(--fx,.2) * .2)}
+#lkSnow .f{position:absolute;left:0;top:0;width:100%;height:400%;background-size:100% 100%;image-rendering:pixelated;animation:bSn .24s steps(4) infinite}
+
+body.tRace #crt .vig{background:radial-gradient(ellipse 120% 95% at 50% 50%,transparent 52%,rgba(0,0,0,.55) 84%,#000 100%)!important;opacity:calc(.6 + var(--fx,.2) * .4)}
+body.bcOn.tRace #gl,body.bcOn.tRace.w7 #gl{filter:none!important}
+</style><style>
+#lkP{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 228px);z-index:90;display:none;flex-direction:column;gap:2px;font:400 18px/1 'VT323',monospace;background:rgba(0,0,0,.6);padding:6px 8px}
+
+#lkP label{display:flex;align-items:center;gap:6px;color:#3dff6e;text-shadow:2px 2px 0 #000}
+#lkP span{width:78px;white-space:nowrap}#lkP b{font-weight:400;width:36px;text-align:right;color:#ffd23f}
+#lkP input{width:110px;accent-color:#ffd23f;height:22px}
+body.tRace.fxJit #gl{animation:lkJit 5s steps(1) infinite}
+@keyframes lkJit{0%,100%{transform:none}41%{transform:translateX(2px)}42%{transform:none}77%{transform:translate(-2px,1px)}78%{transform:none}}
+</style><style>body.tRace #crt{opacity:var(--crt,1)}</style><style>#lkP .lkH{font:inherit;align-self:flex-start;background:none;border:0;color:#ffd23f;padding:0 0 4px;letter-spacing:.06em;text-shadow:2px 2px 0 #000}#lkP .lkB{display:flex;flex-direction:column;gap:2px}#lkP.hid .lkB{display:none}#lkP.hid{background:rgba(0,0,0,.35);padding:4px 8px}</style><style>#lkP,#lkP *{touch-action:auto!important;pointer-events:auto}#lkP input[type=range]{height:34px}#lkP .lkS{font-size:14px;color:rgba(244,244,244,.65);margin-top:3px;max-width:240px}</style></head>
 <body>
 <div id="splash" aria-label="Todaro Games">
   <svg viewBox="20 30 160 120" aria-hidden="true">
@@ -3920,7 +3937,7 @@ function swipeCheck(e){const s0=swp.get(e.pointerId);if(!s0||s0.done)return;cons
   if(dy>Math.max(38,innerHeight*.055)&&dx<dy*.9&&dt<(TUT&&TUT.freeze?1600:450)){s0.done=true;
     if(e.pointerId===steerId&&!P.slide&&steerHeld<.4){steerOn=false;steerId=null;steerU=0} // a quick flick is a shot, not a steer
     playerFire()}}
-addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button'))return;downs.add(e.pointerId);swp.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
+addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,#lkP'))return;downs.add(e.pointerId);swp.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
   if(downs.size>=2&&st==='race'){const sd=(e.clientX>innerWidth/2?1:-1)*(P.flipK>.5?-1:1);if(P.slide&&sd===-P.slide){lockOn(e.pointerId);return}return} // second finger: opposite side while drifting locks the arc and boosts; otherwise the stored boost
   steerStart(uOf(e.clientX),e.pointerId)});
 addEventListener('pointermove',e=>{if(st==='race')swipeCheck(e);if(e.pointerId===steerId)steerU=uOf(e.clientX)});
@@ -5917,6 +5934,71 @@ const SKYD=(()=>{const MODES={s1:1,s5:5,s9:9,s11:11,s12:12,s9a:9.5,s11a:11.5,s13
   const tear=el=>{if(!el)return;const t=el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue:el.textContent;let e=el.querySelector('.tear');if(e&&e.textContent===t)return;if(e)e.remove();e=document.createElement('span');e.className='tear';e.setAttribute('aria-hidden','true');e.textContent=t;el.appendChild(e)};
   new MutationObserver(()=>{tear(v.querySelector('.vicT b'));requestAnimationFrame(()=>fitW(v.querySelector('.vicT b'),96))}).observe(v,{attributes:true,attributeFilter:['class']});
   const so=document.getElementById('statOv');if(so)new MutationObserver(()=>{tear(so.querySelector('.scH'));requestAnimationFrame(()=>fitW(so.querySelector('.scH'),84))}).observe(so,{attributes:true,attributeFilter:['class']})}}
+/* ===== the 'still look': one post pass over the 3D scene ===== */
+/* cartoon (79%): noise smoothed, colour flattened into soft bands, outlines traced from depth; 80s anime (38%): a cheap quarter-size glow, pink/violet grade, grain */
+const EXPO=[[1.81,1.52,1.88,1.46],[1.57,1.57,1.53,1.4],[1.26,1.83,1.5,1.62],[1.63,1.85,1.57,1.79],[1.19,1.31,1.18,1.32],[1.67,1.87,1.81,1.66],[1.74,2.08,2.01,2.33],[1.58,1.67,1.58,1.4]]; // per-track exposure, so the darker look still reads
+{const d=document,sn=d.createElement('div');sn.id='lkSnow';sn.innerHTML='<div class="f"></div>';d.body.appendChild(sn);const r2=d.createElement('div');r2.id='lkRoll2';d.body.appendChild(r2);
+ setTimeout(()=>{const src=d.querySelector('#bSnow .f');if(src)sn.querySelector('.f').style.backgroundImage=src.style.backgroundImage},50)}
+window.LOOKV={fx:.21,toon:1,ani:.40,crt:.57};
+/* every material the craft are drawn with writes alpha .992 instead of 1, so the look pass can find them for free */
+const TFLAG={done:false,f:0,mark(){const on=m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];if(ms.every(x=>x&&!x.transparent&&x.visible!==false&&!x.depthWrite===false))m.layers.enable(2);else m.layers.disable(2)};for(const o of RACERS)if(o.mesh)o.mesh.traverse(on);if(P.mesh)P.mesh.traverse(on);this.done=true}}; // the craft also live on layer 2, so they can be drawn alone as a mask
+const LOOKP=(()=>{
+ // the scene goes into an off-screen image; on WebGL2 phones it keeps 4x multisampling so edges stay smooth
+ let W2=!!(R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget);
+ let RT=W2?new THREE.WebGLMultisampleRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}):new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});if(W2)RT.samples=4;
+ window.LOOKST=W2?'ON · SMOOTH EDGES':'ON · PLAIN';
+ const BT=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
+ const MK=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),WM=new THREE.MeshBasicMaterial({color:0xffffff,fog:false}),_cc=new THREE.Color();
+ const QC=new THREE.OrthographicCamera(-1,1,1,-1,0,1),geo=new THREE.PlaneGeometry(2,2),VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ // pass 1: bright parts only, at an eighth of the size (cheap, wide glow source)
+ const BM=new THREE.ShaderMaterial({uniforms:{t:{value:RT.texture},tx:{value:new THREE.Vector2()},ex:{value:1}},blending:THREE.NoBlending,depthTest:false,depthWrite:false,vertexShader:VS,
+  fragmentShader:`precision mediump float;varying vec2 vU;uniform sampler2D t;uniform vec2 tx;uniform float ex;
+   void main(){vec3 c=(texture2D(t,vU+vec2(2.5,2.5)*tx).rgb+texture2D(t,vU+vec2(-2.5,2.5)*tx).rgb+texture2D(t,vU+vec2(2.5,-2.5)*tx).rgb+texture2D(t,vU+vec2(-2.5,-2.5)*tx).rgb)*.25*ex;gl_FragColor=vec4(max(c-.5,0.),1.);}`});
+ const BS=new THREE.Scene();BS.add(new THREE.Mesh(geo,BM));
+ // pass 2: the look. The heavy cartoon work runs only on the craft's pixels; everything else is a grade, glow, grain and the rolling bar
+ const QM=new THREE.ShaderMaterial({uniforms:{t:{value:RT.texture},bt:{value:BT.texture},mk:{value:MK.texture},tx:{value:new THREE.Vector2(1,1)},btx:{value:new THREE.Vector2(1,1)},tm:{value:0},ts:{value:0},ex:{value:1},fx:{value:.25},
+   lv:{value:4},amt:{value:1},edge:{value:1},sat:{value:1.22},blur:{value:1},ani:{value:.45}},blending:THREE.NoBlending,depthTest:false,depthWrite:false,vertexShader:VS,
+  fragmentShader:`precision highp float;varying vec2 vU;uniform sampler2D t,bt,mk;uniform float lv,amt,edge,sat,blur,ani,tm,ts,ex,fx;uniform vec2 tx,btx;
+   void main(){vec4 s=texture2D(t,vU);vec3 c=s.rgb;float veh=texture2D(mk,vU).r;float sa=.82;
+    if(veh>.5){ // the craft: smoothed, flattened into soft bands, outlined where the craft meets anything else
+      vec4 a1=texture2D(t,vU+vec2(1,1)*tx),a2=texture2D(t,vU+vec2(-1,1)*tx),a3=texture2D(t,vU+vec2(1,-1)*tx),a4=texture2D(t,vU+vec2(-1,-1)*tx);
+      c=mix(c,(c+(a1.rgb+a2.rgb+a3.rgb+a4.rgb)*.25)*.5,blur);c*=ex;c=(c-.5)*1.18+.5;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c*=1.06;c=clamp(c,0.,1.);
+      vec3 g=pow(c,vec3(1./2.2))*lv;vec3 q=(floor(g)+smoothstep(.3,.7,fract(g)))/lv;g=mix(g/lv,q,amt);c=pow(g,vec3(2.2));
+      float nv=min(min(texture2D(mk,vU+vec2(1,1)*tx).r,texture2D(mk,vU+vec2(-1,1)*tx).r),min(texture2D(mk,vU+vec2(1,-1)*tx).r,texture2D(mk,vU+vec2(-1,-1)*tx).r));nv=step(.5,nv);c*=1.-(1.-nv)*edge*.85;
+    }else{c*=ex;c=(c-.5)*1.18+.5;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sa);c*=1.06;c=clamp(c,0.,1.);}
+    vec3 h=(texture2D(bt,vU).rgb*2.+texture2D(bt,vU+vec2(1.5,0)*btx).rgb+texture2D(bt,vU-vec2(1.5,0)*btx).rgb+texture2D(bt,vU+vec2(0,1.5)*btx).rgb+texture2D(bt,vU-vec2(0,1.5)*btx).rgb)/6.;
+    float l=dot(c,vec3(.299,.587,.114));vec3 gr=c*mix(vec3(.22,.16,.42)*2.2,vec3(1.,.8,.82)*1.15,smoothstep(.05,.7,l));
+    gr=mix(vec3(dot(gr,vec3(.299,.587,.114))),gr,1.25);gr=gr*.94+vec3(.035,.025,.055);gr+=h*vec3(1.,.55,.75)*2.4;
+    vec2 hp=fract(gl_FragCoord.xy*vec2(.1031,.103)+fract(tm*.371));hp+=dot(hp,hp.yx+33.33);float n=fract((hp.x+hp.y)*hp.x)-.5; // kept small so phones' lower-precision maths can't overflow into a white screen
+    gr+=n*.05;c=mix(c,clamp(gr,0.,1.),ani);
+    if(fx>.01){float sh=fx*fx*2.5;c.r=mix(c.r,texture2D(t,vU+vec2(sh,0)*tx).r*ex,min(1.,fx*1.5));c.b=mix(c.b,texture2D(t,vU-vec2(sh,0)*tx).b*ex,min(1.,fx*1.5));
+      c*=1.-fx*.35*(.5+.5*sin(gl_FragCoord.y*1.6));}
+    c+=n*fx*.5; // TV static, now drawn here instead of as a separate full-screen layer
+    float y=1.-vU.y,r1=fract(ts/9.+.33),d1=(y-r1)/.1;c+=vec3(.06)*fx*1.4*exp(-d1*d1*3.); // the second, slower rolling bar
+    gl_FragColor=vec4(min(c,vec3(s.a)),s.a);}`});
+ const QS=new THREE.Scene();QS.add(new THREE.Mesh(geo,QM));const sz=new THREE.Vector2();
+ const o=R.render;const look=function(a,b){R.getDrawingBufferSize(sz);
+   if(RT.width!==sz.x||RT.height!==sz.y){RT.setSize(sz.x,sz.y);MK.setSize(sz.x,sz.y);BT.setSize(Math.max(1,sz.x>>3),Math.max(1,sz.y>>3))}
+   const ex=(EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1,U=QM.uniforms,k=LOOKV.toon;U.lv.value=12-8*k;U.amt.value=Math.min(1,k*1.3);U.edge.value=Math.min(1,k*1.2);U.sat.value=.82+.4*k;U.blur.value=Math.min(1,k*1.5);U.ani.value=LOOKV.ani;U.fx.value=LOOKV.fx;U.ex.value=ex;U.tx.value.set(1/sz.x,1/sz.y);U.btx.value.set(1/BT.width,1/BT.height);const now=performance.now();U.tm.value=(now%10000)/37.;U.ts.value=now/1000;
+   BM.uniforms.tx.value.set(1/sz.x,1/sz.y);BM.uniforms.ex.value=ex;
+   R.setRenderTarget(RT);o.call(this,a,b);
+   if(!TFLAG.done||(++TFLAG.f)%120===0)TFLAG.mark();
+   if(LOOKV.toon>0){R.getClearColor(_cc);const ca=R.getClearAlpha(),lm=b.layers.mask;try{R.setRenderTarget(MK);R.setClearColor(0,0);R.clear();S.overrideMaterial=WM;b.layers.set(2);o.call(this,a,b)}finally{b.layers.mask=lm;S.overrideMaterial=null;R.setClearColor(_cc,ca)}}
+   R.setRenderTarget(BT);o.call(this,BS,QC);R.setRenderTarget(null);o.call(this,QS,QC)};
+ // if anything fails on this phone: first drop the multisampled image, then (only if it still fails) the look itself
+ const fail=(e)=>{S.overrideMaterial=null;R.setRenderTarget(null);if(W2){W2=false;RT.dispose();RT=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});QM.uniforms.t.value=RT.texture;BM.uniforms.t.value=RT.texture;window.LOOKST='ON · PLAIN (MSAA FAILED)'}else{window.__noLook=true;window.LOOKST='OFF: '+String(e&&e.message||e).slice(0,60)}};
+ let chk=0;R.render=function(a,b){if(a!==S||window.__noLook)return o.call(this,a,b);try{look.call(this,a,b);
+   if(++chk===30||chk===300){const p=R.properties.get(QM).program,q=R.properties.get(BM).program;const bad=[p,q].find(x=>x&&x.diagnostics&&!x.diagnostics.runnable);if(bad)throw new Error('shader: '+(bad.diagnostics.fragmentShader&&bad.diagnostics.fragmentShader.log||'compile failed'));}}
+   catch(e){console.error('look pass',e);fail(e);o.call(this,a,b)}};
+ return{QM}})();
+
+
+/* ===== sliders for the look (filter, cartoon, 80s anime) ===== */
+{const P=document.createElement('div');P.id='lkP';document.body.appendChild(P);['pointerdown','touchstart','touchmove','mousedown'].forEach(ev=>P.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+ const row=(k,l)=>`<label><span>${l}</span><input type="range" min="0" max="100" value="${Math.round(LOOKV[k]*100)}" data-k="${k}"><b>${Math.round(LOOKV[k]*100)}%</b></label>`;
+ P.innerHTML='<button class="lkH">HIDE SLIDERS</button><div class="lkB">'+row('crt','CRT')+row('fx','FILTER')+row('toon','CARTOON')+row('ani','80s ANIME')+'<div class="lkS"></div></div>';setInterval(()=>{const e=P.querySelector('.lkS');if(e)e.textContent='LOOK '+(window.LOOKST||'?')},500);P.querySelector('.lkH').onclick=e=>{e.stopPropagation();const h=P.classList.toggle('hid');e.target.textContent=h?'SHOW SLIDERS':'HIDE SLIDERS'};
+ const apply=()=>{document.body.style.setProperty('--fx',LOOKV.fx);document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('fxJit',LOOKV.fx>.35)};
+ P.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LOOKV[k]=+e.target.value/100;apply()}});P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;LOOKV[k]=+e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';apply()});apply()}
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu()}),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
