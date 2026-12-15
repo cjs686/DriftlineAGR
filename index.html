@@ -591,6 +591,28 @@ body:has(#ov:not(.hide)) #hud,body:has(#ov:not(.hide)) #rTalk{opacity:0!importan
 #bSnow .psb .trk::after{content:'';position:absolute;inset:35% 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 3px,transparent 3px 11px,rgba(0,0,0,.4) 11px 14px,transparent 14px 23px);transform:translateX(-6px)}
 @keyframes psTrk{0%{transform:translateY(-120%)}100%{transform:translateY(1200%)}}
 @keyframes psJit{0%,100%{transform:none}31%{transform:translateX(3px)}32%{transform:none}64%{transform:translate(-2px,1px)}65%{transform:none}88%{transform:translateY(-2px)}89%{transform:none}}
+</style><style>
+/* ===== broadcast: solar system as a satellite-tracking graphic ===== */
+#solar text,#tsolar text{font-family:'VT323',monospace!important;font-size:15px!important;fill:#fff!important;paint-order:stroke;stroke:#000;stroke-width:3px;letter-spacing:.06em;text-transform:uppercase}
+#solar .bcGrid line,#tsolar .bcGrid line{stroke:rgba(61,255,110,.12);stroke-width:.5}
+/* ===== broadcast: film scenes run under the tube, with on-air captions and a channel ident title ===== */
+#cine{z-index:82!important}
+body.cineOn #bOsd{display:flex!important}
+#cine .bar{background:#000!important}
+#cineCap{bottom:calc(7vh + 14px)!important;justify-content:flex-start!important}
+#cineCap .box{background:linear-gradient(90deg,rgba(2,4,22,.94),rgba(2,4,22,.7))!important;border-left:0!important;box-shadow:inset 4px 0 0 #ffd23f;padding:8px 14px 10px!important}
+#cineWho{display:inline-block;font:400 19px/1.1 'VT323',monospace!important;letter-spacing:.12em!important;background:#ffd23f;color:#000!important;padding:0 7px;margin-bottom:5px!important}
+#cineWho:empty{display:none}
+#cineTxt{font:400 24px/1.1 'VT323',monospace!important;letter-spacing:.04em!important;color:#fff!important;text-shadow:2px 2px 0 #000}
+#cineTxt i{background:#3dff6e!important}
+#cineTitle h1{position:relative;font:400 min(24vw,128px)/.82 'VT323',monospace!important;letter-spacing:.02em!important;color:#fff!important;white-space:nowrap;text-shadow:-4px 0 rgba(255,30,60,.85),4px 0 rgba(0,220,255,.85),0 0 26px rgba(255,255,255,.35)!important}
+#cineTitle h1 .tear{position:absolute;inset:0;color:#fff;text-shadow:none;animation:bTear 3.2s steps(1) infinite}
+#cineTitle h1::after{content:'';display:block;height:7px;margin-top:10px;background:linear-gradient(90deg,#c0c0c0 0 14.3%,#c0c000 0 28.6%,#00c0c0 0 42.9%,#00c000 0 57.2%,#c000c0 0 71.5%,#c00000 0 85.8%,#0000c0 0)}
+#cineTitle div{font:400 24px 'VT323',monospace!important;letter-spacing:.3em!important;color:#ffd23f!important;margin-top:10px!important;text-shadow:2px 2px 0 #000}
+#cineSkip{font:400 22px 'VT323',monospace!important;letter-spacing:.08em!important;color:#3dff6e!important;background:rgba(0,0,0,.65)!important;border:0!important;padding:3px 10px!important;text-shadow:2px 2px 0 #000;top:calc(7vh + 56px)!important}
+#cineSkip{font-size:0!important}#cineSkip::before{content:'▶▶ SKIP';font-size:22px}
+#cineGate{font:400 32px 'VT323',monospace!important;color:#3dff6e!important;letter-spacing:.1em!important;text-shadow:2px 2px 0 #000}
+#cineGate span::before{content:'▶ '}
 </style></head>
 <body>
 <div id="splash" aria-label="Todaro Games">
@@ -3448,7 +3470,7 @@ function statsCard(){const sc=CST(),k=kitOf(pick),row=(a,b)=>`<div><b>${b}</b><s
   $('scBest').innerHTML=PLANETS.map(p=>`<div><span>${p.n}</span><b>${sc.best[p.t]?fmt(sc.best[p.t]):'—'}</b></div>`).join('');$('statOv').classList.add('on')}
 $('vicOv').onclick=vicEnd;
 $('scMenu').onclick=()=>{$('statOv').classList.remove('on');if(VIC.fw)VIC.fw.visible=false;MODE='quick';toMenu()};
-$('scNG').onclick=()=>{$('statOv').classList.remove('on');if(VIC.fw)VIC.fw.visible=false;const ng=(CAR.ng||0)+1,cr=CAR.craft??pick;CAR=newCareer(0);CAR.ng=ng;CAR.craft=cr;CAR.cores=3;CAR.song1=true;saveCar();firstSongBag();MODE='career';setClass(cr);toTour({f:-1,t:0})}; /* New Game+: keep your garage, rivals 5% faster per run */
+$('scNG').onclick=()=>{$('statOv').classList.remove('on');if(VIC.fw)VIC.fw.visible=false;const ng=(CAR.ng||0)+1,cr=CAR.craft??pick;CAR=newCareer(0);CAR.ng=ng;CAR.craft=cr;CAR.cores=3;CAR.song1=true;saveCar();firstSongBag();MODE='career';setClass(cr);cineStart(()=>{MODE='career';toTour({f:-1,t:0})},'intro')} /* new career: the opening film, then the flight to Kessler, then Kessler's own intro */; /* New Game+: keep your garage, rivals 5% faster per run */
 /* ---------- How to play: five animated pages ---------- */
 const HOWP=[['Turning','Touch and hold the left or right side of the screen to steer. The further your finger is from the middle, the harder you turn.'],
  ['Drifting','Keep holding a turn at speed and you power-slide. Your trail charges cyan, then yellow, then red. Let go or straighten out to cash it in as a boost: longer drifts give bigger boosts.'],
@@ -3963,7 +3985,7 @@ function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Se
   $('hSkip').style.display='none'; /* the skip-a-world test shortcut stays hidden */
   $('hGo').textContent=CAR.champ?'New career':isDuel()?'Duel':'Race';careerLabel()}
 function freshCareer(){CAR=newCareer(0);CAR.craft=pick;CAR.cores=3;CAR.song1=true;saveCar();firstSongBag(); // a new career wipes the garage: parts, weapon licences and credits go back to the start; paint stays
-  GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);toTour({f:-1,t:0})}
+  GAR.cr=START_CR;GAR.weapons={pulse:true,seeker:true};GAR.craft.forEach(k=>{k.engine=k.handling=k.boost=k.shield=0});saveGar();setClass(pick);cineStart(()=>{MODE='career';toTour({f:-1,t:0})},'intro')} /* new career: the opening film, then the flight to Kessler, then Kessler's own intro */
 $('hSkip').onclick=()=>{if(CAR.champ)return;const ch=champ(),wp=CAR.p;CAR.cores=3;CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.dv=0;CAR.perks={};CAR.purse=0;CAR.rperk={};CAR.offer=null; /* test shortcut: as if you just beat this planet's champion */
   let tr;if(CAR.p<PLANETS.length-1){CAR.p++;CAR.mx=Math.max(CAR.mx,CAR.p);CAR.ban=ch.n+': "'+ch.win+'"  Welcome to '+PLANETS[CAR.p].n+': new parts are on sale in the hangar.';tr={f:wp,t:CAR.p,w:ch.win,wn:ch.n}}
   else{CAR.champ=true;CAR.ban=ch.n+': "'+ch.win+'"  You are the system champion.';tr={f:wp,t:wp,end:1,w:ch.win,wn:ch.n}}
@@ -5680,7 +5702,7 @@ const seen=new WeakMap();
 const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{const vis=!o.classList.contains('hide')&&getComputedStyle(o).display!=='none';if(vis){any=true;top=o.id;if(!seen.get(o)&&booted)change(o.id)}seen.set(o,vis)});
   const hg=d.getElementById('hgUI'),hang=hg&&!hg.hidden;if(hang&&!seen.get(hg)&&booted)change('hang');if(hg)seen.set(hg,hang);
   const spl=d.getElementById('splash'),splOn=!!(spl&&!spl.classList.contains('out'));
-  if(splOn)setCh('splash',false);else if(top&&!hang)setCh(top,false);
+  if(splOn)setCh('splash',false);else if(d.body.classList.contains('cineOn'))setCh('cine',false);else if(top&&!hang)setCh(top,false);
 if(hang)setCh('hang',false);
   const ch=d.getElementById('choose'),ld=ch&&!ch.classList.contains('hide')&&d.getElementById('chT').classList.contains('ldp');hold('ch',!!ld);
   const hub=d.getElementById('hub'),hubOn=!!(hub&&!hub.classList.contains('hide'));d.body.classList.toggle('hubOn',hubOn);if(hubOn)hubPrep();d.body.classList.toggle('bHang',!!hang);d.body.classList.toggle('w7',TR===7);if(hg&&!hg.dataset.bc)hgPrep(hg);
@@ -5723,6 +5745,19 @@ function hubPrep(){try{const key=PLANETS[CAR.p].t+'_'+mapIdx();if(key!==hubKey){
     tag.textContent=TT&&MODE!=='career'?'TIME TRIAL':MODE==='career'?'RACE RESULT':'FINAL';
     const parts=t2.textContent.split(/\s+·\s+/).map(x=>x.trim()).filter(x=>x&&!/^\+?\d+\s+points?$/i.test(x));rows.innerHTML=parts.map((p,i)=>`<div class="${/^\+.*credits|cr$/i.test(p)?'y':''}"><b>0${i+1}</b><span>${p.replace(/</g,'&lt;')}</span></div>`).join('')};
   new MutationObserver(sync).observe(t1,{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(t2,{childList:true,characterData:true,subtree:true});sync()}}
+// solar system: recoloured as a satellite-tracking graphic (green orbit traces, yellow target orbit, flat planets, a faint grid)
+function bcSolar(sv){if(!sv)return;const NS='http://www.w3.org/2000/svg';
+  sv.querySelectorAll('stop').forEach(st=>{if(/ff4a1a/i.test(st.getAttribute('stop-color')))st.setAttribute('stop-color','#ffd23f')});
+  sv.querySelectorAll('ellipse').forEach(e=>{const s=e.getAttribute('stroke')||'';if(e.hasAttribute('cx')){if(/ff4a1a/i.test(s)){e.setAttribute('stroke','#ffd23f');e.setAttribute('stroke-width','1.4')}else{e.setAttribute('stroke','rgba(61,255,110,.38)');e.setAttribute('stroke-dasharray','2 2');e.setAttribute('stroke-width','.7')}}});
+  sv.querySelectorAll(':scope>circle').forEach((c,i)=>{const r=+c.getAttribute('r');if(r<1.5){if(i%3)c.remove();else c.setAttribute('fill','#9fffc0')}});
+  if(!sv.querySelector('.bcGrid')){const g=document.createElementNS(NS,'g');g.setAttribute('class','bcGrid');let h='';for(let x=0;x<=360;x+=30)h+=`<line x1="${x}" y1="0" x2="${x}" y2="240"/>`;for(let y=2;y<=240;y+=30)h+=`<line x1="0" y1="${y}" x2="360" y2="${y}"/>`;g.innerHTML=h;sv.insertBefore(g,sv.querySelector('defs').nextSibling)}
+  ['tTrail2'].forEach(id=>{const p=sv.querySelector('#'+id);if(p)p.setAttribute('stroke','#ffd23f')});
+  const sh=sv.querySelector('#tShip');if(sh)sh.innerHTML='<circle r="5.5" fill="#ffd23f" opacity=".25"/><rect x="-3" y="-3" width="6" height="6" fill="#ffd23f" stroke="#000" stroke-width="1"/>'}
+function bcPlanets(gs){(gs||[]).forEach(g=>{g.querySelectorAll('circle').forEach(c=>{const f=c.getAttribute('fill')||'';if(/url\(/.test(f)){c.setAttribute('stroke','#000');c.setAttribute('stroke-width','1.4')}else if(/ff4a1a/i.test(f))c.setAttribute('fill','#3dff6e')})})}
+{const _ds=drawSolar;drawSolar=function(){_ds.apply(this,arguments);bcSolar($('solar'));bcPlanets(SOL.g)};const _dt=drawTour;drawTour=function(){_dt.apply(this,arguments);bcSolar($('tsolar'));bcPlanets(TOUR.g)}}
+// film titles tear like the menu title, and the corner reads as a feature presentation
+{const h=$('cineTitle')&&$('cineTitle').querySelector('h1');if(h){const fix=()=>{const t=h.firstChild&&h.firstChild.nodeType===3?h.firstChild.nodeValue:'';let e=h.querySelector('.tear');if(e&&e.textContent===t)return;if(e)e.remove();e=document.createElement('span');e.className='tear';e.setAttribute('aria-hidden','true');e.textContent=t;h.appendChild(e)};new MutationObserver(fix).observe(h,{childList:true});fix()}}
+CH.cine=['01','FEATURE PRESENTATION'];
 return{boot,burst,change,hold}})();
 
 /* --- quick race / time trial: static stills of each track instead of a live 3D preview --- */
