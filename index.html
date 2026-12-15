@@ -5845,7 +5845,22 @@ function loop(now){if(!HANG.on)return;const dt=Math.min(.05,(now-last)/1000||0);
     L.t+=dt;while(L.q.length&&L.t>=L.q[0][1]){L.t-=L.q[0][1];L.q.shift()}const f=L.q.length?L.q[0][0]:1;L.pl.intensity=f;L.tb.material.color.setScalar(f?1:.25)}
   const pa=dust.geometry.attributes.position;for(let i=0;i<DN;i++){let y=pa.getY(i)+dt*.05*Math.sin(i+Tm*.3);pa.setX(i,pa.getX(i)+dt*.04*Math.cos(i*1.7+Tm*.2));if(y>7.2)y=.2;pa.setY(i,y)}pa.needsUpdate=true;
   if(ship)ship.position.y=1.25+Math.sin(Tm*1.4)*.015;
-  R.render(HS,HC);requestAnimationFrame(loop)}
+  hgToon();R.render(HS,HC);requestAnimationFrame(loop)}
+
+/* ---------- the hangar in the race style: cel-banded lighting and black linework on everything in the room ---------- */
+const HTOON='float tl=dot(outgoingLight,vec3(.299,.587,.114));float tq=(floor(tl*3.)+smoothstep(.4,.6,fract(tl*3.)))/3.;outgoingLight*=mix(1.,(tq+.04)/max(tl,.001),.9);outgoingLight=mix(vec3(dot(outgoingLight,vec3(.299,.587,.114))),outgoingLight,1.12);\n';
+const HOM=new THREE.ShaderMaterial({vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xy+=n.xy*.0036*(-p.z);gl_Position=projectionMatrix*p;}',fragmentShader:'void main(){gl_FragColor=vec4(.03,.03,.05,1.);}',side:THREE.BackSide});
+const hSmooth=new WeakMap(),hDone=new WeakSet(),hMat=new WeakSet();let hTick=0;
+const hSm=g=>{if(hSmooth.has(g))return hSmooth.get(g);const s=g.clone(),p=s.attributes.position,n=s.attributes.normal;if(!n){hSmooth.set(g,null);return null}const acc={},key=i=>p.getX(i).toFixed(3)+','+p.getY(i).toFixed(3)+','+p.getZ(i).toFixed(3);
+  for(let i=0;i<p.count;i++){const k=key(i),a=acc[k]||(acc[k]=[0,0,0]);a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i)}for(let i=0;i<p.count;i++){const a=acc[key(i)],l=Math.hypot(a[0],a[1],a[2])||1;n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}hSmooth.set(g,s);return s};
+const hToonMat=m=>{if(!m||hMat.has(m)||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;hMat.add(m);if(m.isMeshStandardMaterial){m.metalness=Math.min(m.metalness,.25);m.roughness=Math.max(m.roughness,.55)} /* painted, matte hardware reads as cel art; bare chrome just goes black without reflections */const pb=m.onBeforeCompile,pk=m.customProgramCacheKey;
+  m.onBeforeCompile=(sh,r)=>{if(pb)pb.call(m,sh,r);sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',HTOON+'gl_FragColor = vec4( outgoingLight, diffuseColor.a );')};
+  m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|htoon';m.needsUpdate=true};
+const hgToon=()=>{if((hTick++)%20)return; // new parts (bench swaps, upgrades) pick it up within a moment
+  HS.traverse(o=>{if(!o.isMesh||hDone.has(o)||o.material===HOM)return;hDone.add(o);const m=o.material;if(Array.isArray(m)||!m)return;hToonMat(m);
+    if(m.transparent||m.isMeshBasicMaterial||m.isShaderMaterial||o.isInstancedMesh)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+    const sc=o.getWorldScale(new THREE.Vector3()),r=o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z);if(r>3.2)return; // the room shell keeps its soft edges
+    const g=hSm(o.geometry);if(!g)return;const ol=new THREE.Mesh(g,HOM);ol.castShadow=ol.receiveShadow=false;o.add(ol);hDone.add(ol)})};
 HANG.open=()=>{SEL=SEL||'engine';setGlow();buildShip();resize();$h('hgUI').hidden=false;drawUI();if(onBench){HS.remove(onBench);onBench=null}swipeTo(SEL,1);HANG.on=true;last=performance.now();requestAnimationFrame(loop)};
 }
 function hangOpen(){if(!HANG.open)hangBuild();HANG.open()}
