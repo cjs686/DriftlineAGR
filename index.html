@@ -6057,19 +6057,19 @@ const decorate=(tex,o,acc)=>{if(!tex||!tex.image||!tex.image.getContext)return t
   const t=new THREE.CanvasTexture(c);t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;t.repeat.copy(tex.repeat);t.offset.copy(tex.offset);t.anisotropy=4;return t};
 
  const _mk=makeCraft;
- window.makeCraft=makeCraft=function(podCol,eng,glow,kind=1,num='07',kit=null){const ki=kind|0;kit=kit?{...kit}:{paint:'e9e5dc',glow:'29f0ff'};kit.paint=o.paint[ki%8];kit.acc=o.acc[ki%8];
-   const g=_mk(0xe9e5dc,eng,glow,kind,num,kit);return restyle(g,ki,false)};
- const restyle=(g,ki,relive)=>{const lc=new THREE.Color(...o.line),fixes=[];
+ window.makeCraft=makeCraft=function(podCol,eng,glow,kind=1,num='07',kit=null){const ki=kind|0;kit=kit?{...kit}:{paint:new THREE.Color(podCol).getHexString(),glow:'29f0ff'};kit.acc=o.acc[ki%8];
+   const g=_mk(podCol,eng,glow,kind,num,kit);return restyle(g,ki,false,kit.paint)}; // the hangar paint is the armour colour
+ const restyle=(g,ki,relive,pc)=>{const lc=new THREE.Color(...o.line),fixes=[];
    g.traverse(m=>{if(!m.isMesh||m.userData.ol)return;const mt=m.material;if(Array.isArray(mt)||!mt||mt.transparent||mt.blending===THREE.AdditiveBlending||mt.isMeshBasicMaterial)return;fixes.push(m)});
-   for(const m of fixes){const mt=m.material,isDk=mt===CM2.dark||mt===CM2.grille;let c=mt.color?mt.color.clone():new THREE.Color(1,1,1);let map=mt.map||null;if(isDk){c=new THREE.Color('#'+o.dk);map=null}
-     if(map&&map.image&&map.image.getContext&&map.image.width===512){if(relive){try{map=liveryTex('#e9e5dc','#'+o.acc[ki%8],'07')}catch(e){}}map=decorate(map,o,o.acc[ki%8])}
+   for(const m of fixes){const mt=m.material,isDk=mt===CM2.dark||mt===CM2.grille;let c=mt.color?mt.color.clone():new THREE.Color(1,1,1);let map=mt.map||null;if(isDk){c=pc?new THREE.Color('#'+pc).multiplyScalar(.88):new THREE.Color('#'+o.dk);map=null} // the frame panels take the paint too
+     if(map&&map.image&&map.image.getContext&&map.image.width===512){if(relive){try{map=liveryTex('#'+(pc||'e9e5dc'),'#'+o.acc[ki%8],'07')}catch(e){}}map=decorate(map,o,o.acc[ki%8])}
      if(mt.emissive&&mt.emissiveIntensity>0&&mt.emissive.getHex()>0)continue;
      m.material=new THREE.ShaderMaterial({vertexShader:CVS,fragmentShader:CFS,side:mt.side,uniforms:{map:{value:map},hasMap:{value:map?1:0},col:{value:c},shade:{value:new THREE.Vector3(...o.shade)},bands:{value:o.bands},
        specC:{value:new THREE.Vector3(...o.spec)},specP:{value:o.specP},specS:{value:mt.metalness>.6?o.specS*1.3:o.specS},rimC:{value:new THREE.Vector3(...o.rim)},rimS:{value:o.rimS},ht:{value:o.ht}}});
      try{LOM.set(m,m.material);LKEEP.add(m.material)}catch(e){}const ol=new THREE.Mesh(smooth(m.geometry),new THREE.ShaderMaterial({vertexShader:OVS,fragmentShader:OFS,side:THREE.BackSide,uniforms:{w:{value:.004},lc:{value:lc}}}));ol.userData.ol=1;ol.castShadow=false;m.add(ol)}
    return g};
  LOOKV.toon=0;
- window.__mkRe=()=>{try{setClass(pick)}catch(e){}AIS.forEach((a,i)=>{if(a.mesh)restyle(a.mesh,i+1,true)})}; // the mecha paint brings its own cel shading and outlines
+ window.__mkRe=()=>{try{setClass(pick)}catch(e){}AIS.forEach((a,i)=>{if(a.mesh)restyle(a.mesh,i+1,true,a.col&&a.col.getHexString())})}; // the mecha paint brings its own cel shading and outlines
 }
 window.__mkRe&&window.__mkRe(); // craft built before this point get the mecha paint too
 requestAnimationFrame(frame);
