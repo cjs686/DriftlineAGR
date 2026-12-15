@@ -6156,7 +6156,7 @@ const SKYD=(()=>{const MODES={s1:1,s5:5,s9:9,s11:11,s12:12,s9a:9.5,s11a:11.5,s13
 const EXPO=[[1.81,1.52,1.88,1.46],[1.57,1.57,1.53,1.4],[1.26,1.83,1.5,1.62],[1.63,1.85,1.57,1.79],[1.19,1.31,1.18,1.32],[1.67,1.87,1.81,1.66],[1.74,2.08,2.01,2.33],[1.58,1.67,1.58,1.4]]; // per-track exposure, so the darker look still reads
 {const d=document,sn=d.createElement('div');sn.id='lkSnow';sn.innerHTML='<div class="f"></div>';d.body.appendChild(sn);const r2=d.createElement('div');r2.id='lkRoll2';d.body.appendChild(r2);
  setTimeout(()=>{const src=d.querySelector('#bSnow .f');if(src)sn.querySelector('.f').style.backgroundImage=src.style.backgroundImage},50)}
-window.LOOKV={fx:0,toon:1,ani:0,crt:0,glo:0}; // look: screen recolour off (World 1 is painted with it instead); glow, filter and CRT off
+window.LOOKV={fx:0,toon:1,ani:0,crt:1,glo:0}; // look: screen recolour off (World 1 is painted with it instead); glow, filter and CRT off
 /* every material the craft are drawn with writes alpha .992 instead of 1, so the look pass can find them for free */
 const TFLAG={done:false,f:0,mark(){const on=m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];if(ms.every(x=>x&&!x.transparent&&x.visible!==false&&!x.depthWrite===false))m.layers.enable(2);else m.layers.disable(2)};for(const o of RACERS)if(o.mesh)o.mesh.traverse(on);if(P.mesh)P.mesh.traverse(on);this.done=true}}; // the craft also live on layer 2, so they can be drawn alone as a mask
 const LOOKP=(()=>{
