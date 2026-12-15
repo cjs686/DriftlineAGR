@@ -442,7 +442,9 @@ body.bcOn #hgCur{font-size:20px!important;color:#fff;white-space:normal!importan
 body.bcOn #hgNxt{font-size:16px!important;color:rgba(244,244,244,.65)!important;text-align:left!important}
 body.bcOn .hgBtns{display:flex;gap:8px}
 body.bcOn .hgBtns #hgDone{flex:0 0 30%;margin:0!important;padding:10px 0!important;font-size:24px!important;text-align:center;background:rgba(0,0,0,.45)!important;box-shadow:none!important;border:0!important;border-bottom:1px solid rgba(244,244,244,.3)!important}
-body.bcOn .hgBtns #hgBuy{flex:1;margin:0!important;padding:10px 8px!important;font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.bcOn .hgBtns #hgBuy{flex:1;margin:0!important;padding:7px 8px!important;font-size:21px!important;line-height:1.05!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:normal;text-align:center}
+body.bcOn .hgBtns #hgBuy b{display:block;margin:0!important;opacity:1!important;color:#ffd23f;font-weight:400!important;font-size:19px}
+body.bcOn .hgBtns #hgBuy:disabled b{color:inherit}
 body.bcOn #hgSw{margin:0!important}
 
 /* ---------- career hub: a channel of its own ---------- */
@@ -588,7 +590,7 @@ body:has(#ov:not(.hide)) #hud,body:has(#ov:not(.hide)) #rTalk{opacity:0!importan
 #bSnow .psb .vo.l{left:22px;top:calc(env(safe-area-inset-top) + 22px);animation:bBlink 1.6s steps(1) infinite}
 #bSnow .psb .vo.b{left:22px;bottom:calc(env(safe-area-inset-bottom) + 22px)}
 #bSnow .psb .trk{position:absolute;left:0;right:0;top:0;height:9%;background:linear-gradient(transparent,rgba(255,255,255,.22) 30%,rgba(0,0,0,.25) 55%,rgba(255,255,255,.12) 70%,transparent);mix-blend-mode:normal;animation:psTrk 3.4s linear infinite}
-#bSnow .psb .trk::after{content:'';position:absolute;inset:35% 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 3px,transparent 3px 11px,rgba(0,0,0,.4) 11px 14px,transparent 14px 23px);transform:translateX(-6px)}
+
 @keyframes psTrk{0%{transform:translateY(-120%)}100%{transform:translateY(1200%)}}
 @keyframes psJit{0%,100%{transform:none}31%{transform:translateX(3px)}32%{transform:none}64%{transform:translate(-2px,1px)}65%{transform:none}88%{transform:translateY(-2px)}89%{transform:none}}
 </style><style>
