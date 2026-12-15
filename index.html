@@ -636,6 +636,51 @@ body[data-psy=p2] #psy .b{background:repeating-conic-gradient(#ffe14f 0 6deg,tra
 /* Lumen Stairs: liquid light, oil-slick bands drifting */
 body[data-psy=p3] #psy .a{border-radius:0;background:repeating-linear-gradient(115deg,#ffb83a 0 3vmax,#c2187a 3vmax 7vmax,#2a2ad8 7vmax 11vmax,#0c3a4a 11vmax 15vmax,#ffb83a 15vmax 18vmax);opacity:.32;animation:psyD 18s ease-in-out infinite alternate}
 body[data-psy=p3] #psy .b{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.35),transparent 18%);animation:psyO 4s ease-in-out infinite}
+</style><style>/* ===== career ending: a special broadcast ===== */
+#vicOv{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.85) 80%)}
+.vicT{top:calc(env(safe-area-inset-top) + 120px)!important;text-shadow:none!important;padding:0 14px}
+.vicT span{font:400 22px 'VT323',monospace!important;letter-spacing:.28em!important;color:#ffd23f!important;text-shadow:2px 2px 0 #000!important}
+.vicT b{position:relative;display:inline-block!important;white-space:nowrap;font:400 var(--fs,clamp(40px,12vw,96px))/.85 'VT323',monospace!important;letter-spacing:.02em!important;color:#fff!important;margin-top:8px!important;text-shadow:-3px 0 rgba(255,30,60,.85),3px 0 rgba(0,220,255,.85),0 0 24px rgba(255,255,255,.35)!important}
+.vicT b .tear{position:absolute;inset:0;color:#fff;text-shadow:none;animation:bTear 3s steps(1) infinite}
+.vicT b::after{content:'';display:block;height:7px;margin-top:10px;background:linear-gradient(90deg,#c0c0c0 0 14.3%,#c0c000 0 28.6%,#00c0c0 0 42.9%,#00c000 0 57.2%,#c000c0 0 71.5%,#c00000 0 85.8%,#0000c0 0)}
+.vicT small{font:400 22px 'VT323',monospace!important;letter-spacing:.06em!important;color:#3dff6e!important;text-shadow:2px 2px 0 #000!important;margin-top:10px!important}
+.vicP{bottom:calc(env(safe-area-inset-bottom) + 112px)!important;gap:5px!important}
+.vicP img{width:min(10.6vw,54px)!important;border:0!important;box-shadow:0 0 0 2px #ffd23f,3px 3px 0 2px #000!important;image-rendering:pixelated;filter:saturate(.85) contrast(1.1)}
+#vicOv .bLine{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;font:400 18px 'VT323',monospace;letter-spacing:.2em;color:#ffd23f;text-shadow:2px 2px 0 #000;opacity:0;animation:vicIn .6s 2.2s forwards}
+.vicTap{bottom:calc(env(safe-area-inset-bottom) + 12px)!important;font:400 22px 'VT323',monospace!important;letter-spacing:.1em!important;color:#3dff6e!important;text-shadow:2px 2px 0 #000}
+.vicTap::before{content:'▶ '}
+/* stats: the season wrap-up card */
+#statOv{background:linear-gradient(180deg,rgba(2,4,22,.55),rgba(2,4,22,.88) 30%,rgba(0,0,0,.96))!important;justify-content:flex-end!important;align-items:stretch!important;text-align:left!important;gap:8px!important;padding:0 16px calc(env(safe-area-inset-bottom) + 14px)!important}
+#statOv>.hk:first-child{align-self:flex-start;font:400 22px/1 'VT323',monospace!important;letter-spacing:.14em!important;background:#ffd23f;color:#000!important;padding:2px 10px}
+#statOv .scH{position:relative;display:inline-block;align-self:flex-start;white-space:nowrap;font:400 var(--fs,clamp(40px,12vw,84px))/.85 'VT323',monospace!important;letter-spacing:.02em!important;color:#fff!important;text-shadow:-3px 0 rgba(255,30,60,.85),3px 0 rgba(0,220,255,.85),2px 2px 0 #000!important}
+#statOv .scH .tear{position:absolute;inset:0;color:#fff;text-shadow:none;animation:bTear 3.4s steps(1) infinite}
+#statOv .scCraft{font:400 22px 'VT323',monospace!important;letter-spacing:.1em!important;color:#3dff6e!important;text-shadow:2px 2px 0 #000}
+#statOv .scCraft i{border-radius:0!important;box-shadow:2px 2px 0 #000}
+#statOv .scCraft::after{content:'';flex:1;height:6px;margin-left:6px;background:linear-gradient(90deg,#c0c0c0 0 14.3%,#c0c000 0 28.6%,#00c0c0 0 42.9%,#00c000 0 57.2%,#c000c0 0 71.5%,#c00000 0 85.8%,#0000c0 0)}
+#statOv .scGrid{width:100%!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;border-top:2px solid rgba(244,244,244,.85);background:rgba(0,0,20,.6)}
+#statOv .scGrid div{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;gap:2px;background:none!important;border:0!important;border-bottom:1px solid rgba(244,244,244,.16)!important;padding:6px 10px!important}
+#statOv .scGrid b{font:400 24px 'VT323',monospace!important;color:#ffd23f!important;text-shadow:2px 2px 0 #000}
+#statOv .scGrid span{font:400 18px 'VT323',monospace!important;letter-spacing:.06em!important;color:#fff!important;margin:0!important}
+#statOv .scGrid div:nth-child(odd){border-right:1px solid rgba(244,244,244,.16)!important}
+#statOv>.hk:not(:first-child){font:400 20px 'VT323',monospace!important;letter-spacing:.12em!important;color:#3dff6e!important;margin-top:4px}
+#statOv .scBest{width:100%!important;gap:0 14px!important;border-top:2px solid rgba(244,244,244,.85);background:rgba(0,0,20,.6);padding:2px 10px}
+#statOv .scBest div{font:400 19px 'VT323',monospace!important;color:#fff!important;border-bottom:1px solid rgba(244,244,244,.12)!important;padding:4px 0!important;text-transform:uppercase}
+#statOv .scBest b{color:#3dff6e!important;font-weight:400!important}
+#statOv .btns{display:flex!important;gap:6px!important;margin-top:8px!important;background:none!important}
+#statOv .btns .btn{flex:1;font-size:26px!important;min-height:52px}
+#statOv .btns .btn.pri{flex:1.5}
+
+#statOv .btn{border-radius:0!important;clip-path:none!important;border:0!important;background:rgba(0,0,0,.45)!important;color:#fff!important;font-family:'VT323',monospace!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.05em!important;box-shadow:none!important;text-shadow:2px 2px 0 #000;border-bottom:1px solid rgba(244,244,244,.3)!important;line-height:1}
+#statOv .btn.pri{background:#1e2bd8!important;box-shadow:inset 5px 0 0 #ffd23f!important;border-bottom-color:transparent!important}
+#statOv .scGrid span{white-space:nowrap;font-size:17px!important}
+#statOv .scGrid b{font-size:22px!important;white-space:nowrap}
+#statOv .scBest div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;margin-right:6px}
+#statOv .scBest div{font-size:17px!important}
+
+#statOv .scGrid div{min-width:0}#statOv .scBest{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#statOv .scBest div{min-width:0}
+
+#statOv>.hk:not(:first-child),#statOv .scBest{display:none!important}
+body:has(#vicOv.on) #bOsd,body:has(#statOv.on) #bOsd{display:flex!important}
 </style></head>
 <body>
 <div id="splash" aria-label="Todaro Games">
@@ -5708,7 +5753,7 @@ const snowSync=()=>{const on=HOLD.size>0||performance.now()<snowEnd;sn.classList
 const burst=ms=>{snowEnd=Math.max(snowEnd,performance.now()+ms);snowSync()};
 const hold=(k,on)=>{const had=HOLD.has(k);on?HOLD.add(k):HOLD.delete(k);if(!on&&had)snowEnd=Math.max(snowEnd,performance.now()+140);snowSync()};
 // channel on-screen display
-const CH={splash:['00','STAND BY'],menu:['03','DRIFTLINE NET'],quick:['04','QUICK RACE'],select:['05','CRAFT SELECT'],ov:['06','RESULTS'],hub:['07','CAREER'],tour:['08','THE GRAND TOUR'],garage:['09','HANGAR'],pick:['10','PERKS'],choose:['11','TRACKS'],hang:['09','HANGAR']};
+const CH={vic:['99','SPECIAL REPORT'],splash:['00','STAND BY'],menu:['03','DRIFTLINE NET'],quick:['04','QUICK RACE'],select:['05','CRAFT SELECT'],ov:['06','RESULTS'],hub:['07','CAREER'],tour:['08','THE GRAND TOUR'],garage:['09','HANGAR'],pick:['10','PERKS'],choose:['11','TRACKS'],hang:['09','HANGAR']};
 const osd=mk('div','bOsd','<div class="l"><span class="n">CH 03</span><small class="s">DRIFTLINE NET</small></div><div class="r"><span><i>●</i> LIVE</span><small class="c">00:00</small></div>');
 const oN=osd.querySelector('.n'),oS=osd.querySelector('.s'),oC=osd.querySelector('.c');let bigT=0;
 setInterval(()=>{oC.textContent=new Date().toTimeString().slice(0,5)},1000);
@@ -5725,7 +5770,7 @@ const seen=new WeakMap();
 const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{const vis=!o.classList.contains('hide')&&getComputedStyle(o).display!=='none';if(vis){any=true;top=o.id;if(!seen.get(o)&&booted)change(o.id)}seen.set(o,vis)});
   const hg=d.getElementById('hgUI'),hang=hg&&!hg.hidden;if(hang&&!seen.get(hg)&&booted)change('hang');if(hg)seen.set(hg,hang);
   const spl=d.getElementById('splash'),splOn=!!(spl&&!spl.classList.contains('out'));
-  if(splOn)setCh('splash',false);else if(d.body.classList.contains('cineOn'))setCh('cine',false);else if(top&&!hang)setCh(top,false);
+  if(splOn)setCh('splash',false);else if(d.body.classList.contains('cineOn'))setCh('cine',false);else if((d.getElementById('vicOv')||{}).classList&&(d.getElementById('vicOv').classList.contains('on')||d.getElementById('statOv').classList.contains('on')))setCh('vic',false);else if(top&&!hang)setCh(top,false);
 if(hang)setCh('hang',false);
   const ch=d.getElementById('choose'),ld=ch&&!ch.classList.contains('hide')&&d.getElementById('chT').classList.contains('ldp');hold('ch',!!ld);
   const hub=d.getElementById('hub'),hubOn=!!(hub&&!hub.classList.contains('hide'));d.body.classList.toggle('hubOn',hubOn);if(hubOn)hubPrep();d.body.classList.toggle('bHang',!!hang);d.body.classList.toggle('w7',TR===7);if(TR===7){const k='p'+(typeof CURM==='number'?CURM:0);if(d.body.dataset.psy!==k)d.body.dataset.psy=k}else if(d.body.dataset.psy)delete d.body.dataset.psy;if(hg&&!hg.dataset.bc)hgPrep(hg);
@@ -5862,6 +5907,14 @@ const SKYD=(()=>{const MODES={s1:1,s5:5,s9:9,s11:11,s12:12,s9a:9.5,s11a:11.5,s13
   const dome=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),m);dome.frustumCulled=false;dome.renderOrder=-1000;
   {const o=R.render;R.render=function(a,b){if(a===S){const on=TR===7;dome.visible=on;if(on){if(dome.parent!==S)S.add(dome);dome.position.copy(b.position);U.t.value=performance.now()/1000;U.mode.value=[9.5,11.5,13.5,14.5][CURM]||9.5;if(S.fog)U.fogc.value.copy(S.fog.color)}}return o.call(this,a,b)}}
   return{dome,U}})();
+
+/* ===== career ending: torn titles that fit the screen, and a caption under the champions ===== */
+{const v=document.getElementById('vicOv');if(v&&!v.querySelector('.bLine')){
+  const ln=document.createElement('div');ln.className='bLine';ln.textContent='THE EIGHT CHAMPIONS';v.appendChild(ln);
+  const fitW=(el,max)=>{if(!el||!el.parentElement)return;const w=el.parentElement.clientWidth-28;if(w<=0)return;el.style.setProperty('--fs','100px');el.style.setProperty('--fs',Math.min(max,100*w/el.scrollWidth)+'px')};
+  const tear=el=>{if(!el)return;const t=el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue:el.textContent;let e=el.querySelector('.tear');if(e&&e.textContent===t)return;if(e)e.remove();e=document.createElement('span');e.className='tear';e.setAttribute('aria-hidden','true');e.textContent=t;el.appendChild(e)};
+  new MutationObserver(()=>{tear(v.querySelector('.vicT b'));requestAnimationFrame(()=>fitW(v.querySelector('.vicT b'),96))}).observe(v,{attributes:true,attributeFilter:['class']});
+  const so=document.getElementById('statOv');if(so)new MutationObserver(()=>{tear(so.querySelector('.scH'));requestAnimationFrame(()=>fitW(so.querySelector('.scH'),84))}).observe(so,{attributes:true,attributeFilter:['class']})}}
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu()}),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
