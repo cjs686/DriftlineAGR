@@ -943,8 +943,12 @@ function lookDecals(g,c,s,cx,cz){if(c.gap)return;const w=Math.min(s.w0,s.w1);
   if(s.chev&&c.i===c.n-1&&s.L>=2*T){const L=c.b-c.a;flat(g,c,PL(1.6,w*.96),decMat('haz'),cx+s.ux*(L/2-1.2),cz+s.uz*(L/2-1.2),.024,s.ux,s.uz)} // hazard band at each corner entry
   const sec=Ltot/8,k0=Math.floor((s.s0+c.a)/sec),k1=Math.floor((s.s0+c.b)/sec);if(k1!==k0&&!s.chev&&w>=T-.01&&k1<8)flat(g,c,PL(w*.6,w*.42),decMat(String(k1+1).padStart(2,'0')),cx,cz,.024,-s.nx,-s.nz)} // big sector numbers, 01–08
 let _rfm=null;const _fq=new THREE.Quaternion(),_fy=new THREE.Quaternion(),_fx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2),_fY=new THREE.Vector3(0,1,0);
-function flatKids(g,e){const f=g.userData.flat;if(!f)return;_fq.setFromEuler(e).invert().multiply(_fy.setFromAxisAngle(_fY,e.y)); // undo the craft's lean and pitch, keep its heading
-  for(const k of f){k.quaternion.copy(_fq).multiply(_fx);k.position.copy(k.userData.p0).applyQuaternion(_fq)}}
+const _fb=new THREE.Quaternion(),_gU=new THREE.Vector3(),_gV=new THREE.Vector3(),_gR=new THREE.Vector3(),_gM=new THREE.Matrix4(),_fw2=new THREE.Quaternion();
+function flatKids(g,e,o){const f=g.userData.flat;if(!f)return;_fq.setFromEuler(e).invert().multiply(_fy.setFromAxisAngle(_fY,e.y)); // body glow: undo the craft's lean and pitch, keep its heading
+  f[0].quaternion.copy(_fq).multiply(_fx);f[0].position.copy(f[0].userData.p0).applyQuaternion(_fq);
+  // engine glow on the deck: lies along your line of travel, not the way the nose points, so it stays put on the track through a drift
+  _fb.setFromEuler(e).invert();_fb.premultiply(g.quaternion);_gU.set(0,1,0).applyQuaternion(_fb);_gV.set(o?o.vx:0,0,o?o.vz:0);if(_gV.lengthSq()<1)_gV.set(1,0,0).applyQuaternion(_fb);_gV.addScaledVector(_gU,-_gV.dot(_gU)).normalize();_gR.crossVectors(_gV,_gU);
+  _fw2.setFromRotationMatrix(_gM.makeBasis(_gV,_gU,_gR));_fw2.premultiply(_fb.copy(g.quaternion).invert());const k=f[1];k.quaternion.copy(_fw2).multiply(_fx);k.position.copy(k.userData.p0).applyQuaternion(_fw2)}
 function REFL(){if(_rfm)return _rfm;const t=decalTex((g,w,h)=>{const gr=g.createLinearGradient(w,0,0,0);gr.addColorStop(0,'rgba(255,210,170,0)');gr.addColorStop(.1,'rgba(255,210,170,.85)');gr.addColorStop(.3,'rgba(255,170,110,.4)');gr.addColorStop(1,'rgba(255,150,90,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';const v=g.createLinearGradient(0,0,0,h);for(let i=0;i<=10;i++){const y=i/10,a=Math.pow(Math.sin(Math.PI*y),2.2);v.addColorStop(y,'rgba(0,0,0,'+a.toFixed(3)+')')}g.fillStyle=v;g.fillRect(0,0,w,h)},256,64); // soft all round: no hard rectangle
   return _rfm=new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})} // the engines smeared across the wet deck
 const OFF=new THREE.Vector3(-22,26,-22),ELEV=Math.atan2(26,Math.hypot(22,22));
@@ -3823,7 +3827,7 @@ function placeCraft(o){const R3=o.r3||(o.r3={pos:new V3(),up:new V3(0,1,0),cfwd:
   const yaw=((st==='select'||st==='garage')&&o===P?o.a+clock*.8:vis(o)+(o.slideVis||0))+(o.spinT>0?(o.hitDir||1)*Math.min(.18,o.spinT*.25)*Math.sin(Math.min(1,o.spinT)*Math.PI):0);let ly=yaw-hd;ly=Math.atan2(Math.sin(ly),Math.cos(ly));
   _fw.copy(F.T).multiplyScalar(Math.cos(ly)).addScaledVector(F.N,Math.sin(ly));_fw.addScaledVector(Ub,-_fw.dot(Ub)).normalize();_rt.crossVectors(_fw,Ub);
   _mb.makeBasis(_fw,Ub,_rt);o.mesh.quaternion.setFromRotationMatrix(_mb);
-  if(o===P&&st!=='garage'&&st!=='select')hvTick(F,1/60);const hp=o===P?HV:null;const rb=o.spinT>0?Math.min(1,o.spinT/.8):0;_e.set((hp?hp.r+hp.wr+hp.sr:0)+o.roll-(o.slideVis||0)*.4+(rb?(Math.random()-.5)*.14*rb+Math.sin(clock*47)*.05*rb:0),0,(o.air?Math.max(-.35,Math.min(.25,o.vy*.03)):0)+(rb?(Math.random()-.5)*.08*rb:0)+(hp?hp.p+hp.wp+(hp.sp||0):0));o.mesh.quaternion.multiply(_q.setFromEuler(_e));flatKids(o.mesh,_e);
+  if(o===P&&st!=='garage'&&st!=='select')hvTick(F,1/60);const hp=o===P?HV:null;const rb=o.spinT>0?Math.min(1,o.spinT/.8):0;_e.set((hp?hp.r+hp.wr+hp.sr:0)+o.roll-(o.slideVis||0)*.4+(rb?(Math.random()-.5)*.14*rb+Math.sin(clock*47)*.05*rb:0),0,(o.air?Math.max(-.35,Math.min(.25,o.vy*.03)):0)+(rb?(Math.random()-.5)*.08*rb:0)+(hp?hp.p+hp.wp+(hp.sp||0):0));o.mesh.quaternion.multiply(_q.setFromEuler(_e));flatKids(o.mesh,_e,o);
   if(o.flipK>0){const th=Math.PI*o.flipK,c=Math.cos(th),sn=Math.sin(th);R3.pos.addScaledVector(F.U,FLIPH*(1-c)/2);
     _fu.copy(F.U).multiplyScalar(c).addScaledVector(_rt,sn).normalize();_rt.crossVectors(_fw,_fu);_mb.makeBasis(_fw,_fu,_rt);o.mesh.quaternion.setFromRotationMatrix(_mb).multiply(_q.setFromEuler(_e));
     o.mesh.position.copy(R3.pos).addScaledVector(_fu,.55+o.y);R3.pos.copy(o.mesh.position);R3.up.copy(_fu)}
