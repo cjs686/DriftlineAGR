@@ -5721,7 +5721,7 @@ function hubPrep(){try{const key=PLANETS[CAR.p].t+'_'+mapIdx();if(key!==hubKey){
   const bars=d.createElement('div');bars.className='bBars';t1.after(bars);const rows=d.createElement('div');rows.className='bRows';bars.after(rows);
   const sync=()=>{const h=t1.firstChild&&t1.firstChild.nodeType===3?t1.firstChild.nodeValue:'';let t=t1.querySelector('.tear');if(!t||t.textContent!==h){if(t)t.remove();t=d.createElement('span');t.className='tear';t.setAttribute('aria-hidden','true');t.textContent=h;t1.appendChild(t)}
     tag.textContent=TT&&MODE!=='career'?'TIME TRIAL':MODE==='career'?'RACE RESULT':'FINAL';
-    const parts=t2.textContent.split(/\s+·\s+/).map(x=>x.trim()).filter(Boolean);rows.innerHTML=parts.map((p,i)=>`<div class="${/^\+.*credits|cr$/i.test(p)?'y':''}"><b>0${i+1}</b><span>${p.replace(/</g,'&lt;')}</span></div>`).join('')};
+    const parts=t2.textContent.split(/\s+·\s+/).map(x=>x.trim()).filter(x=>x&&!/^\+?\d+\s+points?$/i.test(x));rows.innerHTML=parts.map((p,i)=>`<div class="${/^\+.*credits|cr$/i.test(p)?'y':''}"><b>0${i+1}</b><span>${p.replace(/</g,'&lt;')}</span></div>`).join('')};
   new MutationObserver(sync).observe(t1,{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(t2,{childList:true,characterData:true,subtree:true});sync()}}
 return{boot,burst,change,hold}})();
 
