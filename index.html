@@ -616,7 +616,7 @@ body.cineOn #bOsd{display:flex!important}
 </style><style>
 /* ===== Prisma: a psychedelic sky per track, behind the 3D (transform/opacity motion only, so it stays cheap) ===== */
 #psy{position:fixed;inset:0;z-index:-1;overflow:hidden;display:none;pointer-events:none}
-body.w7 #psy{display:block}
+body.w7 #psy{display:none}
 #psy i{position:absolute;left:50%;top:22%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;border-radius:50%;will-change:transform}
 #psy::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,3,14,.15) 0%,rgba(6,3,14,.35) 30%,rgba(10,6,22,.92) 46%,#0a0616 58%)}
 @keyframes psyR{to{transform:rotate(360deg)}}
@@ -5804,6 +5804,64 @@ const _dqm=drawQMap;drawQMap=function(){const D=QMD&&QMD[SOL.sel+'_'+QMAP];if(!D
   const fy=b-26,c=4;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(a,b);g.lineTo(a,fy-1);g.stroke();for(let i=0;i<3;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#111':'#fff';g.fillRect(a+i*c,fy+j*c,c,c)}}
  g.font="400 15px 'VT323',ui-monospace,monospace";g.fillStyle='rgba(255,255,255,.45)';g.textAlign='left';g.fillText((Math.round(D.L/10)/100).toFixed(2)+' km  ·  '+Math.round(h1-h0)+' m climb',12,H-12)};
 
+/* ===== Prisma skies: a dome in world space, centred on the camera but never turning with it; one aurora-style sky per track ===== */
+const SKYD=(()=>{const MODES={s1:1,s5:5,s9:9,s11:11,s12:12,s9a:9.5,s11a:11.5,s13:13.5,s14:14.5,s15:15.5};
+  const U={t:{value:0},mode:{value:1},fogc:{value:new THREE.Color(0x0a0616)}};
+  const m=new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthTest:false,side:THREE.BackSide,fog:false,
+    vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`precision highp float;varying vec3 vD;uniform float t;uniform float mode;uniform vec3 fogc;
+    #define PI 3.14159265
+    vec3 pal(float k){k=mod(k,5.);return k<1.?vec3(1.,.18,.58):k<2.?vec3(1.,.71,.18):k<3.?vec3(.24,1.,.69):k<4.?vec3(.18,.55,1.):vec3(.64,.18,1.);}
+    void main(){vec3 d=normalize(vD);
+      vec3 F=normalize(vec3(0.,.42,-1.)),R=normalize(cross(F,vec3(0.,1.,0.))),Uu=cross(R,F);
+      float th=acos(clamp(dot(d,F),-1.,1.)),ph=atan(dot(d,Uu),dot(d,R));vec2 q=th*vec2(cos(ph),sin(ph));
+      vec3 base=vec3(.04,.024,.086),c=base;
+      if(mode>13.&&mode<14.){ // aurora veils: tall curtains hanging round the whole sky, swaying
+        float az=atan(d.x,d.z),e=max(d.y,0.);float x=az*3.+.35*sin(az*2.+t*.15)+.2*sin(e*6.+t*.3);
+        float v1=pow(.5+.5*sin(x*2.+t*.12),3.),v2=pow(.5+.5*sin(x*3.3-t*.09+1.7),4.),v3=pow(.5+.5*sin(x*1.4+t*.07+3.1),3.);
+        float hang=smoothstep(.02,.18,e)*(1.-smoothstep(.35,.85,e));float flick=.75+.25*sin(e*18.-t*1.1+x);
+        c=base+(vec3(.2,1.,.6)*v1*.5+vec3(1.,.3,.7)*v2*.42+vec3(.5,.45,1.)*v3*.4)*hang*flick*(.7+.6*(1.-smoothstep(.3,.6,e)));
+      }else if(mode>14.&&mode<15.){ // nebula swirl: soft coloured clouds turning slowly round the centre point
+        float sw=ph+th*2.4-t*.06;vec2 p=vec2(cos(sw),sin(sw))*th*3.;
+        float n=sin(p.x*1.7+t*.11)*sin(p.y*1.3-t*.09)+.5*sin(p.x*3.1-p.y*2.3+t*.17)+.25*sin(p.x*5.3+p.y*4.7-t*.2);n=.5+.35*n;
+        float m1=smoothstep(.35,.9,n),m2=smoothstep(.45,1.,1.-n+.25*sin(sw*2.+t*.1));float fall=1.-smoothstep(.6,2.4,th);
+        c=base+(vec3(1.,.25,.7)*m1*.5+vec3(.2,.85,1.)*m2*.42+vec3(1.,.8,.3)*m1*m2*.4)*(.35+.65*fall);
+      }else if(mode>15.&&mode<16.){ // prism halo: soft rainbow rings round the centre point, breathing, with faint rays
+        float r=th*2.2-t*.05;vec3 hue=.5+.5*cos(6.2832*(r*1.3+vec3(0.,.33,.67)));float ring=pow(.5+.5*sin(th*9.-t*.35),2.)*(1.-smoothstep(.5,2.2,th));
+        float rays=pow(.5+.5*sin(ph*9.+t*.08),6.)*(.6+.4*sin(t*.5))*smoothstep(.15,.5,th)*(1.-smoothstep(.9,2.,th));
+        c=base+hue*ring*.5+vec3(.9,.85,1.)*rays*.18+vec3(.5,.3,.9)*.15*(1.-smoothstep(0.,1.2,th));
+      }else if(mode<2.){ // rainbow vortex
+        float k=floor((ph/(2.*PI))*30.+t*.75);c=mix(base,pal(k),.5);float core=smoothstep(.1+.05*sin(t*1.05),.55,th);c=mix(base,c,core);
+      }else if(mode<6.){ // lava lamp: soft blobs drifting in the sky all round
+        float az=atan(d.x,d.z);vec2 p=vec2(az*1.6,d.y*4.);c=base;
+        for(int i=0;i<6;i++){float fi=float(i);vec2 ce=vec2(mod(fi*1.7+sin(t*.13+fi)*1.2,10.)-5.,1.2+sin(t*.21+fi*2.1)*.7);vec2 dd=p-ce;dd.x=mod(dd.x+5.,10.)-5.;float g=exp(-dot(dd,dd)*(.9+.3*sin(t*.3+fi)));c+=pal(fi)*g*.55;}
+      }else if(mode>9.2&&mode<9.8){ // soft mandala: aurora-like glows, no hard edges
+        float wv=.06*sin(th*7.-t*.4)+.04*sin(ph*3.+t*.23);float p2=ph+wv;
+        float a=pow(.5+.5*sin(p2*15.+t*.21),2.),b=pow(.5+.5*sin(p2*12.-t*.31+th*2.),2.5),e=pow(.5+.5*sin(p2*8.+t*.52),6.)*(1.-smoothstep(.3,.9,th));
+        float sh=.6+.4*sin(th*5.-t*.6+ph*2.);float fall=.75+.25*smoothstep(2.2,.15,th);
+        c=base+(vec3(1.,.31,.66)*a*.6+vec3(.25,1.,.75)*b*.55+vec3(.45,.5,1.)*e*.5)*sh*fall;
+      }else if(mode>11.2&&mode<11.8){ // soft moire: rippling glows drifting through each other
+        vec2 qq=q+.05*vec2(sin(q.y*5.+t*.4),cos(q.x*4.-t*.33));
+        vec2 c1=vec2(sin(t*.5)*.25,cos(t*.4)*.12),c2=vec2(-sin(t*.42)*.22,sin(t*.37)*.14);
+        float r1=pow(.5+.5*sin(length(qq-c1)*24.-t*.6),1.3),r2=pow(.5+.5*sin(length(qq-c2)*24.+t*.5),1.3);
+        float band=.6+.4*sin(qq.y*3.-t*.25);
+        c=base+(vec3(1.,.22,.62)*r1*.26+vec3(.25,.95,.85)*r2*.24+vec3(.6,.4,1.)*r1*r2*.2)*band*(1.-.4*smoothstep(.8,2.4,th));
+      }else if(mode<10.){ // mandala: three star patterns at three speeds
+        float a=step(fract(ph/(2.*PI)*15.+t*.033),.33),b=step(fract(ph/(2.*PI)*12.-t*.05),.17),e=step(fract(ph/(2.*PI)*8.+t*.083),.067)*(1.-smoothstep(.35,.8,th));
+        c=base+vec3(1.,.31,.66)*a*.42+vec3(.35,.95,1.)*b*.38+vec3(1.,.88,.31)*e*.34;
+      }else if(mode<12.){ // moire: two ring patterns sliding over each other
+        vec2 c1=vec2(sin(t*.5)*.25,cos(t*.4)*.12),c2=vec2(-sin(t*.42)*.22,sin(t*.37)*.14);
+        float r1=step(fract(length(q-c1)*14.),.38),r2=step(fract(length(q-c2)*14.),.38);
+        c=base+vec3(1.,.18,.58)*r1*.55+vec3(.35,.95,1.)*r2*.5;
+      }else{ // neon sunset: a striped sun in a glowing sky
+        float e=clamp(d.y,0.,1.);vec3 g=mix(vec3(1.,.7,.18),vec3(1.,.18,.58),smoothstep(.0,.18,e));g=mix(g,vec3(.16,.04,.35),smoothstep(.18,.6,e));c=mix(base,g,.7);
+        float az=atan(d.x,d.z);c+=(vec3(.35,.95,1.)*max(0.,sin(az+t*.2))*.25+vec3(.64,.18,1.)*max(0.,-sin(az+t*.2))*.28)*(.55+.45*sin(t*1.05));
+        float rs=.34*(1.+.09*sin(t*.78));if(th<rs){float y=dot(d,Uu)/rs,stripe=step(fract(y*7.+.5),.72);vec3 sun=mix(vec3(1.,.18,.58),vec3(1.,.88,.31),clamp(y*.5+.5,0.,1.));c=mix(c,sun,stripe*smoothstep(rs,rs-.01,th));}
+      }
+      float h=smoothstep(-.02,.2,d.y);gl_FragColor=vec4(mix(fogc,c,h),1.);}`});
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),m);dome.frustumCulled=false;dome.renderOrder=-1000;
+  {const o=R.render;R.render=function(a,b){if(a===S){const on=TR===7;dome.visible=on;if(on){if(dome.parent!==S)S.add(dome);dome.position.copy(b.position);U.t.value=performance.now()/1000;U.mode.value=[9.5,11.5,13.5,14.5][CURM]||9.5;if(S.fog)U.fogc.value.copy(S.fog.color)}}return o.call(this,a,b)}}
+  return{dome,U}})();
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu()}),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
