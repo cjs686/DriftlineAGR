@@ -1664,12 +1664,12 @@ const aiMat=col=>[new THREE.MeshBasicMaterial({color:col}),new THREE.MeshBasicMa
 
 // ---------- particles, rain, city ----------
 const POOLS=[],_pm=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pc=new THREE.Color(),FLATQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
-function ipool(geo,n,opts={}){const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-  const im=new THREE.InstancedMesh(geo,mat,n);im.frustumCulled=false;for(let i=0;i<n;i++)im.setColorAt(i,_pc.setRGB(0,0,0));im.count=0;S.add(im); // colour buffer must be sized before count drops to 0
+function ipool(geo,n,opts={}){const mat=opts.cel?new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:!opts.ol,fog:false}):new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});if(opts.cel)mat.userData.noW1=true;
+  const im=new THREE.InstancedMesh(geo,mat,n);im.frustumCulled=false;if(opts.ro)im.renderOrder=opts.ro;for(let i=0;i<n;i++)im.setColorAt(i,_pc.setRGB(0,0,0));im.count=0;S.add(im); // colour buffer must be sized before count drops to 0
   const items=[];for(let i=0;i<n;i++)items.push({visible:false,life:0,max:1,v:new THREE.Vector3(),position:new THREE.Vector3(),quaternion:new THREE.Quaternion(),scale:new THREE.Vector3(1,1,1),material:{color:new THREE.Color(1,1,1),opacity:1}});
-  const p={im,items,flat:!!opts.flat};POOLS.push(p);return items}
-function flushPools(){for(const p of POOLS){let k=0;for(const it of p.items){if(!it.visible)continue;_pm.compose(it.position,p.flat?FLATQ:it.quaternion,it.scale);p.im.setMatrixAt(k,_pm);
-    p.im.setColorAt(k,_pc.copy(it.material.color).multiplyScalar(Math.max(0,it.material.opacity)));k++}
+  const p={im,items,flat:!!opts.flat,cel:!!opts.cel};POOLS.push(p);return items}
+function flushPools(){for(const p of POOLS){let k=0;for(const it of p.items){if(!it.visible||(p.cel&&it.material.opacity<.12))continue;_pm.compose(it.position,p.flat?FLATQ:it.quaternion,it.scale);p.im.setMatrixAt(k,_pm);
+    p.im.setColorAt(k,p.cel?_pc.copy(it.material.color):_pc.copy(it.material.color).multiplyScalar(Math.max(0,it.material.opacity)));k++}
   p.im.count=k;if(k){p.im.instanceMatrix.needsUpdate=true;p.im.instanceColor.needsUpdate=true}}}
 {const _rr=R.render.bind(R);R.render=(sc,cm)=>{flushPools();_rr(sc,cm)}}
 const trails=ipool(PL(.13,.13),320,{flat:true}),sparks=ipool(BX(.08,.08,.08),160);let trI=0,spI=0;
@@ -4041,9 +4041,9 @@ function steerStart(u,id){if(st!=='race'&&st!=='count')return;steerOn=true;steer
 const EXN=1400,exP=new Float32Array(EXN*3),exC=new Float32Array(EXN*4),exS=new Float32Array(EXN),EX=[];let exI=0;
 for(let i=0;i<EXN;i++)EX.push({life:0,max:1,vx:0,vy:0,vz:0,s0:0,r:1,g:1,b:1,hot:1});
 const exGeo=new THREE.BufferGeometry();exGeo.setAttribute('position',new THREE.BufferAttribute(exP,3));exGeo.setAttribute('col',new THREE.BufferAttribute(exC,4));exGeo.setAttribute('size',new THREE.BufferAttribute(exS,1));
-const exMat=new THREE.ShaderMaterial({uniforms:{scale:{value:400}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+const exMat=new THREE.ShaderMaterial({uniforms:{scale:{value:400},ik:{value:1}},transparent:false,depthWrite:true,blending:THREE.NormalBlending, /* anime puffs: flat two-tone discs with a dark outline that shrink away instead of fading */
   vertexShader:'attribute float size;attribute vec4 col;varying vec4 vC;uniform float scale;void main(){vC=col;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*scale/max(.1,-mv.z);gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'varying vec4 vC;void main(){float d=length(gl_PointCoord-.5);float a=vC.a*smoothstep(.5,.0,d);gl_FragColor=vec4(vC.rgb*a,a);}'});
+  fragmentShader:'varying vec4 vC;uniform float ik;void main(){vec2 p=gl_PointCoord-.5;float d=length(p),R=.5*vC.a;if(d>R)discard;vec3 c=vC.rgb;if(length(p-vec2(-.12,-.14)*R*2.)<R*.55)c=mix(c,vec3(1.),.45);if(d>R*.76)c=vec3(.05,.04,.09);gl_FragColor=vec4(c*ik,1.);}'});exMat.userData.noW1=true;
 const exPts=new THREE.Points(exGeo,exMat);exPts.frustumCulled=false;S.add(exPts);
 const _np=new THREE.Vector3(),_bk=new THREE.Vector3(),_vel=new THREE.Vector3(),_jc=new THREE.Color();
 function exhaustFrame(dt){
@@ -4052,24 +4052,27 @@ function exhaustFrame(dt){
     if(o.mesh.position.distanceTo(camPos)>160){nzs.forEach(n=>n.has=false);continue}
     _bk.set(-1,0,0).applyQuaternion(o.mesh.quaternion);const sp=Math.hypot(o.vx,o.vz),bo=o.boost>0,sc=o.mesh.scale.x;_jc.copy(o.mesh.userData.jetCol);
     for(const n of nzs){n.o.getWorldPosition(_np);if(!n.has){n.prev.copy(_np);n.has=true}
-      _vel.subVectors(_np,n.prev).divideScalar(dt);const cnt=(bo?6:3)+(sp>20?1:0);
+      _vel.subVectors(_np,n.prev).divideScalar(dt);const cnt=(bo?4:2)+(sp>20?1:0);
       for(let k=0;k<cnt;k++){const q=EX[exI],i=exI;exI=(exI+1)%EXN;const t=(k+Math.random())/cnt;
         exP[i*3]=n.prev.x+(_np.x-n.prev.x)*t;exP[i*3+1]=n.prev.y+(_np.y-n.prev.y)*t;exP[i*3+2]=n.prev.z+(_np.z-n.prev.z)*t;
         const ej=(bo?16:9)+rnd(0,5),spr=bo?2.2:1.4;q.vx=_vel.x*.62+_bk.x*ej+rnd(-spr,spr);q.vy=_vel.y*.62+_bk.y*ej+rnd(-spr,spr)*.7;q.vz=_vel.z*.62+_bk.z*ej+rnd(-spr,spr);
-        q.life=q.max=rnd(.12,.24)*(bo?1.9:1)*(1+Math.min(1,sp/60));q.s0=n.r*sc*rnd(2,3.2)*(bo?1.45:1);
-        const w=bo?.45:.15;q.r=_jc.r+(1-_jc.r)*w;q.g=_jc.g+(1-_jc.g)*w;q.b=_jc.b+(1-_jc.b)*w}
+        q.life=q.max=rnd(.12,.24)*(bo?1.9:1)*(1+Math.min(1,sp/60));q.s0=n.r*sc*rnd(1.1,1.8)*(bo?1.4:1);
+        const w=bo?.2:0;q.r=_jc.r+(1-_jc.r)*w;q.g=_jc.g+(1-_jc.g)*w;q.b=_jc.b+(1-_jc.b)*w}
       n.prev.copy(_np)}}
   for(let i=0;i<EXN;i++){const q=EX[i];if(q.life<=0){if(exS[i]!==0){exS[i]=0;exC[i*4+3]=0}continue}
     q.life-=dt;const u=Math.max(0,1-q.life/q.max),dr=Math.exp(-2.5*dt);q.vx*=dr;q.vy*=dr;q.vz*=dr;
     exP[i*3]+=q.vx*dt;exP[i*3+1]+=q.vy*dt;exP[i*3+2]+=q.vz*dt;
-    const hot=Math.max(0,1-u*3.5); // white-hot at the nozzle, then the racer's colour
-    exC[i*4]=q.r+(1-q.r)*hot;exC[i*4+1]=q.g+(1-q.g)*hot;exC[i*4+2]=q.b+(1-q.b)*hot;exC[i*4+3]=Math.pow(1-u,1.6)*.85*(.75+.25*Math.random());
+    const hot=u<.2?.55:u>.6?-.3:0; // three flat cel tones: white-hot at the nozzle, the racer's colour, then a darker shade
+    if(hot>=0){exC[i*4]=q.r+(1-q.r)*hot;exC[i*4+1]=q.g+(1-q.g)*hot;exC[i*4+2]=q.b+(1-q.b)*hot}else{exC[i*4]=q.r*.7;exC[i*4+1]=q.g*.7;exC[i*4+2]=q.b*.7}exC[i*4+3]=Math.pow(1-u,.6);
     exS[i]=q.s0*(u<.15?.6+u*2.7:1-(u-.15)*.75)}
-  exGeo.attributes.position.needsUpdate=true;exGeo.attributes.col.needsUpdate=true;exGeo.attributes.size.needsUpdate=true;
+  exGeo.attributes.position.needsUpdate=true;exGeo.attributes.col.needsUpdate=true;exMat.uniforms.ik.value=1/(((EXPO[TR]||[])[typeof CURM==='number'?CURM:0])||1); /* the race exposure brightens everything after; pre-darken so the flat colours land true */exGeo.attributes.size.needsUpdate=true;
 }
 // ---------- warp burst out of the jets when a drift boost fires ----------
-const ringGeo=new THREE.RingGeometry(.55,.72,40),streakGeo=new THREE.PlaneGeometry(.06,1),WR=ipool(ringGeo,48),WS=ipool(streakGeo,70),YAX=new THREE.Vector3(0,1,0);
-const warpFlash=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:blobTex,color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(warpFlash);
+const ringGeo=new THREE.RingGeometry(.56,.7,40),streakGeo=new THREE.PlaneGeometry(.07,1),WR=ipool(ringGeo,48,{cel:1,ro:6}),WRO=ipool(new THREE.RingGeometry(.5,.76,40),48,{cel:1,ol:1,ro:5}),WS=ipool(streakGeo,70,{cel:1,ro:6}),YAX=new THREE.Vector3(0,1,0),INKC=new THREE.Color(0x0a0812);
+const starTex=(()=>{const W=256,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d'),st=(n,r0,r1)=>{x.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283+.13,r=(i%2?r0:r1)*W*(1+(i%4===1?.12:0));x[i?'lineTo':'moveTo'](W/2+Math.cos(a)*r,W/2+Math.sin(a)*r)}x.closePath()};
+  st(10,.2,.47);x.fillStyle='#0a0812';x.fill();st(10,.16,.41);x.fillStyle='#bdbdbd';x.fill();st(10,.08,.25);x.fillStyle='#fff';x.fill();const t=new THREE.CanvasTexture(c);return t})(); // a spiky anime impact star
+
+const warpFlash=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:starTex,color:0xffffff,transparent:true,opacity:0,alphaTest:.5,depthWrite:false,fog:false}));warpFlash.material.userData.noW1=true;warpFlash.renderOrder=7;S.add(warpFlash);
 const WHITEC=new THREE.Color(0xffffff);let wrI=0,wsI=0,warpT=0,warpEmit=0,warpKick=0,warpPow=0;const warpCol=new THREE.Color(),_wf=new THREE.Vector3(),_wu=new THREE.Vector3(),_wr=new THREE.Vector3(),_wp=new THREE.Vector3(),ZAX=new THREE.Vector3(0,0,1);
 function craftAxes(){_wf.set(1,0,0).applyQuaternion(P.mesh.quaternion);_wu.set(0,1,0).applyQuaternion(P.mesh.quaternion);_wr.crossVectors(_wf,_wu);
   _wp.copy(P.mesh.position).addScaledVector(_wf,-1.25*P.mesh.scale.x)}
@@ -4080,12 +4083,13 @@ function warpBurst(col,k){warpCol.copy(col).lerp(WHITEC,.25);warpPow=k;warpT=.35
   for(let i=0;i<18+Math.round(22*k);i++){const m=WS[wsI++%WS.length],a=rnd(0,6.3),r=rnd(.25,1.4);m.visible=true;m.life=m.max=rnd(.25,.5);
     m.position.copy(_wp).addScaledVector(_wu,Math.sin(a)*r).addScaledVector(_wr,Math.cos(a)*r);m.quaternion.setFromUnitVectors(YAX,_wf);
     m.scale.set(1,rnd(2,5)*(1+k),1);m.v.copy(_wf).multiplyScalar(-rnd(25,45));m.material.color.copy(warpCol)}
-  warpFlash.material.color.copy(warpCol);warpFlash.material.opacity=1;warpFlash.scale.setScalar(2.5+3*k)}
+  warpFlash.material.color.copy(warpCol);warpFlash.material.opacity=1;warpFlash.visible=true;warpFlash.scale.setScalar(2.5+3*k)}
 function warpFrame(dt){
   if(warpT>0&&P.mesh){warpT-=dt;warpEmit-=dt;craftAxes();if(warpEmit<=0){warpEmit=.07;warpRing(.45+.35*warpPow,5,.55)}} // tunnel of rings while the boost lasts
-  for(const m of WR)if(m.life>0){m.life-=dt;const u=1-m.life/m.max;m.position.addScaledVector(m.v,dt);m.scale.setScalar(m.s0*(1+u*2.6));m.material.opacity=(1-u)*.9;if(m.life<=0)m.visible=false}
+  for(let j=0;j<WR.length;j++){const m=WR[j],ol=WRO[j];if(m.life>0){m.life-=dt;const u=1-m.life/m.max;m.position.addScaledVector(m.v,dt);m.scale.setScalar(m.s0*(1+u*2.6));m.material.opacity=(1-u)*.9;if(m.life<=0)m.visible=false}
+    ol.visible=m.visible&&m.life>0;if(ol.visible){ol.position.copy(m.position);ol.quaternion.copy(m.quaternion);ol.scale.copy(m.scale);ol.material.color.copy(INKC);ol.material.opacity=m.material.opacity}}
   for(const m of WS)if(m.life>0){m.life-=dt;const u=1-m.life/m.max;m.position.addScaledVector(m.v,dt);m.material.opacity=(1-u)*.85;if(m.life<=0)m.visible=false}
-  if(warpFlash.material.opacity>0&&P.mesh){craftAxes();warpFlash.position.copy(_wp);warpFlash.quaternion.copy(cam.quaternion);warpFlash.material.opacity=Math.max(0,warpFlash.material.opacity-dt*4);warpFlash.scale.multiplyScalar(1+dt*3)}
+  if(warpFlash.material.opacity>0&&P.mesh){craftAxes();warpFlash.position.copy(_wp);warpFlash.quaternion.copy(cam.quaternion);warpFlash.material.opacity=Math.max(0,warpFlash.material.opacity-dt*4);warpFlash.visible=warpFlash.material.opacity>.3; /* pops off, no fade */warpFlash.scale.multiplyScalar(1+dt*3)}
   warpKick*=Math.exp(-dt*3.2);
 }
 // Drift trail runs cyan -> yellow -> red; straightening out pays a boost proportional to how long you drifted
@@ -6213,7 +6217,7 @@ const LOOKP=(()=>{
 const W1PAINT=(()=>{const U={value:0},UE={value:1},done=new WeakSet(),skip=new WeakSet();
  const GR=`{vec3 c_=gl_FragColor.rgb;float l_=dot(c_,vec3(.299,.587,.114))*uW1e;vec3 g_=c_*mix(vec3(.22,.16,.42)*2.2,vec3(1.,.8,.82)*1.15,smoothstep(.05,.7,l_));
    g_=mix(vec3(dot(g_,vec3(.299,.587,.114))),g_,1.5);g_=g_*.94+vec3(.035,.025,.055)/uW1e;gl_FragColor.rgb=mix(c_,max(g_,0.),uW1);}`;
- const patch=m=>{if(!m||done.has(m)||skip.has(m))return;if(m.transparent||m.blending!==THREE.NormalBlending||m.isRawShaderMaterial||m.isLineBasicMaterial||m.isPointsMaterial||m.isSpriteMaterial){skip.add(m);return}
+ const patch=m=>{if(!m||done.has(m)||skip.has(m))return;if(m.userData&&m.userData.noW1||m.transparent||m.blending!==THREE.NormalBlending||m.isRawShaderMaterial||m.isLineBasicMaterial||m.isPointsMaterial||m.isSpriteMaterial){skip.add(m);return}
    done.add(m);const pb=m.onBeforeCompile,pk=m.customProgramCacheKey;
    m.onBeforeCompile=function(sh,r){if(pb)pb.call(this,sh,r);sh.uniforms.uW1=U;sh.uniforms.uW1e=UE;const f=sh.fragmentShader,k=f.lastIndexOf('}');sh.fragmentShader='uniform float uW1,uW1e;\n'+f.slice(0,k)+GR+'\n}'};
    m.customProgramCacheKey=function(){return (pk?pk.call(this):'')+'|w1'};m.needsUpdate=true};
