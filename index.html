@@ -6156,7 +6156,7 @@ const SKYD=(()=>{const MODES={s1:1,s5:5,s9:9,s11:11,s12:12,s9a:9.5,s11a:11.5,s13
 const EXPO=[[1.81,1.52,1.88,1.46],[1.57,1.57,1.53,1.4],[1.26,1.83,1.5,1.62],[1.63,1.85,1.57,1.79],[1.19,1.31,1.18,1.32],[1.67,1.87,1.81,1.66],[1.74,2.08,2.01,2.33],[1.58,1.67,1.58,1.4]]; // per-track exposure, so the darker look still reads
 {const d=document,sn=d.createElement('div');sn.id='lkSnow';sn.innerHTML='<div class="f"></div>';d.body.appendChild(sn);const r2=d.createElement('div');r2.id='lkRoll2';d.body.appendChild(r2);
  setTimeout(()=>{const src=d.querySelector('#bSnow .f');if(src)sn.querySelector('.f').style.backgroundImage=src.style.backgroundImage},50)}
-window.LOOKV={fx:0,toon:1,ani:0,crt:0,glo:0}; // look: screen recolour off (World 1 is painted with it instead); glow, filter and CRT off
+window.LOOKV={fx:0,toon:1,ani:1,crt:0,glo:0}; // look: full 80s screen recolour (World 1's painted colours step aside so it isn't graded twice); glow, filter and CRT off
 /* every material the craft are drawn with writes alpha .992 instead of 1, so the look pass can find them for free */
 const TFLAG={done:false,f:0,mark(){const on=m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];if(ms.every(x=>x&&!x.transparent&&x.visible!==false&&!x.depthWrite===false))m.layers.enable(2);else m.layers.disable(2)};for(const o of RACERS)if(o.mesh)o.mesh.traverse(on);if(P.mesh)P.mesh.traverse(on);this.done=true}}; // the craft also live on layer 2, so they can be drawn alone as a mask
 const LOOKP=(()=>{
@@ -6222,7 +6222,7 @@ const W1PAINT=(()=>{const U={value:0},UE={value:1},done=new WeakSet(),skip=new W
    S.traverse(o=>{if(!o.material||o.layers.test&&o.layers.mask&4)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(mm=>{if(!craft.has(mm))patch(mm)})})};
  const cc=new THREE.Color();let bgIn=null,bgOut=null;
  const grade=c=>{const ex=UE.value,l=(c.r*.299+c.g*.587+c.b*.114)*ex,k=Math.min(1,Math.max(0,(l-.05)/.65)),t=k*k*(3-2*k),m=[.22*2.2*(1-t)+1.15*t,.16*2.2*(1-t)+.8*1.15*t,.42*2.2*(1-t)+.82*1.15*t];let r=c.r*m[0],g=c.g*m[1],b=c.b*m[2];const L=r*.299+g*.587+b*.114;r=L+(r-L)*1.5;g=L+(g-L)*1.5;b=L+(b-L)*1.5;return new THREE.Color(Math.max(0,r*.94+.035/ex),Math.max(0,g*.94+.025/ex),Math.max(0,b*.94+.055/ex))};
- const o=R.render;let n=0;R.render=function(a,b){if(a===S){const on=TR===0&&!window.__w1off;U.value=on?1:0;UE.value=(EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1;
+ const o=R.render;let n=0;R.render=function(a,b){if(a===S){const on=TR===0&&!window.__w1off&&LOOKV.ani<.5;U.value=on?Math.max(0,1-LOOKV.ani):0;UE.value=(EXPO[TR]||[])[typeof CURM==='number'?CURM:0]||1;
    if(on){if((n++)%45===0)sweep();R.getClearColor(cc);if(!bgOut||!cc.equals(bgOut)){bgIn=cc.clone();bgOut=grade(bgIn);}R.setClearColor(bgOut,R.getClearAlpha())}
    else if(bgOut&&bgIn){R.getClearColor(cc);if(cc.equals(bgOut))R.setClearColor(bgIn,R.getClearAlpha());bgOut=null}}
    return o.call(this,a,b)};
