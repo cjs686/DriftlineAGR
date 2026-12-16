@@ -728,6 +728,41 @@ body.tRace.fxJit #gl{animation:lkJit 5s steps(1) infinite}
 #howOv .hpips{gap:6px!important}#howOv .hpips i{width:22px!important;height:7px!important;border-radius:0!important;background:rgba(246,248,252,.2)!important;border:2px solid #07050c;transform:skewX(-20deg)}#howOv .hpips i.on{background:#ffd23f!important}
 #howOv #howDone{font:700 16px/1 'Chakra Petch',sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;color:#f6f8fc!important;background:#e8262e!important;border:3px solid #07050c!important;box-shadow:4px 4px 0 #07050c!important;border-radius:0!important;padding:12px 34px!important;transform:skewX(-12deg)}
 </style>
+<style>
+/* ===== career hub: 80s mecha-anime mission board (matches the B4 title and the lesson cards: ink outlines, tricolour stripes, slanted white titles, comm window for the champion) ===== */
+body.bcOn #hub{background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 14%,rgba(0,0,0,0) 30%,rgba(11,16,48,.88) 46%,#0b1030 62%,#070a1c 100%)!important}
+body.bcOn #hub::before{content:'';position:absolute;left:0;right:0;bottom:0;height:58%;pointer-events:none;background:radial-gradient(rgba(120,150,255,.08) 1.2px,transparent 1.6px) 0 0/12px 12px;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+body.bcOn .hubp{position:relative}
+body.bcOn #hub .hk{display:flex!important;align-items:center;font:400 20px/1 'VT323',monospace!important;letter-spacing:.12em!important;color:#07050c!important;text-shadow:none!important}
+body.bcOn #hub .hk>span:first-child{background:#ffd23f;padding:3px 10px 2px;border:2px solid #07050c;box-shadow:3px 3px 0 #07050c;transform:skewX(-12deg)}
+body.bcOn #hub .hpips{gap:5px!important}body.bcOn #hub .hpips i{width:16px!important;height:7px!important;border-radius:0!important;background:rgba(246,248,252,.18)!important;border:2px solid #07050c;transform:skewX(-20deg)}
+body.bcOn #hub .hpips i.d{background:#f6f8fc!important}body.bcOn #hub .hpips i.c{background:#ffd23f!important}
+body.bcOn #hName{display:block!important;width:max-content;max-width:100%;white-space:normal!important;font:800 clamp(28px,9.4vw,44px)/1.02 Orbitron,sans-serif!important;letter-spacing:.03em!important;color:#f6f8fc!important;-webkit-text-stroke:1.4px #07050c;paint-order:stroke fill;text-shadow:3px 3px 0 #1f3f9a,5px 5px 0 #07050c!important;transform:skewX(-10deg);margin:12px 0 2px 6px!important;padding:0 6px 6px;isolation:isolate}
+body.bcOn #hName::before{content:'';position:absolute;left:-40px;right:-30px;top:56%;height:18px;z-index:-1;background:linear-gradient(#1f5fd1 0 50%,transparent 50% 58%,#e8262e 58% 80%,transparent 80% 86%,#ffd23f 86%);transform:skewX(-20deg)}
+body.bcOn #hName .tear{display:none!important}
+body.bcOn #hub .hcores{font:700 14px 'Chakra Petch',sans-serif!important;letter-spacing:.12em!important;color:#f6f8fc!important;margin-top:8px!important}
+body.bcOn #hub .hcores i{border:2px solid #07050c!important;background:#3a3f5a;width:13px;height:13px;box-shadow:2px 2px 0 #07050c}body.bcOn #hub .hcores i.on{background:#ffd23f!important}
+body.bcOn #hub .hdiv{display:inline-block;font:700 italic 15px/1.2 'Chakra Petch',sans-serif!important;letter-spacing:.08em!important;color:#f6f8fc!important;text-transform:uppercase;background:#1f5fd1;border:2px solid #07050c;box-shadow:3px 3px 0 #07050c;padding:4px 12px 4px 10px;margin-top:10px!important;transform:skewX(-10deg)}
+body.bcOn #hub .hdiv::after{display:none!important}
+body.bcOn #hub .hban.on{background:#e8262e!important;color:#f6f8fc!important;border:3px solid #07050c!important;box-shadow:4px 4px 0 #07050c!important;font:700 15px 'Chakra Petch',sans-serif!important;text-transform:uppercase;letter-spacing:.06em;transform:skewX(-8deg)}
+body.bcOn #hub .hpts{font:700 14px 'Chakra Petch',sans-serif!important;color:#f6f8fc!important;letter-spacing:.06em;margin-top:10px!important}
+body.bcOn #hub .hpts .bar{height:12px!important;border:2px solid #07050c;background:#1a2040!important;box-shadow:3px 3px 0 #07050c;transform:skewX(-20deg)}
+body.bcOn #hub .hpts .bar i{background:repeating-linear-gradient(90deg,#ffd23f 0 10px,#e8b400 10px 12px)!important;box-shadow:none!important}
+body.bcOn #hub .hriv{margin-top:16px!important;background:none!important;filter:drop-shadow(4px 4px 0 #07050c);transform:skewX(-6deg);align-items:stretch}
+body.bcOn #hub .hriv .pfr{border:3px solid #07050c!important;border-right:3px solid #07050c!important;background:#1a1440}
+body.bcOn #hub .hriv img{width:68px!important;height:68px!important;filter:saturate(1.3) contrast(1.1)}
+body.bcOn #hub .hriv>div:last-child{position:relative;flex:1;background:#f6f0dc;border:3px solid #07050c;border-left:0;padding:16px 12px 9px 11px!important;box-shadow:inset 0 -5px 0 #ffd23f}
+body.bcOn #hub .hriv b{position:absolute;top:-15px;left:8px;background:#ff2e63!important;color:#fff!important;font:700 italic 14px/1.2 'Chakra Petch',sans-serif!important;letter-spacing:.14em!important;padding:1px 10px 2px!important;border:3px solid #07050c;text-transform:uppercase}
+body.bcOn #hub .hriv b::before{content:'Champion · '!important}
+body.bcOn #hub .hriv small{font:700 11px 'Chakra Petch',sans-serif!important;color:#5a5670!important;letter-spacing:.1em;text-transform:uppercase;margin:0 0 3px!important}
+body.bcOn #hub .hriv span{font:700 15px/1.25 'Chakra Petch',sans-serif!important;color:#14121c!important;font-style:normal!important}
+body.bcOn #hub .hacts button{font:700 13px 'Chakra Petch',sans-serif!important;letter-spacing:.08em;color:#ffd23f!important;text-transform:uppercase}
+body.bcOn #hub .btns{gap:10px!important;margin-top:16px!important;padding:0 4px 4px!important}
+body.bcOn #hub .btns .btn{font:700 16px/1 'Chakra Petch',sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase;min-height:50px;border:3px solid #07050c!important;border-radius:0!important;box-shadow:4px 4px 0 #07050c!important;transform:skewX(-10deg);background:#1a2040!important;color:#f6f8fc!important}
+body.bcOn #hub .btns #hGar{background:#ffd23f!important;color:#07050c!important}
+body.bcOn #hub .btns .btn.pri{background:#e8262e!important;color:#f6f8fc!important;font-size:20px!important;flex:1.5}
+body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-shadow:2px 2px 0 #07050c!important}
+</style>
 </head>
 <body>
 <div id="splash" aria-label="Todaro Games">
