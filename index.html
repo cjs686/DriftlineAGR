@@ -5046,6 +5046,93 @@ SP2.orbithops=()=>{const c=trackCenter();const bt=cvTex(512,256,(g,w,h)=>{const 
     for(const P0 of [L,Rr]){const py=new THREE.Mesh(new THREE.BoxGeometry(.5,4.5,.5),rimM);py.position.copy(P0).add(new V3(0,2.2,0));SETG.add(py);const tp=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),padTop);tp.position.copy(P0).add(new V3(0,4.9,0));SETG.add(tp)}} // glowing pylons mark both ends of the lip
   let t=0;SPPOST.push(dt=>{t+=dt;tex.offset.y=-(t*1.6%1);mat.opacity=.75+.25*Math.sin(t*9);rimM.opacity=.55+.45*Math.sin(t*9)})}} // chevrons stream toward the lip and the pad pulses
 
+/* ===== orbital holo-ads: vendor holograms around every Zenith track (noodle bar, soda, bodyworks, shuttles, casino, cyber clinic, fuel, karaoke, Channel 9) ===== */
+{const CY='#29f0ff',PK='#ff5ad2',YL='#ffe14a',WH='#eaffff';
+const FJP="'Noto Sans JP',sans-serif",FOR='Orbitron,sans-serif',FCH="'Chakra Petch',sans-serif",FVT='VT323,monospace';
+const txt=function(g,s,x,y,font,col,align='center',maxw){g.font=font;g.fillStyle=col;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y,maxw)}
+const hFrame=function(g,w,h,col){g.strokeStyle=col;g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);g.lineWidth=8;for(const [x,y,sx,sy] of [[6,6,1,1],[w-6,6,-1,1],[6,h-6,1,-1],[w-6,h-6,-1,-1]]){g.beginPath();g.moveTo(x,y+26*sy);g.lineTo(x,y);g.lineTo(x+26*sx,y);g.stroke()}}
+const hGrid=function(g,w,h,col,step=16){g.strokeStyle=col;g.lineWidth=1;g.globalAlpha=.25;for(let x=0;x<w;x+=step){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=step){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.globalAlpha=1}
+const ADS=[
+ {n:'Zero-G Noodle Bar',d:'Food court staple. A steaming bowl, katakana and "open 25 hours".',w:420,h:300,draw(g,w,h,t){hFrame(g,w,h,CY);
+   // bowl
+   g.strokeStyle=CY;g.lineWidth=6;g.beginPath();g.ellipse(120,170,80,20,0,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(40,170);g.quadraticCurveTo(120,290,200,170);g.stroke();
+   g.strokeStyle=PK;g.lineWidth=4;for(let i=0;i<4;i++){g.beginPath();g.moveTo(70+i*22,168);g.bezierCurveTo(60+i*22,130,90+i*22,120,80+i*22,80);g.stroke()} // noodles lifted by chopsticks
+   g.strokeStyle=YL;g.lineWidth=6;g.beginPath();g.moveTo(150,40);g.lineTo(80,150);g.moveTo(175,46);g.lineTo(100,156);g.stroke();
+   g.strokeStyle=WH;g.lineWidth=3;for(let i=0;i<3;i++){const o=Math.sin(t*3+i)*6;g.beginPath();g.moveTo(130+i*20,120+o);g.bezierCurveTo(120+i*20,100,145+i*20,90,132+i*20,64);g.stroke()} // steam
+   txt(g,'ラーメン',320,70,`900 46px ${FJP}`,PK);txt(g,'ZERO-G',320,128,`800 42px ${FOR}`,CY,'center',170);txt(g,'NOODLE BAR',320,168,`800 24px ${FOR}`,WH,'center',170);
+   g.fillStyle=YL;g.fillRect(244,206,152,34);txt(g,'OPEN 25 HRS',320,224,`400 30px ${FVT}`,'#05030f','center',140);txt(g,'DOCK 7 · LEVEL C',320,262,`400 24px ${FVT}`,CY,'center',150)}},
+ {n:'Kaiju Kola',d:'A sugary soda with a cartoon monster mascot: "taste the gravity".',w:260,h:420,draw(g,w,h,t){hFrame(g,w,h,PK);
+   const bob=Math.sin(t*2)*6;g.save();g.translate(130,160+bob);g.rotate(-.12);g.strokeStyle=PK;g.lineWidth=6;g.strokeRect(-50,-90,100,180);g.beginPath();g.ellipse(0,-90,50,12,0,0,7);g.stroke();
+   g.fillStyle=CY;g.fillRect(-50,-30,100,50);txt(g,'KAIJU',0,-6,`800 26px ${FOR}`,'#05030f');
+   // the mascot: a round monster with spikes and one big eye
+   g.strokeStyle=YL;g.lineWidth=4;g.beginPath();g.arc(0,50,22,0,7);g.stroke();g.fillStyle=YL;g.beginPath();g.arc(4,46,7,0,7);g.fill();for(let i=0;i<5;i++){g.beginPath();g.moveTo(-16+i*8,30);g.lineTo(-12+i*8,22);g.lineTo(-8+i*8,30);g.stroke()}g.restore();
+   for(let i=0;i<9;i++){const y=(t*60+i*40)%300;g.fillStyle=WH;g.globalAlpha=.7;g.beginPath();g.arc(70+((i*53)%120),290-y,3+(i%3),0,7);g.fill()}g.globalAlpha=1; // fizz
+   txt(g,'KAIJU KOLA',130,320,`800 30px ${FOR}`,CY,'center',220);txt(g,'TASTE THE GRAVITY',130,356,`400 28px ${FVT}`,PK,'center',220);txt(g,'カイジュー',130,392,`900 22px ${FJP}`,YL)}},
+ {n:'Orbital Bodyworks',d:'The pit shop: dents, paint and shields, with a spinning wrench and a hull wireframe.',w:440,h:260,draw(g,w,h,t){hFrame(g,w,h,YL);hGrid(g,w,h,CY,20);
+   g.save();g.translate(110,125);g.rotate(t*1.2);g.strokeStyle=YL;g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(-55,0);g.lineTo(40,0);g.stroke();g.lineWidth=7;g.beginPath();g.arc(52,0,20,.7,5.6);g.stroke();g.beginPath();g.arc(-62,0,14,0,7);g.stroke();g.restore();
+   g.strokeStyle=CY;g.lineWidth=3;g.beginPath();g.moveTo(230,190);g.lineTo(300,160);g.lineTo(390,160);g.lineTo(420,190);g.closePath();g.moveTo(300,160);g.lineTo(330,135);g.lineTo(370,135);g.lineTo(390,160);g.stroke(); // hull wireframe
+   txt(g,'ORBITAL',320,48,`800 34px ${FOR}`,WH,'center',220);txt(g,'BODYWORKS',320,88,`800 28px ${FOR}`,YL,'center',220);txt(g,'DENTS · PAINT · SHIELDS',320,222,`400 26px ${FVT}`,CY,'center',220)}},
+ {n:'Starline Shuttles',d:'Travel agency selling the way out: one-way tickets off the ring, with a departures board.',w:420,h:300,draw(g,w,h,t){hFrame(g,w,h,CY);
+   const x=((t*70)%520)-80;g.save();g.translate(x,92);g.strokeStyle=WH;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(60,-10);g.lineTo(90,0);g.lineTo(60,10);g.closePath();g.stroke();g.beginPath();g.moveTo(20,-6);g.lineTo(10,-22);g.lineTo(36,-8);g.stroke();
+   g.strokeStyle=PK;g.beginPath();g.moveTo(-8,0);g.lineTo(-60,0);g.moveTo(-6,5);g.lineTo(-40,6);g.stroke();g.restore();
+   txt(g,'STARLINE',210,40,`800 36px ${FOR}`,CY);txt(g,'LEAVE THE RING',210,140,`800 26px ${FOR}`,WH);
+   const rows=[['MARS DOCK','ON TIME'],['TITAN','BOARDING'],['EARTH','SOLD OUT']];rows.forEach(([a,b],i)=>{const y=186+i*30;txt(g,a,40,y,`400 28px ${FVT}`,CY,'left');txt(g,b,384,y,`400 28px ${FVT}`,b==='SOLD OUT'?PK:(i===1&&(t*2|0)%2?'#05030f':YL),'right')})}},
+ {n:'Lucky 7 Station',d:'The orbit casino: three spinning reels that land on sevens, with jackpot lights.',w:420,h:280,draw(g,w,h,t){hFrame(g,w,h,PK);
+   for(let i=0;i<14;i++){g.fillStyle=((i+(t*8|0))%3===0)?YL:'rgba(255,225,74,.25)';g.beginPath();g.arc(30+i*27,24,6,0,7);g.fill();g.beginPath();g.arc(30+i*27,256,6,0,7);g.fill()}
+   const sy=['7','★','◆','7','♥'];for(let r=0;r<3;r++){const x=110+r*100,spin=Math.max(0,1.6+r*.5-(t%5)),k=spin>0?Math.floor(t*20+r*3)%sy.length:0,s=spin>0?sy[k]:'7';
+     g.strokeStyle=CY;g.lineWidth=4;g.strokeRect(x-40,62,80,100);txt(g,s,x,114,`800 60px ${FOR}`,s==='7'?YL:CY)}
+   txt(g,'LUCKY 7 STATION',210,196,`800 28px ${FOR}`,PK,'center',380);txt(g,'ラッキー7 · NO LIMIT',210,232,`900 20px ${FJP}`,WH)}},
+ {n:'Kurogane Cyber Clinic',d:'Back-alley limb shop: a wireframe arm, "chrome arms, 0% down", a heartbeat line.',w:260,h:420,draw(g,w,h,t){hFrame(g,w,h,CY);
+   g.strokeStyle=CY;g.lineWidth=4;g.save();g.translate(130,150);g.rotate(Math.sin(t)*.15);g.strokeRect(-24,-90,48,80);g.beginPath();g.arc(0,0,14,0,7);g.stroke();g.strokeRect(-20,14,40,70);
+   g.strokeStyle=PK;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-24,-70+i*22);g.lineTo(24,-70+i*22);g.stroke()}for(let i=0;i<4;i++){g.strokeRect(-24+i*13,86,10,26)}g.restore();
+   g.strokeStyle=YL;g.lineWidth=3;g.beginPath();const o=(t*120)%260;for(let x=20;x<240;x+=4){const p=(x+o)%120,y=p>50&&p<60?-30:p>=60&&p<66?20:0;x===20?g.moveTo(x,300+y):g.lineTo(x,300+y)}g.stroke();
+   txt(g,'KUROGANE',130,30+8,`800 24px ${FOR}`,PK);txt(g,'CHROME ARMS',130,340,`800 22px ${FOR}`,WH,'center',220);txt(g,'0% DOWN',130,376,`400 34px ${FVT}`,YL)}},
+ {n:'Plasma Plus Fuel',d:'Fuel depot ad: a charging cell with a filling gauge, "fill up before the drop".',w:440,h:260,draw(g,w,h,t){hFrame(g,w,h,YL);
+   const k=(t*.5)%1;g.strokeStyle=YL;g.lineWidth=5;g.strokeRect(40,60,90,150);g.fillRect(70,46,30,14);g.fillStyle=CY;const fh=140*k;g.fillRect(45,205-fh,80,fh);
+   g.strokeStyle='#05030f';g.lineWidth=6;g.beginPath();g.moveTo(92,90);g.lineTo(70,140);g.lineTo(96,140);g.lineTo(76,186);g.stroke(); // bolt cut into the charge
+   txt(g,'PLASMA',290,60,`800 40px ${FOR}`,CY,'center',260);txt(g,'PLUS+',290,108,`800 40px ${FOR}`,YL,'center',260);txt(g,'FILL UP BEFORE THE DROP',290,170,`400 26px ${FVT}`,WH,'center',260);txt(g,(k*100|0)+'% · 3.99 CR',290,212,`400 30px ${FVT}`,PK)}},
+ {n:'Satellite Karaoke',d:'Night-cycle karaoke lounge: a microphone, a music staff of notes, sing-along katakana.',w:420,h:280,draw(g,w,h,t){hFrame(g,w,h,PK);
+   g.save();g.translate(90,140);g.rotate(-.3);g.strokeStyle=CY;g.lineWidth=6;g.beginPath();g.arc(0,-40,30,0,7);g.stroke();g.beginPath();g.moveTo(-14,-12);g.lineTo(-8,70);g.lineTo(8,70);g.lineTo(14,-12);g.stroke();g.lineWidth=2;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(-26,-40+i*10);g.lineTo(26,-40+i*10);g.stroke()}g.restore();
+   g.strokeStyle=WH;g.lineWidth=2;for(let i=0;i<5;i++){g.beginPath();g.moveTo(170,70+i*12);g.lineTo(400,70+i*12);g.stroke()}
+   for(let i=0;i<5;i++){const x=190+i*44,y=78+((i*13+(t*4|0)*7)%40);g.fillStyle=i%2?YL:PK;g.beginPath();g.ellipse(x,y+20,8,6,-.4,0,7);g.fill();g.fillRect(x+6,y-6,3,26)}
+   txt(g,'SATELLITE',285,170,`800 32px ${FOR}`,PK,'center',230);txt(g,'KARAOKE',285,206,`800 26px ${FOR}`,CY,'center',230);txt(g,'カラオケ · 2-FOR-1',285,244,`900 20px ${FJP}`,YL)}},
+ {n:'Channel 9 · Driftline Live',d:'The race channel promoting itself: on-air light, "watch live", the AGR-01 rookie.',w:440,h:260,draw(g,w,h,t){hFrame(g,w,h,CY);
+   g.fillStyle=(t*2|0)%2?PK:'rgba(255,90,210,.25)';g.beginPath();g.arc(48,48,12,0,7);g.fill();txt(g,'ON AIR',72,49,`400 30px ${FVT}`,PK,'left');
+   const bars=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];bars.forEach((c,i)=>{g.fillStyle=c;g.globalAlpha=.8;g.fillRect(40+i*52,200,52,14)});g.globalAlpha=1;
+   txt(g,'CHANNEL 9',220,96,`800 42px ${FOR}`,WH,'center',380);txt(g,'DRIFTLINE LIVE',220,144,`800 26px ${FOR}`,CY,'center',380);txt(g,'ROOKIE AGR-01 · TONIGHT',220,180,`400 24px ${FVT}`,YL,'center',380);
+   txt(g,'▶ PLAY',380,48,`400 28px ${FVT}`,'#3dff6e','right')}}];
+
+
+ const FILM=ADS.map(a=>{const c=document.createElement('canvas');c.width=a.w;c.height=a.h;const tx=new THREE.CanvasTexture(c);tx.minFilter=THREE.LinearFilter;return{a,c,g:c.getContext('2d'),tx,near:false}});
+ const VS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+ const FS=`uniform sampler2D map;uniform float t,sd;varying vec2 vU;
+  void main(){float tt=t+sd;float gl=step(.93,sin(tt*3.1));float row=floor(vU.y*40.);float dx=gl*(fract(sin(row*12.9+floor(tt*20.))*43758.)-.5)*.07*step(.55,fract(sin(row*7.1)*91.3));vec2 u=vec2(vU.x+dx,vU.y);
+   vec3 c=texture2D(map,u).rgb;c.r=texture2D(map,u+vec2(.004,0.)).r;c.b=texture2D(map,u-vec2(.004,0.)).b;
+   float fl=.82+.18*sin(tt*47.)*sin(tt*13.);if(sin(tt*1.7)>.985)fl*=.35;
+   float sc=.62+.38*step(1.,mod(gl_FragCoord.y,3.));float band=1.-.35*smoothstep(.12,0.,abs(fract(vU.y*.7-tt*.35)-.5));
+   float e=smoothstep(0.,.02,vU.x)*smoothstep(1.,.98,vU.x)*smoothstep(0.,.02,vU.y)*smoothstep(1.,.98,vU.y);
+   gl_FragColor=vec4(c*fl*sc*band*1.2*e,1.);}`; // flicker, scan lines, a rolling band, glitch slices and a colour split, like a cheap projector
+ const beamT=(()=>{const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(41,240,255,0)');gr.addColorStop(1,'rgba(41,240,255,.55)');g.fillStyle=gr;g.fillRect(0,0,4,64);return new THREE.CanvasTexture(c)})();
+ const beamM=keep(new THREE.MeshBasicMaterial({map:beamT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false})),emM=keep(new THREE.MeshBasicMaterial({color:0x29f0ff,fog:false})),baseM=keep(new THREE.MeshLambertMaterial({color:0x2b2d36}));
+ const mats=[];
+ const place=function(G,ad,pos,yaw,sc,emit){const a=ad.a,w=a.w*sc,h=a.h*sc;
+   const m=keep(new THREE.ShaderMaterial({uniforms:{map:{value:ad.tx},t:{value:0},sd:{value:Math.random()*60}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));mats.push(m);
+   const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(pos.x,pos.y+h/2,pos.z);q.rotation.y=yaw;q.renderOrder=4;G.add(q);
+   if(emit){const b=new THREE.Mesh(new THREE.BoxGeometry(w*.7,.35,.8),emM);b.position.set(pos.x,pos.y-.6,pos.z);b.rotation.y=yaw;G.add(b);
+     const pl=new THREE.Mesh(new THREE.BoxGeometry(.6,pos.y-emit-.6,.6),baseM);pl.position.set(pos.x,(pos.y+emit)/2-.3,pos.z);G.add(pl); // a post down to the deck
+     const bm=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,h*.7),beamM);bm.position.set(pos.x,pos.y+h*.3,pos.z);bm.rotation.y=yaw;bm.scale.y=-1;G.add(bm)} // a faint projector beam fanning up into the picture
+   ad.uses=(ad.uses||[]);ad.uses.push(q)}
+ window.holoAds=()=>{if(TR!==3)return;const G=dyn(new THREE.Group());SETG.add(G);mats.length=0;FILM.forEach(f=>f.uses=[]);
+   const hw=s=>{const g=segAtS(s);return wAt(g,s-g.s0)/2};let k=0,side=1;
+   for(let s=120;s<Ltot-60;s+=150+SPR()*90){if((typeof inLoop==='function'&&(inLoop(s)||inLoop(s+20)))||(typeof nearLoop==='function'&&0))continue;side=-side;
+     const ad=FILM[k%FILM.length],sc=.026,lat=side*(hw(s)+ad.a.w*sc*.5+3+SPR()*4),p=spAt(s,lat);if(!spOK(p,ad.a.w*sc*.6))continue;k++;
+     const f=flatAt(s),ang=Math.atan2(-f.ux,-f.uz)+side*.45; // face the racers coming up the road, turned a little toward the track
+     place(G,ad,{x:p.x,y:p.deck+3.2,z:p.z},ang,sc,p.deck)}
+   for(let j=0;j<6;j++){const s=(j+.5)/6*Ltot+SPR()*60,sd=j%2?1:-1,ad=FILM[(j*4+3)%FILM.length],p=spAt(s,sd*(hw(s)+60+SPR()*50));if(!spOK(p,30))continue; // giant floaters over the station
+     const f=flatAt(s),ang=Math.atan2(-f.ux,-f.uz)+sd*.8;place(G,ad,{x:p.x,y:p.deck+16+SPR()*22,z:p.z},ang,.085,0)}
+   let acc=0,T=0;SPPOST.push(dt=>{T+=dt;for(const m of mats)m.uniforms.t.value=T;acc+=dt;if(acc<1/12)return;acc=0; // redraw the films 12 times a second, only those near the camera
+     for(const f of FILM){if(!f.uses.length)continue;let near=false;for(const q of f.uses)if(q.position.distanceToSquared(cam.position)<260*260){near=true;break}if(!near)continue;f.g.clearRect(0,0,f.a.w,f.a.h);f.a.draw(f.g,f.a.w,f.a.h,T);f.tx.needsUpdate=true}})}}
+
 SP2.gyro=()=>{const W=WMAIN/2,acc=spCol('a'),acc2=spCol('b');let n=0; // reactor cores beside the track, pulsing with your speed
   for(let k=0;k<10&&n<4;k++){const s=(k+.4)*Ltot/10;if(brBusy(s,40)||ahead(s,FIN-60)<160||(LOOP.len&&ahead(s,LOOP.s0-80)<LOOP.len+160))continue;let p=null;for(const sd of (n%2?[1,-1]:[-1,1])){const q=spAt(s,sd*(W+46));if(spClear(q.x,q.z,34,q)){p=q;break}}if(!p)continue;reactorCore(p,hAtS(s)+26,n++,acc,acc2);k++}};
 function reactorCore(p,y,i,acc,acc2){const Rl=30,G=dyn(new THREE.Group());G.position.set(p.x,y,p.z);SETG.add(G);
@@ -5408,7 +5495,7 @@ function neonCity(){const T=neonTex(),W=WMAIN/2,R=SPR,tower=keep(new THREE.MeshL
     for(const d of dr){d.g.position.set(d.x,d.y+Math.sin(t*1.7+d.ph)*.6,d.z);}
     for(const p of pj){p.m.opacity=.72+Math.sin(t*9+p.ph)*.06+(Math.random()<.015?-.45:0)}})}
 
-function buildSetPieces(){FWY=null;SPIRE=null;SUBS=[];FANS=[];SPT=[];SPPOST=[];SWELL=null;if(SPTINT)SPTINT.style.opacity=0;spDispose();SPOK=0;SPR=rng(((CUR&&CUR.seed)||1)*13+7);const f=MAPF&&MAPF.set&&SETS[MAPF.set];try{if(f)f();if(MAPF&&SP2[MAPF.set])try{SP2[MAPF.set]()}catch(e){console.error('set piece',MAPF.set,e)}if(TR===0)try{neonCity()}catch(e){console.error('neon city',e)}spBillboards();spMerge()}catch(e){console.error('set pieces',e)}lookPass(true)}
+function buildSetPieces(){FWY=null;SPIRE=null;SUBS=[];FANS=[];SPT=[];SPPOST=[];SWELL=null;if(SPTINT)SPTINT.style.opacity=0;spDispose();SPOK=0;SPR=rng(((CUR&&CUR.seed)||1)*13+7);const f=MAPF&&MAPF.set&&SETS[MAPF.set];try{if(f)f();if(MAPF&&SP2[MAPF.set])try{SP2[MAPF.set]()}catch(e){console.error('set piece',MAPF.set,e)}if(TR===0)try{neonCity()}catch(e){console.error('neon city',e)}spBillboards();try{window.holoAds&&window.holoAds()}catch(e){console.error('holo ads',e)}spMerge()}catch(e){console.error('set pieces',e)}lookPass(true)}
 
 
 /* ---------- per-map road surfaces ---------- */
