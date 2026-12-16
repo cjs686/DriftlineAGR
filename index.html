@@ -1518,7 +1518,7 @@ makeCraft=window.makeCraft=function(podCol,eng,glow,kind=0,num='07',kit=null){ki
   if(OLD[kind]!==undefined){const g=_old(podCol,eng,glow,OLD[kind],num,kit),cb=g.children[0]||g,fix=[];g.scale.setScalar(SC[kind]);
     g.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(Array.isArray(mt)||!mt||mt.transparent||mt.blending===T.AdditiveBlending||mt.isMeshBasicMaterial)return;fix.push(m)});
     for(const m of fix){const mt=m.material,isG=mt===CM2.glass,isD=mt===CM2.dark||mt===CM2.grille;
-      m.material=isG?glass(0x1a2a5a):cel(isD?paint.clone().multiplyScalar(.82).getHex():mt.color?mt.color.getHex():0xffffff,{map:isD?null:mt.map||null,gr:.8,rim:0xfff0e0,rimS:.3}); /* dark frame parts take the paint */
+      m.material=isG?glass(0x1a2a5a):cel(isD?paint.clone().multiplyScalar(.82).getHex():mt.color?mt.color.getHex():0xffffff,{map:isD?null:mt.map||null,gr:1,sp:.18,spP:24}); /* dark frame parts take the paint; matte and fully grimed like the new craft (big flat facets would otherwise flash glossy) */
       const o=new T.Mesh(smooth(m.geometry),OM);o.castShadow=false;o.userData.ol=1;m.add(o);CX.ols.push(o)}
     bake(g);g.userData.ols=CX.ols;try{for(const m of fix)LKEEP.add(m.material)}catch(e){}return g}
   if(kit&&kit.glow){glow=glow.clone();glow.color.set('#'+kit.glow);eng=eng.clone();eng.color.set('#'+kit.glow).lerp(new T.Color(0xffffff),.35)}
