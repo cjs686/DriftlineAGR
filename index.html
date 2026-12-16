@@ -5026,6 +5026,26 @@ SP2.orbithops=()=>{const c=trackCenter();const bt=cvTex(512,256,(g,w,h)=>{const 
   const rg=new THREE.RingGeometry(R*1.35,R*2.25,200,1),uv=rg.attributes.uv,pos=rg.attributes.position;for(let i=0;i<uv.count;i++){const r=Math.hypot(pos.getX(i),pos.getY(i));uv.setXY(i,(r-R*1.35)/(R*.9),.5)}rg.userData.sp=1;
   const ring=mk(rg,keep(bk(new THREE.MeshBasicMaterial({map:rt,transparent:true,side:THREE.DoubleSide,fog:false,blending:THREE.AdditiveBlending}))),0,0,0,pl);ring.rotation.x=-Math.PI/2+.42;ring.rotation.y=.25;ring.renderOrder=-18;
   const off=new V3(300,520,-450);SPPOST.push(dt=>{sp.rotation.y+=dt*.01;pl.position.copy(cam.position).add(off)})}; /* rides with the camera so it's always vast and never clipped; it writes no depth, so everything solid draws in front of it */
+/* Orbit Hops: a glowing launch pad on the road at every spot the hop throws you, so the take-off reads before you reach it */
+{const _oh=SP2.orbithops;SP2.orbithops=()=>{_oh();
+  const tex=cvTex(128,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(41,240,255,.22)';g.fillRect(0,0,w,h);g.strokeStyle='#29f0ff';g.lineWidth=10;g.strokeRect(5,0,w-10,h);
+    g.lineJoin='miter';for(let k=0;k<3;k++){const y=h*(.82-k*.3);g.strokeStyle=k===0?'#ff5ad2':'#bffcff';g.lineWidth=20;g.beginPath();g.moveTo(16,y);g.lineTo(w/2,y-46);g.lineTo(w-16,y);g.stroke()}});
+  tex.wrapS=THREE.ClampToEdgeWrapping;
+  const mat=keep(new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide}));
+  const padTop=keep(new THREE.MeshBasicMaterial({color:0xff5ad2,fog:false}));const rimM=keep(new THREE.MeshBasicMaterial({color:0x29f0ff,transparent:true,opacity:.9,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+  // where the hop fires: the same test the physics uses (top of a climb), one per 90 m
+  const pts=[];let last=-1e9;for(let x=4;x<Ltot-4;x+=1){if((typeof inLoop==='function'&&inLoop(x))||(typeof rollAt==='function'&&rollAt(x)))continue;
+    const y0=hAtS(x-3),y1=hAtS(x),y2=hAtS(x+3),gb=(y1-hAtS(x-30))/30,g=(y2-y0)/6;if(gb>=.05&&g<=.03&&x-last>=90){pts.push(x);last=x}}
+  const V=new V3(),LEN=14,N=8;
+  for(const s1 of pts){const pos=[],uv=[],idx=[],gS=segAtS(s1),hw=Math.max(3,wAt(gS,s1-gS.s0)/2-1.2);
+    for(let k=0;k<=N;k++){const s=s1-LEN+LEN*k/N;for(const sd of [-1,1]){wPt(s,sd*hw,.08,V);pos.push(V.x,V.y,V.z);uv.push(sd<0?0:1,k/N)}if(k<N){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+    const m=new THREE.Mesh(geo,mat);m.renderOrder=3;SETG.add(m);
+    // a light bar across the lip, right where you leave the road
+    const L=wPt(s1,-hw,.3,new V3()),Rr=wPt(s1,hw,.3,new V3()),bar=new THREE.Mesh(new THREE.BoxGeometry(L.distanceTo(Rr),.25,.5),rimM);bar.position.copy(L).add(Rr).multiplyScalar(.5);bar.lookAt(Rr);bar.rotateY(Math.PI/2);SETG.add(bar);
+    for(const P0 of [L,Rr]){const py=new THREE.Mesh(new THREE.BoxGeometry(.5,4.5,.5),rimM);py.position.copy(P0).add(new V3(0,2.2,0));SETG.add(py);const tp=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),padTop);tp.position.copy(P0).add(new V3(0,4.9,0));SETG.add(tp)}} // glowing pylons mark both ends of the lip
+  let t=0;SPPOST.push(dt=>{t+=dt;tex.offset.y=-(t*1.6%1);mat.opacity=.75+.25*Math.sin(t*9);rimM.opacity=.55+.45*Math.sin(t*9)})}} // chevrons stream toward the lip and the pad pulses
+
 SP2.gyro=()=>{const W=WMAIN/2,acc=spCol('a'),acc2=spCol('b');let n=0; // reactor cores beside the track, pulsing with your speed
   for(let k=0;k<10&&n<4;k++){const s=(k+.4)*Ltot/10;if(brBusy(s,40)||ahead(s,FIN-60)<160||(LOOP.len&&ahead(s,LOOP.s0-80)<LOOP.len+160))continue;let p=null;for(const sd of (n%2?[1,-1]:[-1,1])){const q=spAt(s,sd*(W+46));if(spClear(q.x,q.z,34,q)){p=q;break}}if(!p)continue;reactorCore(p,hAtS(s)+26,n++,acc,acc2);k++}};
 function reactorCore(p,y,i,acc,acc2){const Rl=30,G=dyn(new THREE.Group());G.position.set(p.x,y,p.z);SETG.add(G);
