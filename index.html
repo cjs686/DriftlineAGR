@@ -5842,16 +5842,16 @@ $h('hgDone').onclick=()=>{if(BUSY)return;hangClose();MODE==='career'?toHub():toM
 $h('hgBuy').onclick=()=>{const k=SEL,kt=kitOf(pick),t=kt[k];if(BUSY||t>=TIERS||k==='paint')return;const c=PARTS[k].tiers[t][2];if(MODE==='career'&&t>CAR.mx)return;
   if(GAR.cr<c){pop('Not enough credits','#ff6060');uiSamp('hdeny');return}GAR.cr-=c;kt[k]=t+1;saveGar();setClass(pick);uiSamp('hbuy');BUSY=true;drawUI();
   const part=onBench,slot=slotW(k),pickY=SEAT.y+part.userData.lift+(k==='shield'?1.75:k==='handling'?1.45:1.05),dropY=slot.y+1.15;S2('lift');clawLamp.intensity=1.2;
-  seq([
-    [.8,q=>{CR.x=lerp(0,SEAT.x,q);CR.z=lerp(-.6,SEAT.z,q);setCrane()}],
-    [.8,q=>{CR.y=lerp(5,pickY,q);setCrane()}],
-    [.3,q=>{grip=q;setCrane()},()=>{S2('land',6);HS.remove(part);carried.add(part);part.position.set(0,-(pickY-SEAT.y-part.userData.lift)+.62,0);onBench=null}],
-    [.8,q=>{CR.y=lerp(pickY,5,q);setCrane()}],
-    [1.8,q=>{CR.x=lerp(SEAT.x,slot.x,q);CR.z=lerp(SEAT.z,slot.z,q);setCrane();part.rotation.y=-.5+q*1.4}],
-    [1,q=>{CR.y=lerp(5,dropY,q);setCrane()},()=>{S2('land',8);sparkCloud(slot,2.4);weldSfx()}],
-    [.7,q=>{part.scale.multiplyScalar(1-q*.2);grip=1-q;setCrane()},()=>{carried.remove(part);buildShip()}], // the sparks hide the swap to the upgraded craft
-    [1,q=>{CR.y=lerp(dropY,5,q);setCrane()}],
-  ],()=>{BUSY=false;clawLamp.intensity=0;toast(PARTS[k].tiers[t][0]+' installed');drawUI();swipeTo(k,1);seq([[1.4,q=>{CR.x=lerp(slot.x,0,q);CR.z=lerp(slot.z,-.6,q);setCrane()}]])})};
+  seq([ // install runs at double speed
+    [.4,q=>{CR.x=lerp(0,SEAT.x,q);CR.z=lerp(-.6,SEAT.z,q);setCrane()}],
+    [.4,q=>{CR.y=lerp(5,pickY,q);setCrane()}],
+    [.15,q=>{grip=q;setCrane()},()=>{S2('land',6);HS.remove(part);carried.add(part);part.position.set(0,-(pickY-SEAT.y-part.userData.lift)+.62,0);onBench=null}],
+    [.4,q=>{CR.y=lerp(pickY,5,q);setCrane()}],
+    [.9,q=>{CR.x=lerp(SEAT.x,slot.x,q);CR.z=lerp(SEAT.z,slot.z,q);setCrane();part.rotation.y=-.5+q*1.4}],
+    [.5,q=>{CR.y=lerp(5,dropY,q);setCrane()},()=>{S2('land',8);sparkCloud(slot,1.2);weldSfx()}],
+    [.35,q=>{part.scale.multiplyScalar(1-q*.2);grip=1-q;setCrane()},()=>{carried.remove(part);buildShip()}], // the sparks hide the swap to the upgraded craft
+    [.5,q=>{CR.y=lerp(dropY,5,q);setCrane()}],
+  ],()=>{BUSY=false;clawLamp.intensity=0;toast(PARTS[k].tiers[t][0]+' installed');drawUI();swipeTo(k,1);seq([[.7,q=>{CR.x=lerp(slot.x,0,q);CR.z=lerp(slot.z,-.6,q);setCrane()}]])})};
 
 /* ---------- camera fixed on the bench; a slight sway with your finger ---------- */
 let swayX=0,swayY=0;addEventListener('pointermove',e=>{swayX=e.clientX/innerWidth-.5;swayY=e.clientY/innerHeight-.5});
