@@ -1949,7 +1949,7 @@ function buildCircuit(){JZ=[];
     // curved corner into the next run: a fan of short pieces around a circle
     const th=turn(i),d=r.dOut;if(Math.abs(th)>1e-6&&d>0){const rad=d/Math.tan(Math.abs(th)/2),m=Math.max(2,Math.ceil(Math.abs(th)/(7*Math.PI/180))),dl=th/m,c=2*rad*Math.sin(Math.abs(dl)/2);
       const cw=gp&&gNx?GW:W,n1=segs.length;for(let k=0;k<m;k++)[x,z,s]=addSegA(a+(k+.5)*dl,x,z,s,c,cw,cw,true);if(gp&&gNx)for(let k=n1;k<segs.length;k++)segs[k].grip=1}}
-  ICEPLAN=null;const CWT={3:WBASE*1.5,4:WBASE*1.98,5:WBASE*1.32}[TR]; /* Cryos corners 1.5x wider too */ // wider corners: Zenith 1.5x, Cryos and Pyre at Kessler width (Cryos ice corners 1.5x)
+  ICEPLAN=null;const CWT={3:WBASE*1.5,4:WBASE*1.584,5:WBASE*1.32}[TR]; /* Cryos corners 1.2x wider */ // wider corners: Zenith 1.5x, Cryos and Pyre at Kessler width (Cryos ice corners 1.5x)
   if(CWT){const TP=40,out=[],n=segs.length,cw=new Float32Array(n),cs=[];
     for(let k=0;k<n;k++)if(segs[k].arc&&!segs[(k-1+n)%n].arc){let e=k;while(segs[(e+1)%n].arc&&(e+1)%n!==k)e=(e+1)%n;cs.push({a:k,b:e,s0:segs[k].s0,s1:segs[e].s0+segs[e].L})}
     if(TR===4){ICEPLAN=[];let lastE=6*T+40;for(const c of cs){if(ICEPLAN.length>=5)break;if(c.s0-50<lastE+(ICEPLAN.length?s/9:0)||c.s1+40>s-20)continue;c.ice=true;ICEPLAN.push({s0:c.s0-50,len:c.s1-c.s0+90,kind:'ice',dir:ICEPLAN.length%2?1:-1});lastE=c.s1+40}} // ice sits on whole corners, so those corners get the extra room
@@ -1967,7 +1967,7 @@ function buildCircuit(){JZ=[];
   segs.forEach(g=>{const n=g.next,cr=g.ux*n.uz-g.uz*n.ux;if(Math.abs(cr)>1e-4&&!g.arc)g.chev=Math.sign(cr)});
   planVert();placeWeaponPads();
   FIN=6*T;addPadChains();segs.forEach(makeChunks);buildFrames();buildTrackGrid();setupHazards();findShortcuts();buildBranch();if(BANK.on&&!BANK.corners&&BRANCHES.length){for(const B of BRANCHES){const ez=B.ARC*.22;BANK.cuts.push([B.sA-50,B.sA+ez+40],[B.sB-ez-40,B.sB+50])}buildBank();buildBranch()} // walls everywhere: flatten them at the fork mouths, then lay the forks again on the final surface
-  clearForkPickups();makeZones();bankPickups();planCave();
+  clearForkPickups();makeZones();bankPickups();clearIcePickups();planCave();
 }
 // ---------- the fork: a second, separate route that peels off the circuit and rejoins it 10-15 s later ----------
 // The branch is a chain of solid chord pieces (the shortcut machinery), so physics, progress and the camera all just work.
@@ -2147,6 +2147,8 @@ function placeZones(kind,n,lens,gap,from){let k=0,last=-1e9;
   for(let s0=from;s0<Ltot-60&&k<n;s0+=8){if(s0-last<gap)continue;let len=0;for(const L2 of lens)if(s0+L2<=Ltot-30&&zoneClear(s0,L2,kind)){len=L2;break}if(!len)continue;
     const pz=ZONES[ZONES.length-1],chain=kind==='river'&&pz&&pz.kind==='river'&&s0-(pz.s0+pz.len)<12,rs=(((Math.sin(s0*12.9898+Ltot*.0731)*43758.5453)%1)+1)%1; // rivers: a random side, kept along a continuous run
     ZONES.push({s0,len,kind,dir:kind==='river'?(chain?pz.dir:rs<.5?1:-1):(k%2?1:-1)});last=s0;k++;if(kind==='river')s0+=len-8}}
+function clearIcePickups(){if(TR!==4)return;const ice=ZONES.filter(z=>z.kind==='ice');if(!ice.length)return; // no boost pads or weapon pads on the ice sheets
+  const on=sa=>ice.some(z=>ahead(sa,z.s0-6)<z.len+12);for(const g of segs){g.pads=g.pads.filter(p=>!on(g.s0+p.t));if(g.wpads)g.wpads=g.wpads.filter(p=>!on(g.s0+p.t))}}
 function makeZones(){ZONES=[];HASFLIP=false;const G=GENP||{};
   const add=(kind,mult=1)=>{if(kind==='river')placeZones('river',mult>1?60:5,[160,120,90,60],mult>1?0:Ltot/6,FIN+30);
     else if(kind==='flip')placeZones('flip',Math.max(1,Math.round(2*mult)),[200,160,130,110,90],Ltot/5,Ltot*.04);
@@ -5412,7 +5414,7 @@ function portTick(dt){return;if(!PORT.mesh||!PORT.name)return;const vis=['tP3','
   const S2=192;if(!PORT.rt){PORT.rt=new THREE.WebGLRenderTarget(S2,S2);PORT.px=new Uint8Array(S2*S2*4);PORT.img=new ImageData(S2,S2)}
   const prevC=new THREE.Color();R.getClearColor(prevC);const prevA=R.getClearAlpha();R.setRenderTarget(PORT.rt);R.setClearColor(0x000000,0);R.clear();R.render(PORT.scene,PORT.cam);R.readRenderTargetPixels(PORT.rt,0,0,S2,S2,PORT.px);R.setRenderTarget(null);R.setClearColor(prevC,prevA);
   const d=PORT.img.data,src=PORT.px;for(let y=0;y<S2;y++){const a=(S2-1-y)*S2*4,b=y*S2*4;d.set(src.subarray(a,a+S2*4),b)}for(const c of vis)c.getContext('2d').putImageData(PORT.img,0,0)}
-function setTrack(i,cand){GANTS.clear();TR=i;CURM=cand&&cand.mi!=null?cand.mi:0;setLook(i);WMUL=[1.32,1.6,1.32,1,1.875,1.2,1.44,1.69][i]; /* Cryos 1.5x wider */WMAIN=WBASE*WMUL*(cand&&cand.hard?.9:1);BW_GORE=WMAIN*.36+1.5;LOOP.shift=WMAIN+3;LAPS=[2,2,2,3,3,3,3,3][i];CUR=cand||null;themeColours(i);TH=THEMES[i];TF=TFEEL[i]||TFEEL[0];GRAV=GRAV0*(TF.grav||1);try{localStorage.setItem('driftline-track',i)}catch(e){}
+function setTrack(i,cand){GANTS.clear();TR=i;CURM=cand&&cand.mi!=null?cand.mi:0;setLook(i);WMUL=[1.32,1.6,1.32,1,1.5,1.2,1.44,1.69][i]; /* Cryos 1.2x wider (ice corners 1.5x) */WMAIN=WBASE*WMUL*(cand&&cand.hard?.9:1);BW_GORE=WMAIN*.36+1.5;LOOP.shift=WMAIN+3;LAPS=[2,2,2,3,3,3,3,3][i];CUR=cand||null;themeColours(i);TH=THEMES[i];TF=TFEEL[i]||TFEEL[0];GRAV=GRAV0*(TF.grav||1);try{localStorage.setItem('driftline-track',i)}catch(e){}
   for(const c of chunks){if(c.g){S.remove(c.g);c.g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose()})}if(c.fx)S.remove(c.fx)}
   segs=[];chunks=[];shortcuts=[];WCORES.length=0;for(const b of blocks){S.remove(b.g);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}blocks=[];
   const src=i===0?T1:TH;LOOP.n=1;MAPF={};MEGAZ=null;if(cand){DESIGN=cand.design;HKEY=cand.hkey;BKEY=cand.bkey;Object.assign(LOOP,cand.loop);LOOP.shift=(WMAIN+3)*(LOOP.n||1);MAPF=cand.mapf||{};MEGAZ=cand.mz||null;GENP=cand.genp}else{const STR=[2.45,3.35,1.2,1.2,1.2,1.2,1.2,1.2][i];DESIGN=(src.design||T1.design).map(([h,k,wc,ex])=>[h,k*STR,wc,ex&&Object.assign({},ex,ex.pads?{pads:ex.pads.map(([t,l])=>[t*STR,l])}:{})]);HKEY=src.hkey||T1.hkey;BKEY=src.bkey;Object.assign(LOOP,src.loop||{s0:0,len:0})}BIOMES=src.biomes||T1.biomes;makeBiomeMats();applySurface(i);ZC.forEach((c,k)=>c.copy(BC[0][k]));
