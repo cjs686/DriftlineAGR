@@ -5969,14 +5969,15 @@ function dressTrack(){for(const o of GR.props){S.remove(o);if(o.geometry&&o.isMe
   const F={C:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()},W=WMAIN/2,L={col:[],beam:[],haz:[],lamp:[],pipe:[],flange:[],walk:[],rail:[],post:[],crate:[],drum:[],sign:[]},glows=[];
   const side=s=>Math.sin(s*.0023)>0?1:-1; const GANT=[0,2,5,6].includes(TR)&&!(WP&&WP.cave); // overhead gantries in the industrial worlds; walkways and pipes everywhere // the walkway and pipes swap sides now and then
   let lastG=-999;
-  for(let s=20;s<Ltot-10;s+=2){frameAt(s,F);
+  const hwAt=s=>{const g=segAtS(s);return Math.max(W,wAt(g,s-g.s0)/2)}; // the road's real half-width here (Cryos ice corners run wider than the straights)
+  for(let s=20;s<Ltot-10;s+=2){frameAt(s,F);const Wl=Math.max(hwAt(s),hwAt(s-6),hwAt(s+6));
     // gantry every ~70 m where nothing is jumping
-    if(GANT&&s-lastG>70&&clearAt(s)&&[-1,1].every(k=>scClear(F.C.x+F.N.x*k*(W+2.2),F.C.z+F.N.z*k*(W+2.2),1.4))){lastG=s;for(const k of[-1,1]){L.col.push(gmat(F,k*(W+2.2),4.5,0,.5,9,.5));L.haz.push(gmat(F,k*(W+2.2),1,0,.55,.8,.55))}
-      L.beam.push(gmat(F,0,9.1,0,2*W+5,.55,.6));L.haz.push(gmat(F,0,8.75,0,2*W+5,.14,.62));
-      for(const k of[-.45,.45]){L.lamp.push(gmat(F,k*W,8.3,0,1.2,.12,.35));const g=new THREE.Sprite(GRMX.glow);g.position.copy(F.C).addScaledVector(F.N,k*W).addScaledVector(F.U,8.15);g.scale.setScalar(3);glows.push(g)}
+    if(GANT&&s-lastG>70&&clearAt(s)&&[-1,1].every(k=>scClear(F.C.x+F.N.x*k*(Wl+2.2),F.C.z+F.N.z*k*(Wl+2.2),1.4))){lastG=s;for(const k of[-1,1]){L.col.push(gmat(F,k*(Wl+2.2),4.5,0,.5,9,.5));L.haz.push(gmat(F,k*(Wl+2.2),1,0,.55,.8,.55))}
+      L.beam.push(gmat(F,0,9.1,0,2*Wl+5,.55,.6));L.haz.push(gmat(F,0,8.75,0,2*Wl+5,.14,.62));
+      for(const k of[-.45,.45]){L.lamp.push(gmat(F,k*Wl,8.3,0,1.2,.12,.35));const g=new THREE.Sprite(GRMX.glow);g.position.copy(F.C).addScaledVector(F.N,k*Wl).addScaledVector(F.U,8.15);g.scale.setScalar(3);glows.push(g)}
       if(gr()<.4)L.sign.push(gmat(F,0,9.95,.31,3.2,1.2,.06))}
     // pipe run and walkway on one side, in 6 m sections
-    if(s%6===0&&scClear(F.C.x+F.N.x*side(s)*(W+3.6),F.C.z+F.N.z*side(s)*(W+3.6),3.6)){const k=side(s),lat=k*(W+3.6);L.pipe.push(gmat(F,lat+k*.9,2.2,0,.32,6.05,.32,Math.PI/2,0,0));L.pipe.push(gmat(F,lat+k*1.3,1.4,0,.22,6.05,.22,Math.PI/2,0,0));L.flange.push(gmat(F,lat+k*.9,2.2,3,.42,.16,.42,Math.PI/2,0,0));
+    if(s%6===0&&scClear(F.C.x+F.N.x*side(s)*(Wl+3.6),F.C.z+F.N.z*side(s)*(Wl+3.6),3.6)){const k=side(s),lat=k*(Wl+3.6);L.pipe.push(gmat(F,lat+k*.9,2.2,0,.32,6.05,.32,Math.PI/2,0,0));L.pipe.push(gmat(F,lat+k*1.3,1.4,0,.22,6.05,.22,Math.PI/2,0,0));L.flange.push(gmat(F,lat+k*.9,2.2,3,.42,.16,.42,Math.PI/2,0,0));
       L.walk.push(gmat(F,lat-k*.6,-.05,0,2.2,.1,6.05));L.rail.push(gmat(F,lat-k*1.65,1.05,0,.06,.06,6.05));L.post.push(gmat(F,lat-k*1.65,.55,0,.07,1.1,.07));
       for(let j=0;j<3;j++)L.post.push(gmat(F,lat+k*.9,1.1,(j-1)*2,.09,2.2,.09));
       if(gr()<.35){const n=1+(gr()*3|0);for(let i=0;i<n;i++){const sz=.6+gr()*.5;L.crate.push(gmat(F,lat-k*(.2+gr()*.8),sz/2+i*sz*.98*(gr()<.4?1:0),(gr()-.5)*4,sz,sz,sz,0,gr()*1,0))}}
@@ -5986,7 +5987,7 @@ function dressTrack(){for(const o of GR.props){S.remove(o);if(o.geometry&&o.isMe
   ginst(B,GRMX.crate,L.crate);ginst(Cy,GRMX.drum,L.drum);ginst(B,GRMX.sign,L.sign);
   for(const g of glows){g.userData.noGrime=1;S.add(g);GR.props.push(g)}
   // sagging cable bundles between gantries
-  let prev=null;for(let s=20;s<Ltot-10;s+=70){frameAt(s,F);const a=F.C.clone().addScaledVector(F.N,W+2.2).addScaledVector(F.U,8.6);if(prev&&a.distanceTo(prev)<90){const m=a.clone().add(prev).multiplyScalar(.5);m.y-=2.2;
+  let prev=null;for(let s=20;s<Ltot-10;s+=70){frameAt(s,F);const a=F.C.clone().addScaledVector(F.N,hwAt(s)+2.2).addScaledVector(F.U,8.6);if(prev&&a.distanceTo(prev)<90){const m=a.clone().add(prev).multiplyScalar(.5);m.y-=2.2;
     const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([prev,m,a]),20,.07,6,false),GRMX.rubber);tb.userData.noGrime=1;S.add(tb);GR.props.push(tb)}prev=a}}
 // ash and dust drifting through the air around you
 const GDN=500,gdg=new THREE.BufferGeometry(),gdp=new Float32Array(GDN*3);for(let i=0;i<GDN;i++){gdp[i*3]=(Math.random()-.5)*60;gdp[i*3+1]=Math.random()*20;gdp[i*3+2]=(Math.random()-.5)*60}
