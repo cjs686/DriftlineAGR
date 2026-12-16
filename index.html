@@ -6028,7 +6028,7 @@ setInterval(()=>{if(!d.body.classList.contains('feedOn'))return;const n=(fi+1)%f
 {const z=d.createElement('div');z.className='fzs';z.style.backgroundImage=sn.querySelector('.f').style.backgroundImage;feed.appendChild(z)} // the feed's own static: only the picture goes to snow, not the menu
 const menu=d.getElementById('menu'),h1=menu&&menu.querySelector('.mtitle h1');if(h1&&!h1.querySelector('.tear')){const s=d.createElement('span');s.className='tear';s.setAttribute('aria-hidden','true');s.textContent=h1.textContent;h1.appendChild(s)}
 const seen=new WeakMap();
-const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{const vis=!o.classList.contains('hide')&&getComputedStyle(o).display!=='none';if(vis){any=true;top=o.id;if(!seen.get(o)&&booted)change(o.id)}seen.set(o,vis)});
+const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{const vis=!o.classList.contains('hide')&&getComputedStyle(o).display!=='none';if(vis){any=true;top=o.id;if(!seen.get(o)&&booted){if(o.id==='ov')setCh('ov',false);else change(o.id)}} /* the results card cuts straight in over the race: no static */seen.set(o,vis)});
   const hg=d.getElementById('hgUI'),hang=hg&&!hg.hidden;if(hang&&!seen.get(hg)&&booted)change('hang');if(hg)seen.set(hg,hang);
   const spl=d.getElementById('splash'),splOn=!!(spl&&!spl.classList.contains('out'));
   if(splOn)setCh('splash',false);else if(d.body.classList.contains('cineOn'))setCh('cine',false);else if((d.getElementById('vicOv')||{}).classList&&(d.getElementById('vicOv').classList.contains('on')||d.getElementById('statOv').classList.contains('on')))setCh('vic',false);else if(top&&!hang)setCh(top,false);
