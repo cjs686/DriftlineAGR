@@ -710,6 +710,21 @@ body.tRace.fxJit #gl{animation:lkJit 5s steps(1) infinite}
 #rTalk b::before{content:''!important}
 #rTalk span{color:#14121c!important;font:700 16px/1.18 'Chakra Petch',sans-serif!important;text-shadow:none!important;margin-top:0!important}
 </style><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&display=swap" rel="stylesheet">
+<style>
+/* ===== how to play: an 80s mecha-anime lesson card (matches the B4 title: tricolour stripes, white slanted letters with a blue drop, ink outlines) ===== */
+#howOv{background:radial-gradient(ellipse 120% 80% at 50% 30%,#18224a 0,#0b1030 55%,#05060f 100%)!important;gap:9px!important}
+#howOv::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(120,150,255,.08) 1.2px,transparent 1.6px) 0 0/12px 12px}
+#howOv>*{position:relative}
+#howOv .hk{font:400 20px/1 'VT323',monospace!important;letter-spacing:.12em!important;color:#07050c!important;background:#ffd23f;padding:3px 10px 2px;border:2px solid #07050c;box-shadow:3px 3px 0 #07050c;transform:skewX(-12deg)}
+#howOv>b#howT{font:800 30px/1.05 Orbitron,sans-serif!important;letter-spacing:.06em!important;color:#f6f8fc!important;-webkit-text-stroke:1.4px #07050c;paint-order:stroke fill;text-shadow:3px 3px 0 #1f3f9a,5px 5px 0 #07050c;transform:skewX(-10deg);padding:4px 18px 8px;isolation:isolate}
+#howOv>b#howT::before{content:'';position:absolute;left:-30px;right:-30px;top:52%;height:18px;z-index:-1;background:linear-gradient(#1f5fd1 0 50%,transparent 50% 58%,#e8262e 58% 80%,transparent 80% 86%,#ffd23f 86%);transform:skewX(-20deg)}
+#howOv .hstage{height:min(34vh,270px)!important}
+#howOv .hstage canvas{border:3px solid #07050c!important;border-radius:0!important;box-shadow:0 0 0 2px #f6f8fc,7px 7px 0 2px #07050c;background:#10162e!important}
+#howP{max-width:400px!important;width:min(100%,400px);min-height:0!important;margin:4px 0 0!important;padding:9px 12px 10px!important;text-align:left;font:600 14.5px/1.35 'Chakra Petch',sans-serif!important;color:#14121c!important;background:#f6f0dc;border:3px solid #07050c;box-shadow:inset 0 -5px 0 #ffd23f,5px 5px 0 #07050c}
+#howOv .hnav button{width:38px!important;height:46px!important;background:#ffd23f!important;color:#07050c!important;border:3px solid #07050c!important;box-shadow:3px 3px 0 #07050c;font:700 26px/1 'Chakra Petch',sans-serif!important;border-radius:0!important}
+#howOv .hpips{gap:6px!important}#howOv .hpips i{width:22px!important;height:7px!important;border-radius:0!important;background:rgba(246,248,252,.2)!important;border:2px solid #07050c;transform:skewX(-20deg)}#howOv .hpips i.on{background:#ffd23f!important}
+#howOv #howDone{font:700 16px/1 'Chakra Petch',sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;color:#f6f8fc!important;background:#e8262e!important;border:3px solid #07050c!important;box-shadow:4px 4px 0 #07050c!important;border-radius:0!important;padding:12px 34px!important;transform:skewX(-12deg)}
+</style>
 </head>
 <body>
 <div id="splash" aria-label="Todaro Games">
@@ -850,7 +865,7 @@ body.tRace.fxJit #gl{animation:lkJit 5s steps(1) infinite}
 <div id="howOv" role="dialog" aria-label="How to play">
   <span class="hk">How to play</span><b id="howT">Turning</b>
   <div class="hstage"><canvas id="howC"></canvas><div class="qnav hnav"><button id="howPrev" aria-label="Previous">‹</button><button id="howNext" aria-label="Next">›</button></div></div>
-  <p id="howP" hidden></p><span class="hpips" id="howPips"></span>
+  <p id="howP"></p><span class="hpips" id="howPips"></span>
   <button class="btn pri" id="howDone">Done</button>
 </div>
 <div id="tutBox" class="hide"><b id="tutT"></b><p id="tutP"></p><span id="tutH"></span></div>
@@ -3765,21 +3780,23 @@ const HOWP=[['Turning','Touch and hold the left or right side of the screen to s
  ['Weapons','Fly through a weapon pad to pick one up, then swipe up with either thumb to fire. Hits spin rivals out and knock down their shield.'],
  ['Boost pads','Drive over the glowing chevrons for an instant burst of speed. Line them up with your drift boosts to stay out front.']];
 const HOW={i:0,t:0,on:false,raf:0,last:0,scr:0};
-function howGo(i){HOW.i=(i+HOWP.length)%HOWP.length;HOW.t=0;HOW.scr=0;$('howT').textContent=HOWP[HOW.i][0];$('howP').textContent=HOWP[HOW.i][1];$('howPips').innerHTML=HOWP.map((_,k)=>'<i'+(k===HOW.i?' class="on"':'')+'></i>').join('')}
+function howGo(i){HOW.i=(i+HOWP.length)%HOWP.length;HOW.t=0;HOW.scr=0;const hk=$('howOv').querySelector('.hk');if(hk)hk.textContent='LESSON 0'+(HOW.i+1)+' / 0'+HOWP.length;$('howT').textContent=HOWP[HOW.i][0];$('howP').textContent=HOWP[HOW.i][1];$('howPips').innerHTML=HOWP.map((_,k)=>'<i'+(k===HOW.i?' class="on"':'')+'></i>').join('')}
 function howOpen(){HOW.on=true;$('howOv').classList.add('on');howGo(0);const c=$('howC'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;HOW.d=d;HOW.last=performance.now();cancelAnimationFrame(HOW.raf);HOW.raf=requestAnimationFrame(howFrame)}
 function howClose(){HOW.on=false;$('howOv').classList.remove('on');cancelAnimationFrame(HOW.raf)}
 $('bHow').onclick=howOpen;$('howDone').onclick=howClose;$('howPrev').onclick=()=>howGo(HOW.i-1);$('howNext').onclick=()=>howGo(HOW.i+1);
 addEventListener('keydown',e=>{if(!HOW.on)return;if(e.key==='ArrowLeft')howGo(HOW.i-1);else if(e.key==='ArrowRight')howGo(HOW.i+1);else if(e.key==='Escape')howClose()});
 function howFrame(now){if(!HOW.on)return;const dt=Math.min(.05,(now-HOW.last)/1000);HOW.last=now;HOW.t+=dt;
-  const c=$('howC'),x=c.getContext('2d'),d=HOW.d,W=c.width/d,H=c.height/d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.fillStyle='#0b0d14';x.fillRect(0,0,W,H);
+  const c=$('howC'),x=c.getContext('2d'),d=HOW.d,W=c.width/d,H=c.height/d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.fillStyle='#10162e';x.fillRect(0,0,W,H);x.fillStyle='rgba(120,150,255,.07)';for(let yy=6;yy<H;yy+=12)for(let xx=(yy/12%2)*6+6;xx<W;xx+=12)x.fillRect(xx,yy,2,2); // halftone dots behind the lesson
   try{HOWD[HOW.i](x,W,H,HOW.t,dt)}catch(e){console.error(e)}HOW.raf=requestAnimationFrame(howFrame)}
-const HC={road:'#1c1f29',edge:'#ff5a1f',me:'#29f0ff',riv:'#ff4fd8',line:'rgba(255,255,255,.35)'};
-function hShip(x,X,Y,a,col,k=1){x.save();x.translate(X,Y);x.rotate(a);x.scale(k,k);x.fillStyle='rgba(255,140,60,.9)';x.beginPath();x.arc(0,13,3.5+Math.random()*1.5,0,6.3);x.fill();
-  x.fillStyle=col;x.beginPath();x.moveTo(0,-17);x.lineTo(10,10);x.lineTo(4,7);x.lineTo(0,12);x.lineTo(-4,7);x.lineTo(-10,10);x.closePath();x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(0,-3,2.6,5,0,0,6.3);x.fill();x.restore()}
-function hRoad(x,W,H,cx,rw,scr){x.lineCap='round';for(const [w,c] of [[rw+6,HC.edge],[rw,HC.road]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let y=-10;y<=H+10;y+=6){const X=cx(y);y<0?x.moveTo(X,y):x.lineTo(X,y)}x.stroke()}
+const HC={road:'#232a4a',edge:'#e8262e',me:'#29f0ff',riv:'#ff4fd8',line:'rgba(255,255,255,.5)',ink:'#07050c'};
+function hShip(x,X,Y,a,col,k=1){x.save();x.translate(X,Y);x.rotate(a);x.scale(k,k);x.lineJoin='round';const f=4+Math.random()*1.6; // cel craft: flat colours, ink outline, two-tone jet flame
+  x.fillStyle='#ff7a1a';x.strokeStyle=HC.ink;x.lineWidth=2;x.beginPath();x.moveTo(-4,11);x.lineTo(0,13+f*2);x.lineTo(4,11);x.closePath();x.fill();x.stroke();x.fillStyle='#ffe14a';x.beginPath();x.moveTo(-2,11);x.lineTo(0,12+f);x.lineTo(2,11);x.fill();
+  x.fillStyle=col;x.beginPath();x.moveTo(0,-17);x.lineTo(10,10);x.lineTo(4,7);x.lineTo(0,12);x.lineTo(-4,7);x.lineTo(-10,10);x.closePath();x.fill();x.lineWidth=2.4;x.stroke();x.fillStyle='rgba(7,5,12,.28)';x.beginPath();x.moveTo(0,-17);x.lineTo(0,12);x.lineTo(-4,7);x.lineTo(-10,10);x.closePath();x.fill();
+  x.fillStyle='#fff';x.beginPath();x.ellipse(0,-3,2.6,5,0,0,6.3);x.fill();x.lineWidth=1.4;x.stroke();x.restore()}
+function hRoad(x,W,H,cx,rw,scr){x.lineCap='round';for(const [w,c] of [[rw+14,HC.ink],[rw+10,'#ffd23f'],[rw+6,HC.edge],[rw+2,HC.ink],[rw,HC.road]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let y=-10;y<=H+10;y+=6){const X=cx(y);y<0?x.moveTo(X,y):x.lineTo(X,y)}x.stroke()}
   x.strokeStyle=HC.line;x.lineWidth=2;x.setLineDash([12,16]);x.lineDashOffset=-scr;x.beginPath();for(let y=-10;y<=H+10;y+=6){const X=cx(y);y<0?x.moveTo(X,y):x.lineTo(X,y)}x.stroke();x.setLineDash([])}
-function hFinger(x,X,Y,lbl,t){const p=.5+.5*Math.sin(t*8);x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(X,Y,22+p*5,0,6.3);x.fill();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(X,Y,11,0,6.3);x.fill();
-  if(lbl){x.font='700 12px "Chakra Petch",sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText(lbl,X,Y-32)}}
+function hFinger(x,X,Y,lbl,t){const p=.5+.5*Math.sin(t*8);x.strokeStyle='#ffd23f';x.lineWidth=3;x.beginPath();x.arc(X,Y,18+p*8,0,6.3);x.stroke();x.fillStyle='#f6f0dc';x.strokeStyle=HC.ink;x.lineWidth=3;x.beginPath();x.arc(X,Y,11,0,6.3);x.fill();x.stroke();
+  if(lbl){x.font='400 20px VT323,monospace';x.textAlign='center';x.lineWidth=4;x.strokeStyle=HC.ink;x.strokeText(lbl,X,Y-32);x.fillStyle='#ffd23f';x.fillText(lbl,X,Y-32)}}
 function hLabel(x,W,txt,col,y=26){return;x.font='700 15px Orbitron,sans-serif';x.textAlign='center';x.fillStyle=col;x.fillText(txt,W/2,y)}
 function hStreaks(x,X,Y,col,n=7,len=26){x.strokeStyle=col;x.lineWidth=2;for(let i=0;i<n;i++){const ox=(i-(n-1)/2)*6,oy=20+((i*37+HOW.t*400)%40);x.globalAlpha=.7;x.beginPath();x.moveTo(X+ox,Y+oy);x.lineTo(X+ox,Y+oy+len);x.stroke()}x.globalAlpha=1}
 const HOWD=[
@@ -3789,7 +3806,7 @@ const HOWD=[
   x.fillStyle='rgba(255,255,255,.05)';x.fillRect(dir>0?W/2:0,0,W/2,H);hShip(x,X,y0,a,HC.me);hFinger(x,dir>0?W*.84:W*.16,H*.86,dir>0?'HOLD ▶':'◀ HOLD',t)},
  (x,W,H,t)=>{ // drifting: slide round a right-hander, trail charges cyan > yellow > red, let go for the boost
   const T=5,u=(t%T),R=W*.26,x0=W*.32,yA=H*.62,L1=H+20-yA,La=Math.PI/2*R,L2=W+40-(x0+R),Lt=L1+La+L2;
-  x.lineCap='butt';for(const [w,c] of [[W*.3+6,HC.edge],[W*.3,HC.road]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x0,H+20);x.lineTo(x0,yA);x.arc(x0+R,yA,R,Math.PI,Math.PI*1.5);x.lineTo(W+40,yA-R);x.stroke()}
+  x.lineCap='butt';for(const [w,c] of [[W*.3+14,HC.ink],[W*.3+10,'#ffd23f'],[W*.3+6,HC.edge],[W*.3+2,HC.ink],[W*.3,HC.road]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x0,H+20);x.lineTo(x0,yA);x.arc(x0+R,yA,R,Math.PI,Math.PI*1.5);x.lineTo(W+40,yA-R);x.stroke()}
   const at=dd=>{if(dd<L1)return[x0,H+20-dd,-Math.PI/2,0];dd-=L1;if(dd<La){const th=Math.PI+dd/R;return[x0+R+R*Math.cos(th),yA+R*Math.sin(th),th+Math.PI/2,dd/La]}dd-=La;return[x0+R+dd,yA-R,0,1]};
   const run=3.6,boost=u>run,sp=Lt/(run+1.4*.6),dist=Math.min(u,run)*sp+(boost?(u-run)*sp*1.9:0);
   for(let k=40;k>=1;k--){const dd=dist-k*5;if(dd<L1)continue;const p=at(dd),dtm=(dd-L1)/sp;if(dd>L1+La+12)continue;x.fillStyle=dtm<.7?'#29f0ff':dtm<1.3?'#ffe14a':'#ff3a2a';x.globalAlpha=(1-k/40)*.9;x.beginPath();x.arc(p[0],p[1],3.4,0,6.3);x.fill()}x.globalAlpha=1;
