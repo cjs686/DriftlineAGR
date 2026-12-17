@@ -3509,7 +3509,7 @@ function drawMapBase(){
 }
 
 // ---------- audio: every sound is synthesized live with Web Audio (no files) ----------
-const AU={ctx:null,mus:true,fx:true,bar:0,step:0,next:0,zone:0,mode:'menu'};
+const AU={ctx:null,mus:true,fx:true,bar:0,step:0,next:0,zone:0,mode:'menu',thHold:1e9}; /* the menu theme waits until the main menu appears after the boot static */
 function themeFetch(){return AU.thAB=fetch('music/theme.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}themeFetch(); /* menu theme loads with the page so it can start under the splash */
 try{const old=localStorage.getItem('driftline-sound')==='off',m=localStorage.getItem('driftline-music'),f=localStorage.getItem('driftline-fx');AU.mus=m?m!=='off':!old;AU.fx=f?f!=='off':!old}catch(e){}
 // hover engine: detuned saw drone + sub octave, soft-saturated (so the bass still reads on phone speakers), a resonant low-pass that opens with speed,
@@ -6419,7 +6419,7 @@ const BLOOMK=(()=>{const U={value:1},done=new WeakSet();
  P.innerHTML='<button class="lkH">HIDE SLIDERS</button><div class="lkB">'+row('crt','CRT')+row('fx','FILTER')+row('toon','CARTOON')+row('ani','RECOLOR')+row('glo','GLOW')+'<div class="lkS"></div></div>';setInterval(()=>{const e=P.querySelector('.lkS');if(e)e.textContent='LOOK '+(window.LOOKST||'?')},500);P.querySelector('.lkH').onclick=e=>{e.stopPropagation();const h=P.classList.toggle('hid');e.target.textContent=h?'SHOW SLIDERS':'HIDE SLIDERS'};
  const apply=()=>{document.body.style.setProperty('--fx',LOOKV.fx);document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('fxJit',LOOKV.fx>.35)};
  P.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LOOKV[k]=+e.target.value/100;apply()}});P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;LOOKV[k]=+e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';apply()});apply()}
-addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu()}),{once:true}); // the opening plays between the splash and the main menu
+addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu();AU.thHold=AU.ctx?AU.ctx.currentTime+.3:0}),{once:true}); // the opening plays between the splash and the main menu
 function cineLoad(k){const sh=CSX.shots[k],pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
 function cineCam(){const sh=CSX.shots[CINE.i];if(!sh)return;const k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT)),e=k*k*(3-2*k);
