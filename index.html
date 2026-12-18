@@ -2161,7 +2161,7 @@ const streakTex=(()=>{const c=document.createElement('canvas');c.width=512;c.hei
   g.globalAlpha=.2;g.fillStyle='#fff';g.fillRect(0,0,512,256);g.globalAlpha=.9;g.fillRect(0,0,512,5);g.fillRect(0,251,512,5); // faint glow over the whole lane so it reads as one stream
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
 const BEAMM=new THREE.MeshBasicMaterial({map:null,color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-const streakMat=new THREE.MeshBasicMaterial({map:streakTex,color:0x5fffd0,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const streakMat=new THREE.MeshBasicMaterial({map:streakTex,color:0x5fffd0,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}); /* drawn over the deck so the road's chord sag on sloped turns never cuts through it */
 BEAMM.map=streakTex;BEAMM.color.setHex(0xff5aa8);
 const boltTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=32;const g=c.getContext('2d');g.lineJoin='miter'; // zigzag arcs crackling along the mag-lock rails
   for(let k=0;k<3;k++){g.strokeStyle=k?'rgba(255,255,255,.45)':'#fff';g.lineWidth=k?1.5:3;g.beginPath();let y=16;g.moveTo(0,y);for(let x=8;x<=256;x+=8){y=16+(Math.random()*2-1)*(k?12:8);if(x===256)y=16;g.lineTo(x,y)}g.stroke()}
@@ -2264,7 +2264,7 @@ function zenTick(dt){if(ZEN.k!==ZONES||!_ZF)zenBuild();ZEN.g.visible=TR===3;if(T
 function zoneMeshes(g,c,s,mats){
   for(const z of ZONES){const sp=zoneSpan(c,s,z);if(!sp)continue;const [t0,t1,zt]=sp,L=t1-t0,tm=(t0+t1)/2,W=wAt(s,tm);
     if(z.kind==='river'){const w=W/2-.4; // a river runs down one half of the road, flowing with you
-      for(const sd of [z.dir]){const lm=sd*w/2,fw=true;const m=flat(g,c,PLU(L,w,16,(s.s0+t0)/16),streakMat,s.ax+s.ux*tm+s.nx*lm,s.az+s.uz*tm+s.nz*lm,.05,s.ux*(fw?1:-1),s.uz*(fw?1:-1));m.userData.own=true}}
+      for(const sd of [z.dir]){const lm=sd*w/2,fw=true;const m=flat(g,c,PLU(L,w,16,(s.s0+t0)/16),streakMat,s.ax+s.ux*tm+s.nx*lm,s.az+s.uz*tm+s.nz*lm,.1,s.ux*(fw?1:-1),s.uz*(fw?1:-1));m.userData.own=true}}
     else if(z.kind==='grip'){for(const sd of [-1,1]){const lm=sd*(W/2-.7),m=flat(g,c,PLU(L,1.3,6,(s.s0+t0)/6),boltMat,s.ax+s.ux*tm+s.nx*lm,s.az+s.uz*tm+s.nz*lm,.05,s.ux,s.uz);m.userData.own=true;
         const fx=s.ax+s.ux*tm+s.nx*sd*(W/2-.05),fz=s.az+s.uz*tm+s.nz*sd*(W/2-.05),f=mesh(PLU(L,1.1,6,(s.s0+t0)/6+.37),boltMat,fx-c.cx,.75,fz-c.cz);f.rotation.y=-Math.atan2(s.uz,s.ux);f.userData.own=true;g.add(f)} // crackling arcs on the deck edge and up the side, like a live fence
       {const m=flat(g,c,PLU(L,W-1.6,3,(s.s0+t0)/3),gripMat,s.ax+s.ux*tm,s.az+s.uz*tm,.045,s.ux,s.uz);m.userData.own=true}}
