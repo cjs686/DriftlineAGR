@@ -3177,8 +3177,8 @@ function juiceFrame(dt){const sp=Math.hypot(P.vx,P.vz),racing=st==='race',k=raci
 function perkFrame(dt){const racing=st==='race'&&!P.done;
   {const il=LOOP.len&&inLoop(P.s);if(P.wasLoop&&!il&&racing&&PK(P,'cork')){P.boost=Math.max(P.boost,1.6);P.turbo=18;pop('Loop cleared!','#7fe8ff');sfx('surge',3);warpBurst(DC[0],1)}P.wasLoop=il}
   // underdog: speed scales with how far back you are
-  for(const o of AIS)if(PK(o,'under')){const rank=1+RACERS.filter(x=>x!==o&&(x.done||x.prog>o.prog)).length;o.under=racing?(rank-1)/AIS.length*.12:0}
-  if(PK(P,'under')){const rank=1+AIS.filter(o=>o.done||o.prog>P.prog).length;P.under=racing?(rank-1)/AIS.length*.12:0}else P.under=0;
+  for(const o of AIS)if(PK(o,'under')){const rank=1+RACERS.filter(x=>x!==o&&(x.done||x.prog>o.prog)).length;o.under=racing?(rank-1)/Math.max(1,AIS.filter(x=>!x.dead).length)*.12:0}
+  if(PK(P,'under')){const rank=1+AIS.filter(o=>!o.dead&&(o.done||o.prog>P.prog)).length;P.under=racing?(rank-1)/Math.max(1,AIS.filter(x=>!x.dead).length)*.12:0}else P.under=0;
   // siphon: drain the rival you're drafting and charge your drift
   if(PK(P,'siph')&&racing&&P.slip>.3&&P.slipB){P.slipB.siphT=.25;P.charge=Math.min(1,P.charge+dt*.3);if(Math.random()<.4)spawnSparks(P.slipB.x,P.slipB.z,1)}
   // tether: beam to a rival ahead, reel in, slingshot past
@@ -3785,7 +3785,7 @@ function reset(){{const e=document.getElementById('rTalk');if(e)e.classList.remo
    {const FN=fieldNames(),act=AIS.filter(o=>FN.has(o.name)).sort((a,b)=>a.gridK-b.gridK),dur=LAPS*Ltot/(P.vmax*GAPV),sc=Ltot/3500,n=act.length-1;for(const o of AIS)if(!FN.has(o.name)){place(o,start-200,0);o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false;o.base=0}act.forEach((o,k)=>{const f=k/n;o.base=o.vmax;o.catchT=o.rival?dur*.85:dur*(.12+.65*f);place(o,start+(40+f*290)*sc,k%2?.5:-.5)});if(isDuel())duelSetup(dur,start,sc);if(TT&&MODE!=='career')for(const o of AIS){o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false}} /* time trial: just you on the track */ /* leader still caught ~77% of the way through; grid front at the same distance */}
   raceT=0;lapStart=0;bestLap=0;finishOrder=[];steerOn=false;steerU=0;steerId=null;P.slide=0;P.slideT=0;shake=0;goT=0;applyBiome(1);
   fd.x=1;fd.z=0;updateChunks();camH=P.a;placeCraft(P);camFwd.copy(P.r3.cfwd);camUp.copy(P.r3.up);camT.copy(P.r3.pos).addScaledVector(camFwd,7);camPos.copy(P.r3.pos).addScaledVector(camFwd,-5).addScaledVector(camUp,2);
-  {const g0=isDuel()?2:AIS.length+1;$('pos').innerHTML=g0+'<small>'+(ORD[g0]||'th')+'</small>';$('pos').style.visibility=TT&&MODE!=='career'?'hidden':''}$('lap').textContent='Lap 1/'+LAPS;$('time').textContent=fmt(0);$('sub').textContent='0 km/h';for(const k of ['pos','lap','time','sub'])delete HUDC[k]; /* duel: you start 2nd of 2; and forget the HUD cache so the first race frame always redraws */
+  {const g0=isDuel()?2:AIS.filter(o=>!o.dead).length+1; /* only the racers actually on the grid */$('pos').innerHTML=g0+'<small>'+(ORD[g0]||'th')+'</small>';$('pos').style.visibility=TT&&MODE!=='career'?'hidden':''}$('lap').textContent='Lap 1/'+LAPS;$('time').textContent=fmt(0);$('sub').textContent='0 km/h';for(const k of ['pos','lap','time','sub'])delete HUDC[k]; /* duel: you start 2nd of 2; and forget the HUD cache so the first race frame always redraws */
 }
 const show=id=>['menu','quick','select','ov','garage','hub','pick','choose','tour'].forEach(k=>$(k).classList.toggle('hide',k!==id));
 function toMenu(){if(TUT){TUT=null;tutHide();$('tutEnd').classList.add('hide')}PREV.on=false;reset();stopTrack();st='menu';AU.mode='menu';show('menu');mConf(false);careerLabel();$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
