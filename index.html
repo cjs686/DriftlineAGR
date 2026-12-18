@@ -395,6 +395,11 @@ body.bcOn #menu #how{font-size:19px;line-height:1.25;color:var(--w);background:v
 body.bcOn #mbest{color:var(--g);font-size:16px}
 
 /* boot: tuning in */
+#bVcr{position:fixed;inset:0;z-index:90;background:#000;transition:opacity .2s;font:400 34px/1 'VT323',monospace;color:#fff;text-shadow:2px 2px 0 rgba(0,0,30,.6)}
+#bVcr canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#bVcr .osd{position:absolute;inset:7% 8%;letter-spacing:.06em}
+#bVcr .osd span{position:absolute}#bVcr .m{left:0;top:0}#bVcr .clk{right:0;top:0;text-align:right}#bVcr .ch{display:block;font-style:normal;margin-top:6px}
+#bVcr .sp{left:0;bottom:0}#bVcr .ct{right:0;bottom:0}
 #bBoot{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 30px/1.1 'VT323',monospace;color:var(--g,#3dff6e);text-shadow:2px 2px 0 #000,0 0 10px rgba(61,255,110,.6);transition:opacity .25s}
 #bBoot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.8}
 #bBoot div{position:relative;text-align:center;background:rgba(0,0,0,.55);padding:8px 16px}
@@ -6187,7 +6192,7 @@ const RACECRT=true; // the CRT stays on in races too
 const feed=mk('div','bFeed',['0_0','2_1','5_0','6_3','1_0','4_2','3_1','7_0'].map((s,i)=>`<img alt="" ${i?'data-src':'src'}="shots/${s}.jpg"${i?'':' class="on"'}>`).join(''));
 const fim=[...feed.querySelectorAll('img')];let fi=0;
 let fOn=false,fLast=0; /* the menu always opens on the first Kessler shot, then flips every 6.5 s */
-setInterval(()=>{const sp=d.getElementById('splash'),on=d.body.classList.contains('feedOn')&&!d.getElementById('bBoot')&&!(sp&&sp.offsetParent),now=performance.now();if(!on){fOn=false;return}
+setInterval(()=>{const sp=d.getElementById('splash'),on=d.body.classList.contains('feedOn')&&!d.getElementById('bBoot')&&!d.getElementById('bVcr')&&!(sp&&sp.offsetParent),now=performance.now();if(!on){fOn=false;return}
   if(!fOn){fOn=true;fLast=now;fi=0;fim.forEach((x,k)=>x.classList.toggle('on',k===0));return}
   if(now-fLast<6500)return;fLast=now;const n=(fi+1)%fim.length,m=fim[n];if(m.dataset.src){m.src=m.dataset.src;delete m.dataset.src;fLast=now-6000;return}feed.classList.add('fz');try{window.snowSfx&&window.snowSfx(260)}catch(e){}setTimeout(()=>{fim.forEach((x,k)=>x.classList.toggle('on',k===n));fi=n},110);setTimeout(()=>feed.classList.remove('fz'),260)},100);
 {const z=d.createElement('div');z.className='fzs';z.style.backgroundImage=sn.querySelector('.f').style.backgroundImage;feed.appendChild(z)} // the feed's own static: only the picture goes to snow, not the menu
@@ -6206,11 +6211,40 @@ if(hang)setCh('hang',false);
 new MutationObserver(check).observe(d.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});setInterval(check,500);
 // the 3D scene is not drawn while a still picture fills the screen
 {const o=R.render;R.render=function(a,b){const bl=d.body.classList;if(a===S&&((bl.contains('feedOn')&&!menu.classList.contains('hide'))||bl.contains('hubOn')))return;if(a===S&&bl.contains('qShotOn')){if(!$('quick').classList.contains('hide'))return;qShotOff()}return o.call(this,a,b)}}
-let booted=false;const boot=done=>{if(booted)return done&&done();booted=true;const b=mk('div','bBoot','<canvas width="120" height="220"></canvas><div><span class="t">NO SIGNAL</span><b>CH 03</b></div>');
-  const c=b.querySelector('canvas'),g=c.getContext('2d'),im=g.createImageData(120,220),t=b.querySelector('.t');let on=true;
-  const f=()=>{if(!on)return;for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);requestAnimationFrame(f)};f();
-  try{window.snowSfx&&window.snowSfx(1500)}catch(e){}setTimeout(()=>t.textContent='SEARCHING',550);setTimeout(()=>t.textContent='SIGNAL LOCKED',1150);
-  setTimeout(()=>{done&&done();b.style.opacity=0;setTimeout(()=>{on=false;b.remove()},260);change('menu')},1500)};
+const VHSB={};['insert','tape','on'].forEach(k=>VHSB[k]=fetch('sfx/vhs_'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+let booted=false;const boot=done=>{if(booted)return done&&done();booted=true;
+  /* a VCR loading a tape: black while the mechanism threads it, a flash of snow, the blue STOP screen, a burst of interference, PLAY, then into the menu */
+  const b=mk('div','bVcr','<canvas width="180" height="320"></canvas><div class="osd"><span class="m">STOP</span><span class="clk">--:--<i class="ch">CH03</i></span><span class="sp">SLP</span><span class="ct">0:00:21</span></div>');
+  const cv=b.querySelector('canvas'),g=cv.getContext('2d'),W=cv.width,H=cv.height,im=g.createImageData(W,H),D=im.data,osd=b.querySelector('.osd'),mode=b.querySelector('.m'),ch=b.querySelector('.ch'),ct=b.querySelector('.ct');
+  const T0=performance.now();let on=true,fin=false;
+  /* ---- the sounds: recorded VHS deck sounds, plus a little hiss ---- */
+  const c=AU.ctx;const ok=c&&c.state==='running'&&AU.master;const out=ok?c.createGain():null;if(ok){out.gain.value=.9;out.connect(AU.master)}const t0=ok?c.currentTime+.03:0;
+  const nz=()=>{const s=c.createBufferSource();s.buffer=AU.noise;s.loop=true;return s};
+  const env=(t,a,h,r,v)=>{const e=c.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+a);e.gain.setValueAtTime(v,t+a+h);e.gain.exponentialRampToValueAtTime(.0001,t+a+h+r);e.connect(out);return e};
+  const filt=(type,f,q=.7)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x};
+  const hiss=(t,d,v)=>{const n=nz(),hp=filt('highpass',1500),lp=filt('lowpass',9000);n.connect(hp);hp.connect(lp);lp.connect(env(t,.005,d,.04,v));n.start(t);n.stop(t+d+.08)};
+  /* the recorded VHS sounds: cassette going in, the deck threading and playing, the set powering on; plus a little hiss on the snow and the glitch */
+  const rec=(k,at,v)=>{const bf=VHSB[k];if(!bf)return;bf.then(ab=>ab&&c.decodeAudioData(ab.slice(0))).then(buf=>{if(!buf||fin)return;const now=c.currentTime,off=Math.max(0,now-at);if(off>=buf.duration)return;
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=v;s.connect(g);g.connect(out);s.start(Math.max(now,at),off);}).catch(()=>{})};
+  if(ok){rec('insert',t0+.1,1.2);rec('tape',t0+1.5,.75);rec('on',t0+3.6,.9);hiss(t0+3.6,.16,.18);hiss(t0+4.9,.08,.25)}
+  /* ---- the picture ---- */
+  const BL=[34,52,168];const R_=()=>Math.random();
+  const draw=()=>{if(!on)return;const t=(performance.now()-T0)/1000;let st;
+    if(t<3.6)st='black';else if(t<3.76)st='snow';else if(t<4.9)st='stop';else if(t<4.98)st='rain';else if(t<8.0)st='play';else if(t<8.12)st='blank';else st='black';
+    osd.style.visibility=(st==='stop'||st==='play')?'visible':'hidden';
+    if(st==='stop'){mode.textContent='STOP';ch.style.display='';ct.textContent='0:00:21'}else if(st==='play'){mode.textContent='PLAY';ch.style.display='none';ct.textContent=t<7.75?'0:00:00':'0:00:01'}
+    if(st==='black'){g.fillStyle='#000';g.fillRect(0,0,W,H)}
+    else if(st==='snow'){for(let i=0;i<D.length;i+=4){const v=60+R_()*120;D[i]=D[i+1]=D[i+2]=v;D[i+3]=255}g.putImageData(im,0,0)}
+    else if(st==='rain'){for(let i=0;i<D.length;i+=4){const v=R_()*255;D[i]=D[i+1]=D[i+2]=v;D[i+3]=255}g.putImageData(im,0,0)} /* a burst of white noise between STOP and PLAY */
+    else{const stp=st==='stop',band1=stp?((t*40)%(H+60))-30:-999,tr=st==='play'?[(t-5.55)*260,(t-7.15)*260]:[];
+      for(let y=0;y<H;y++){let sh=0,dk=0;for(const by of tr)if(y>by-7&&y<by+7){dk=.28;sh=(R_()-.5)*6}
+        const wave=stp?Math.sin(y*.09+t*7)*2.2+(Math.abs(y-band1)<10?Math.sin(y*.6)*4:0):0;
+        for(let x=0;x<W;x++){const i=(y*W+x)*4;let v=1;if(st==='blank'){v=.9+R_()*.2}else if(stp){v=.82+.18*Math.sin((x+wave)*2.1+y*.55)+(R_()-.5)*.12}else v=.96+(R_()-.5)*.1-dk;
+          D[i]=BL[0]*v+(stp?6:0);D[i+1]=BL[1]*v;D[i+2]=Math.min(255,BL[2]*v+sh*4);D[i+3]=255}}g.putImageData(im,0,0)}
+    if(t>=8.25&&!fin){fin=true;end()}else requestAnimationFrame(draw)};
+  const end=()=>{done&&done();b.style.opacity=0;setTimeout(()=>{on=false;b.remove()},200);change('menu')};
+  b.addEventListener('pointerdown',()=>{if(!fin&&performance.now()-T0>600){fin=true;try{out&&out.gain.setTargetAtTime(0,c.currentTime,.03)}catch(e){}end()}}); /* tap to skip */
+  draw()};
 // the title fills the width of the guide below it
 const fitT=()=>{if(!h1||menu.classList.contains('hide'))return;const w=menu.querySelector('.mtitle').clientWidth;if(!w)return;menu.style.setProperty('--tfs','100px');const k=w/h1.scrollWidth;menu.style.setProperty('--tfs',Math.min(112,100*k*.99)+'px')};
 addEventListener('resize',fitT);d.fonts&&d.fonts.ready.then(fitT);new MutationObserver(fitT).observe(menu,{attributes:true,attributeFilter:['class']});setTimeout(fitT,300);
