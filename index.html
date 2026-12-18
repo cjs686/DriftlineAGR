@@ -6185,7 +6185,10 @@ const RACECRT=true; // the CRT stays on in races too
 // main menu: a live feed of the worlds, flipping channel every few seconds
 const feed=mk('div','bFeed',['0_0','2_1','5_0','6_3','1_0','4_2','3_1','7_0'].map((s,i)=>`<img alt="" ${i?'data-src':'src'}="shots/${s}.jpg"${i?'':' class="on"'}>`).join(''));
 const fim=[...feed.querySelectorAll('img')];let fi=0;
-setInterval(()=>{if(!d.body.classList.contains('feedOn'))return;const n=(fi+1)%fim.length,m=fim[n];if(m.dataset.src){m.src=m.dataset.src;delete m.dataset.src;return}feed.classList.add('fz');try{window.snowSfx&&window.snowSfx(260)}catch(e){}setTimeout(()=>{fim.forEach((x,k)=>x.classList.toggle('on',k===n));fi=n},110);setTimeout(()=>feed.classList.remove('fz'),260)},6500);
+let fOn=false,fLast=0; /* the menu always opens on the first Kessler shot, then flips every 6.5 s */
+setInterval(()=>{const sp=d.getElementById('splash'),on=d.body.classList.contains('feedOn')&&!d.getElementById('bBoot')&&!(sp&&sp.offsetParent),now=performance.now();if(!on){fOn=false;return}
+  if(!fOn){fOn=true;fLast=now;fi=0;fim.forEach((x,k)=>x.classList.toggle('on',k===0));return}
+  if(now-fLast<6500)return;fLast=now;const n=(fi+1)%fim.length,m=fim[n];if(m.dataset.src){m.src=m.dataset.src;delete m.dataset.src;fLast=now-6000;return}feed.classList.add('fz');try{window.snowSfx&&window.snowSfx(260)}catch(e){}setTimeout(()=>{fim.forEach((x,k)=>x.classList.toggle('on',k===n));fi=n},110);setTimeout(()=>feed.classList.remove('fz'),260)},100);
 {const z=d.createElement('div');z.className='fzs';z.style.backgroundImage=sn.querySelector('.f').style.backgroundImage;feed.appendChild(z)} // the feed's own static: only the picture goes to snow, not the menu
 const menu=d.getElementById('menu'),h1=menu&&menu.querySelector('.mtitle h1');if(h1&&!h1.querySelector('.tear')){const s=d.createElement('span');s.className='tear';s.setAttribute('aria-hidden','true');s.textContent=h1.textContent;h1.appendChild(s)}
 const seen=new WeakMap();
