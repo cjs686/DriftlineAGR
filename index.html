@@ -3578,13 +3578,14 @@ const SONGS=[ // intro bars play once on the grid (3-2-1 over its last bars, GO 
   {url:'music/burning-with-a-fever.mp3',title:'Burning with a Fever · Chris Stubbs',bpm:130,intro:4,end:84,vol:.65}];  // 84 bars at 130, loops to the very end
 const TRACKS=SONGS;
 for(const m of SONGS){try{m.ab=fetch(m.url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}catch(e){m.ab=Promise.resolve(null)}}
-// shuffle bag: every song plays once, in random order, before any repeats; carried across races, worlds and sessions
+// race music: a fixed playlist in list order that loops; carried across races, worlds and sessions
 let BAG=[],lastSong=-1;try{const b=JSON.parse(localStorage.getItem('driftline-songbag')||'null');if(b&&Array.isArray(b.bag)&&b.bag.every(i=>i>=0&&i<SONGS.length)){BAG=b.bag;lastSong=b.last??-1}}catch(e){}
-for(const n of [SONGS.length-2,SONGS.length-1])if(!BAG.includes(n)&&lastSong!==n)BAG.splice(Math.random()*(BAG.length+1)|0,0,n); // newly added songs join the current shuffle
-function refillBag(){const a=SONGS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}if(a[0]===lastSong&&a.length>1)[a[0],a[1]]=[a[1],a[0]];BAG=a}
+BAG=playOrder(lastSong); // playlist: the songs in list order, carrying on after the last one played, looping
+function playOrder(from){return SONGS.map((_,i)=>(((from+1+i)%SONGS.length)+SONGS.length)%SONGS.length)}
+function refillBag(){BAG=playOrder(lastSong)}
 function saveBag(){try{localStorage.setItem('driftline-songbag',JSON.stringify({bag:BAG,last:lastSong}))}catch(e){}}
 function songsWarm(){if(!BAG.length)refillBag();const keep=new Set([BAG[0],BAG[1]??-1,AU.trk?SONGS.indexOf(AU.trk.m):-1]);if(BAG.length<2){}SONGS.forEach((m,i)=>{if(keep.has(i))trackBuf(m);else if(m.buf){m.buf=null;m.dec=null}})} // decode only the current and next song: decoded audio is large on a phone
-function firstSongBag(){const a=SONGS.map((_,i)=>i).filter(i=>i>0);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}BAG=[0,...a];saveBag();songsWarm()} // a new career opens with City Streamlines, then a fresh shuffle of the rest
+function firstSongBag(){lastSong=-1;BAG=playOrder(-1);saveBag();songsWarm()} // a new career starts the playlist from the top
 function pickSong(){if(MODE==='career'&&CAR.song1&&CAR.p===0&&CAR.race===1){if(BAG[0]!==0)firstSongBag();if(!SONGS[0].buf){trackBuf(SONGS[0]);return null}}
   if(!BAG.length)refillBag();let k=BAG.findIndex(j=>SONGS[j].buf);trackBuf(SONGS[BAG[0]]);if(k<0)return null;const i=BAG[k],m=SONGS[i];BAG.splice(k,1);if(i===0&&CAR.song1){CAR.song1=false;saveCar()} /* the next song in the bag that's ready; if it isn't decoded yet, the one after it */lastSong=i;if(!BAG.length)refillBag();saveBag();setTimeout(songsWarm,200);return m}
 function trackBuf(m){if(m.buf||m.dec||!AU.ctx)return;m.dec=m.ab.then(ab=>ab&&new Promise(res=>AU.ctx.decodeAudioData(ab.slice(0),b=>res(b),()=>res(null)))).then(b=>{m.buf=b;return b})}
