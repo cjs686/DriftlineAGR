@@ -3711,6 +3711,7 @@ function themeTick(){const c=AU.ctx,want=AU.mode==='menu'&&!AU.trk&&!(AU.thHold>
 function schedule(){
   if(!AU.ctx||AU.ctx.state!=='running')return;
   if(themeTick()){AU.next=AU.ctx.currentTime+.05;return}
+  if(AU.mode==='menu'&&!AU.trk&&AU.thHold>AU.ctx.currentTime){AU.next=AU.ctx.currentTime+.05;return} /* no fallback synth music while the menu theme is held (splash, boot static) */
   if(AU.next<AU.ctx.currentTime-.5)AU.next=AU.ctx.currentTime+.05;
   if(AU.ext){AU.next=AU.ctx.currentTime+.05;return}
   while(AU.next<AU.ctx.currentTime+.12){playStep(AU.step,AU.next);AU.next+=SPB*(AU.mode==='final'?.86:1);AU.step=(AU.step+1)%16;if(AU.step===0){AU.bar=(AU.bar+1)%4;AU.zone=BW.indexOf(Math.max(...BW))}}
