@@ -2352,10 +2352,16 @@ const mapAny=(x,z,y,out)=>BRANCHES.length?mapPt(x,z,y,nearSeg(x,z,P.ci).i,out):m
 function mapSC(sc,x,z,y,out){const t=Math.max(0,Math.min(1,((x-sc.ax)*sc.ux+(z-sc.az)*sc.uz)/sc.L));return out.set(x+sc.oA.x+(sc.oB.x-sc.oA.x)*t,y+sc.oA.y+(sc.oB.y-sc.oA.y)*t,z+sc.oA.z+(sc.oB.z-sc.oA.z)*t)}
 // bend a freshly built chunk onto the 3D shape: deck pieces are reshaped vertex by vertex, scenery just moves
 const _v=new V3(),_w=new V3();
+/* deck pieces meet on mitred joints, so a shared corner sits past the end of one piece and before the start of the next. Stretch each piece's length so its mitre lines land on the exact cross-sections: both pieces then put the shared corner at the same height (no steps on sloped corners) */
+function mitreK(g){if(g._mk)return g._mk;const N=segs.length;let k0=0,k1=0;if(segs[g.i]===g&&N>2){
+  const k=(o)=>{const mx=g.nx+o.nx,mz=g.nz+o.nz,mn=mx*g.nx+mz*g.nz;return Math.abs(mn)<1e-3?0:(mx*g.ux+mz*g.uz)/mn};
+  k0=k(segs[(g.i-1+N)%N]);k1=k(segs[(g.i+1)%N])}return g._mk=[k0,k1]}
+function map3m(x,z,y,g,out){const px=x-g.ax,pz=z-g.az,lat=px*g.nx+pz*g.nz,[k0,k1]=mitreK(g),t0=lat*k0,t1=g.L+lat*k1;let t=px*g.ux+pz*g.uz;if(t1-t0>.05)t=(t-t0)*g.L/(t1-t0);
+  const F=frameAt(g.s0+t,_FM);if(BANK.on&&!BKOFF)y+=bankH(bankAt(g.s0+t),lat);return out.copy(F.C).addScaledVector(F.N,lat).addScaledVector(F.U,y)}
 function deformChunk(c){const g=c.g,seg=c.seg,anc=map3(c.cx,c.cz,0,seg,new V3());c.anchor=anc;const loopC=inLoop(c.sMid)||rollAt(c.sMid)!==0||rollAt(c.a+c.seg.s0)!==0||rollAt(c.b+c.seg.s0)!==0;
   const bake=(obj,pm)=>{obj.updateMatrix();const m=pm.clone().multiply(obj.matrix);
     if(obj.isMesh){const geo=obj.geometry.clone(),pa=geo.attributes.position;
-      for(let i=0;i<pa.count;i++){_v.fromBufferAttribute(pa,i).applyMatrix4(m);BKOFF=_v.y<-.5; /* under the deck stays level: the bank reads as a solid wall, girders do not poke through */map3(c.cx+_v.x,c.cz+_v.z,_v.y,seg,_w);BKOFF=false;pa.setXYZ(i,_w.x-anc.x,_w.y-anc.y,_w.z-anc.z)}
+      for(let i=0;i<pa.count;i++){_v.fromBufferAttribute(pa,i).applyMatrix4(m);BKOFF=_v.y<-.5; /* under the deck stays level: the bank reads as a solid wall, girders do not poke through */map3m(c.cx+_v.x,c.cz+_v.z,_v.y,seg,_w);BKOFF=false;pa.setXYZ(i,_w.x-anc.x,_w.y-anc.y,_w.z-anc.z)}
       geo.computeVertexNormals();geo.computeBoundingSphere();obj.geometry=geo;obj.userData.own=true}
     for(const ch of obj.children.slice())bake(ch,m);
     obj.position.set(0,0,0);obj.rotation.set(0,0,0);obj.scale.set(1,1,1)};
