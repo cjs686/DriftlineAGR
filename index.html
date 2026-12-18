@@ -3567,13 +3567,14 @@ const SONGS=[ // intro bars play once on the grid (3-2-1 over its last bars, GO 
   {url:'music/running-back-to-you.mp3',title:'Running Back to You · Chris Stubbs',bpm:120,intro:4,end:52,vol:.95},  // 60 bars; 53-60 outro left out
   {url:'music/loca-v2.mp3',title:'Loca · Chris Stubbs',bpm:128,intro:4,end:56,vol:.7},
   {url:'music/infrared-v2.mp3',title:'Infrared · Chris Stubbs',bpm:180,intro:4,end:116,vol:.66},  // 116 bars, loops to the very end
-  {url:'music/up-in-the-mountain-v2.mp3',title:'Up in the Mountain · Chris Stubbs',bpm:155,intro:4,end:108,vol:.61}];  // 108 bars at 155, loops to the very end
-  // out of rotation for now: {url:'music/into-the-night.mp3',title:'Into the Night · Chris Stubbs',bpm:134,intro:4,end:76,vol:.89}  // 76 bars at 134, loops to the very end
+  {url:'music/up-in-the-mountain-v2.mp3',title:'Up in the Mountain · Chris Stubbs',bpm:155,intro:4,end:108,vol:.61},  // 108 bars at 155, loops to the very end
+  {url:'music/into-the-night-v2.mp3',title:'Into the Night · Chris Stubbs',bpm:134,intro:4,end:76,vol:.85},  // new mix: 76 bars at 134, loops to the very end
+  {url:'music/burning-with-a-fever.mp3',title:'Burning with a Fever · Chris Stubbs',bpm:130,intro:4,end:84,vol:.65}];  // 84 bars at 130, loops to the very end
 const TRACKS=SONGS;
 for(const m of SONGS){try{m.ab=fetch(m.url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}catch(e){m.ab=Promise.resolve(null)}}
 // shuffle bag: every song plays once, in random order, before any repeats; carried across races, worlds and sessions
 let BAG=[],lastSong=-1;try{const b=JSON.parse(localStorage.getItem('driftline-songbag')||'null');if(b&&Array.isArray(b.bag)&&b.bag.every(i=>i>=0&&i<SONGS.length)){BAG=b.bag;lastSong=b.last??-1}}catch(e){}
-{const n=SONGS.length-1;if(!BAG.includes(n)&&lastSong!==n)BAG.splice(Math.random()*(BAG.length+1)|0,0,n)} // a newly added song joins the current shuffle
+for(const n of [SONGS.length-2,SONGS.length-1])if(!BAG.includes(n)&&lastSong!==n)BAG.splice(Math.random()*(BAG.length+1)|0,0,n); // newly added songs join the current shuffle
 function refillBag(){const a=SONGS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}if(a[0]===lastSong&&a.length>1)[a[0],a[1]]=[a[1],a[0]];BAG=a}
 function saveBag(){try{localStorage.setItem('driftline-songbag',JSON.stringify({bag:BAG,last:lastSong}))}catch(e){}}
 function songsWarm(){if(!BAG.length)refillBag();const keep=new Set([BAG[0],BAG[1]??-1,AU.trk?SONGS.indexOf(AU.trk.m):-1]);if(BAG.length<2){}SONGS.forEach((m,i)=>{if(keep.has(i))trackBuf(m);else if(m.buf){m.buf=null;m.dec=null}})} // decode only the current and next song: decoded audio is large on a phone
