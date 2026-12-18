@@ -3277,7 +3277,7 @@ const HUNTS=[],huntMat=new THREE.MeshBasicMaterial({color:0xffe9a8}),huntSpr=new
 function huntLeader(o){let b=null;for(const r of RACERS){if(r.done||r.dead)continue;if(!b||r.prog>b.prog)b=r}return b&&b!==o?b:null} // the racer out front, unless that's you
 function fireHunter(o){o.weapon=null;o.ammo=0;const t=huntLeader(o),m=new THREE.Group(),c=new THREE.Mesh(seekGeo,huntMat);c.scale.setScalar(1.5);m.add(c);const gl=new THREE.Sprite(huntSpr);gl.scale.set(4,4,1);m.add(gl);S.add(m);
   HUNTS.push({o,t,s:o.s+2,lat:latOf(o,segs[o.ci]),life:t?30:4,m,warn:false,v:Math.hypot(o.vx,o.vz)});wsfx('seeker',o.x,o.z);
-  if(o===P)pop(t?'Hunter away: after '+t.name:'You lead: the Hunter has nobody to chase','#ffc83a');else if(t===P){pop('Hunter launched by '+o.name+'!','#ffc83a');sfx('alarm')}}
+  if(o===P)pop(t?'Hunter away: after '+t.name:'You lead: the Hunter has nobody to chase','#ffc83a');else if(t===P){pop('Hunter launched by '+o.name+'!','#ffc83a')} /* no alarm: the pop-up alone warns you */}
 function huntFrame(dt){for(let i=HUNTS.length-1;i>=0;i--){const h=HUNTS[i];h.life-=dt;
     if(h.t&&(h.t.done||h.t.dead))h.t=huntLeader(h.o);
     let hit=false;if(h.t){const d=ahead(h.t.s,h.s),ts=Math.hypot(h.t.vx,h.t.vz);h.v=ts+Math.max(18,Math.min(90,d*.3));h.s+=h.v*dt;const tl=latOf(h.t,segs[h.t.ci]);h.lat+=(tl-h.lat)*Math.min(1,dt*(d<40?6:1.5));
