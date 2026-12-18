@@ -1442,7 +1442,7 @@ void main(){vec3 N=normalize(vN),V=normalize(vV);if(dot(N,V)<0.)N=-N;vec3 L=norm
  vec3 sh=mix(shd,vec3(.46,.4,.42),.55*gr);float d=dot(N,L)*.5+.5;float q=smoothstep(.37,.43,d);vec3 c=mix(b*sh,b,q);
  c+=vec3(.95,.9,.8)*smoothstep(.45,.55,pow(max(dot(N,normalize(L+V)),0.),spP))*spS*(1.-.65*gr)*(1.-dirt)*(1.-rust);
  float r=1.-max(dot(N,V),0.);c+=rimC*smoothstep(.6,.72,r)*rimS*(1.-.6*gr)*max(-N.x*.6+N.y*.2+.5,0.);gl_FragColor=vec4(c,1.);}`;
-const OVS=`void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xy+=n.xy*.0042*(-p.z);gl_Position=projectionMatrix*p;}`;
+const OVS=`void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xy+=n.xy*.0042*min(-p.z,9.); /* ink: constant on screen up close, fixed world thickness past 9 m */gl_Position=projectionMatrix*p;}`;
 const OM=new T.ShaderMaterial({vertexShader:OVS,fragmentShader:'void main(){gl_FragColor=vec4(.03,.03,.06,1.);}',side:T.BackSide});
 const cel=(hex,o={})=>new T.ShaderMaterial({vertexShader:CVS,fragmentShader:CFS,side:T.DoubleSide,uniforms:{map:{value:o.map||null},hm:{value:o.map?1:0},col:{value:new T.Color(hex)},
   shd:{value:new T.Color(o.shd||0x6b78b8)},spS:{value:o.sp??.7},spP:{value:o.spP||50},rimC:{value:new T.Color(o.rim||0xff6ad8)},rimS:{value:o.rimS??.5},gr:{value:o.gr??1}}});
@@ -6048,7 +6048,7 @@ function loop(now){if(!HANG.on)return;const dt=Math.min(.05,(now-last)/1000||0);
 
 /* ---------- the hangar in the race style: cel-banded lighting and black linework on everything in the room ---------- */
 const HTOON='float tl=dot(outgoingLight,vec3(.299,.587,.114));float tq=(floor(tl*3.)+smoothstep(.4,.6,fract(tl*3.)))/3.;outgoingLight*=mix(1.,(tq+.04)/max(tl,.001),.9);outgoingLight=mix(vec3(dot(outgoingLight,vec3(.299,.587,.114))),outgoingLight,1.12);\n';
-const HOM=new THREE.ShaderMaterial({vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xy+=n.xy*.0036*(-p.z);gl_Position=projectionMatrix*p;}',fragmentShader:'void main(){gl_FragColor=vec4(.03,.03,.05,1.);}',side:THREE.BackSide});
+const HOM=new THREE.ShaderMaterial({vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xy+=n.xy*.0036*min(-p.z,9.);gl_Position=projectionMatrix*p;}',fragmentShader:'void main(){gl_FragColor=vec4(.03,.03,.05,1.);}',side:THREE.BackSide});
 const hSmooth=new WeakMap(),hDone=new WeakSet(),hMat=new WeakSet();let hTick=0;
 const hSm=g=>{if(hSmooth.has(g))return hSmooth.get(g);const s=g.clone(),p=s.attributes.position,n=s.attributes.normal;if(!n){hSmooth.set(g,null);return null}const acc={},key=i=>p.getX(i).toFixed(3)+','+p.getY(i).toFixed(3)+','+p.getZ(i).toFixed(3);
   for(let i=0;i<p.count;i++){const k=key(i),a=acc[k]||(acc[k]=[0,0,0]);a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i)}for(let i=0;i<p.count;i++){const a=acc[key(i)],l=Math.hypot(a[0],a[1],a[2])||1;n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}hSmooth.set(g,s);return s};
