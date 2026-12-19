@@ -2751,7 +2751,7 @@ function build(c){
       for(let k=0;k<3;k++){const d=mesh(BX(.08,.85,.08),M.girder,-Lc/2+(k+.5)*Lc/3,-1.4,z);d.rotation.z=k%2?.7:-.7;tr.add(d)}}
     g.add(tr)}
   // overhead gantry with sodium lamps and hanging cables
-  if(TR!==5&&c.i%6===3&&!c.crane&&!c.sink&&!sewer&&!deep&&!(c.bank&&!BANK.two)&&!featHit(c.sMid,8)){const gt=new THREE.Group();gt.position.set(cx-c.cx,0,cz-c.cz);gt.rotation.y=ry;const hw=wMid/2+.5,H=4.6;
+  if(TR!==5&&c.i%6===3&&!c.crane&&!c.sink&&!sewer&&!deep&&!(c.bank&&!BANK.two)&&!featHit(c.sMid,8)&&!inLoop(c.sMid)&&!inLoop(s.s0+c.a)&&!inLoop(s.s0+c.b)&&!rollAt(c.sMid)){const gt=new THREE.Group();gt.position.set(cx-c.cx,0,cz-c.cz);gt.rotation.y=ry;const hw=wMid/2+.5,H=4.6;
     for(const z of [hw,-hw]){gt.add(mesh(BX(.32,H,.32),M.girder,0,H/2,z,true));gt.add(mesh(BX(.5,.2,.5),M.metal,0,.1,z))}
     gt.add(mesh(BX(.4,.4,2*hw+.4),M.girder,0,H,0,true));gt.add(mesh(BX(.42,.12,2*hw+.2),M.ramp,0,H-.26,0));
     for(const z of [-hw*.5,0,hw*.5]){gt.add(mesh(BX(.3,.1,.5),M.sodium,0,H-.25,z));const fl=mesh(PL(2,2),M.flare,0,H-.4,z);fl.rotation.x=-Math.PI/2;gt.add(fl)}
@@ -5429,7 +5429,8 @@ function fwyBuild(){const z=fwyFind();if(!z)return;const N=Math.round(z.L/78),la
   // three hover-truck models (wedge hauler, fuel tanker, ore barge), each merged by material into one instanced mesh per material
   const pc=spCol('a');{let bag=[];FWY.tr.forEach((t,i)=>{if(!bag.length){bag=[0,1,2].sort(()=>Math.random()-.5);if(i&&bag[0]===FWY.tr[i-1].k)bag.push(bag.shift())}t.k=bag.shift();t.j=0})} /* shuffled thirds: an even mix, never two of a kind in a row */
   FWY.types=[fwyTruckA,fwyTruckB,fwyTruckC].map((mk,k)=>{const mine=FWY.tr.filter(t=>t.k===k);mine.forEach((t,j)=>t.j=j);const n=Math.max(1,mine.length);
-    const parts=fwyMerge(mk(pc)),tints=k===0?[0x8f97a6,0x6b7280,0x9a5a3a,0x4a6a8a]:k===1?[0xd8d2c4,0xc8c8cc,0xe0c890]:[0x5a4b40,0x4e4a44];
+    const parts=fwyMerge(mk([0x29f0ff,0xffd23f,0x7dff3a][k])),tints=k===0?[0x2ac8e0,0x1f9fc0,0x36d8ea]:k===1?[0xf0e8d8,0xffe680,0xe8ecf0]:[0x8ad83a,0x6fbf2a]; /* neon cyan, yellow and lime: nothing pink, so they stand off the magenta road and sky */
+    parts.forEach(pt=>{if(pt.m.isMeshBasicMaterial)pt.m.fog=false;else if(pt.tint&&pt.m.emissive)pt.m.emissive.setHex([0x0c5866,0x5a4a10,0x285a0c][k])}); /* neon trim cuts through the haze; bodies carry a faint glow of their colour */
     return parts.map(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.m,n);im.frustumCulled=false;pt.g.userData.sp=1;SETG.add(im);if(pt.tint)for(let i=0;i<n;i++)im.setColorAt(i,new THREE.Color(tints[i%tints.length]));return{im}})});
   // the freeway itself: lane dashes, lamp posts, an overpass at each end the trucks come out of and go into
   {const pos=[];const q=new V3(),add=(s,lat)=>{const f=flatAt(s);map3(f.x+f.nx*lat,f.z+f.nz*lat,.09,segAtS(s),q);pos.push(q.x,q.y,q.z)};
@@ -6137,16 +6138,18 @@ const scClear=(x,z,r)=>{for(const g of shortcuts)if(capsuleDist(x,z,g)<r)return 
 function dressTrack(){for(const o of GR.props){S.remove(o);if(o.geometry&&o.isMesh&&!o.isInstancedMesh)o.geometry.dispose()}GR.props.length=0;GSEED=11;
   const F={C:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()},W=WMAIN/2,L={col:[],beam:[],haz:[],lamp:[],pipe:[],flange:[],walk:[],rail:[],post:[],crate:[],drum:[],sign:[]},glows=[];
   const side=s=>Math.sin(s*.0023)>0?1:-1; const GANT=[0,2,5,6].includes(TR)&&!(WP&&WP.cave); // overhead gantries in the industrial worlds; walkways and pipes everywhere // the walkway and pipes swap sides now and then
-  let lastG=-999;
+  let lastG=-999;const gS=[],F2={C:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()};
+  const nearLp=s=>(LOOP.len&&ahead(s,LOOP.s0-35)<LOOP.len+70)||rollAt(s)!==0||rollAt(s-20)!==0||rollAt(s+20)!==0; /* nothing trackside through a loop or a corkscrew: its frame twists, and the loop's exit lane runs right beside its entry */
+  const secOK=(s,lats,r=2.2)=>{for(const d of [-3.2,0,3.2]){const f=flatAt(s+d);for(const l of lats)if(!scClear(f.x+f.nx*l,f.z+f.nz*l,r))return false}return true}; /* a whole 6 m section clears the shortcut roads, not just its middle; the roads are laid out flat, so test in flat coordinates */
   const hwAt=s=>{const g=segAtS(s);return Math.max(W,wAt(g,s-g.s0)/2)}; // the road's real half-width here (Cryos ice corners run wider than the straights)
   for(let s=20;s<Ltot-10;s+=2){frameAt(s,F);const Wl=Math.max(hwAt(s),hwAt(s-6),hwAt(s+6));
     // gantry every ~70 m where nothing is jumping
-    if(GANT&&s-lastG>70&&clearAt(s)&&[-1,1].every(k=>scClear(F.C.x+F.N.x*k*(Wl+2.2),F.C.z+F.N.z*k*(Wl+2.2),1.4))){lastG=s;for(const k of[-1,1]){L.col.push(gmat(F,k*(Wl+2.2),4.5,0,.5,9,.5));L.haz.push(gmat(F,k*(Wl+2.2),1,0,.55,.8,.55))}
+    if(GANT&&s-lastG>70&&!nearLp(s)&&clearAt(s)&&secOK(s,[-(Wl+2.2),Wl+2.2],1.4)&&(frameAt(s,F),true)){lastG=s;gS.push(s);for(const k of[-1,1]){L.col.push(gmat(F,k*(Wl+2.2),4.5,0,.5,9,.5));L.haz.push(gmat(F,k*(Wl+2.2),1,0,.55,.8,.55))}
       L.beam.push(gmat(F,0,9.1,0,2*Wl+5,.55,.6));L.haz.push(gmat(F,0,8.75,0,2*Wl+5,.14,.62));
       for(const k of[-.45,.45]){L.lamp.push(gmat(F,k*Wl,8.3,0,1.2,.12,.35));const g=new THREE.Sprite(GRMX.glow);g.position.copy(F.C).addScaledVector(F.N,k*Wl).addScaledVector(F.U,8.15);g.scale.setScalar(3);glows.push(g)}
       if(gr()<.4)L.sign.push(gmat(F,0,9.95,.31,3.2,1.2,.06))}
     // pipe run and walkway on one side, in 6 m sections
-    if(s%6===0&&scClear(F.C.x+F.N.x*side(s)*(Wl+3.6),F.C.z+F.N.z*side(s)*(Wl+3.6),3.6)){const k=side(s),lat=k*(Wl+3.6);L.pipe.push(gmat(F,lat+k*.9,2.2,0,.32,6.05,.32,Math.PI/2,0,0));L.pipe.push(gmat(F,lat+k*1.3,1.4,0,.22,6.05,.22,Math.PI/2,0,0));L.flange.push(gmat(F,lat+k*.9,2.2,3,.42,.16,.42,Math.PI/2,0,0));
+    if(s%6===0&&!nearLp(s)&&secOK(s,[side(s)*(Wl+1.9),side(s)*(Wl+3.6),side(s)*(Wl+5)])&&(frameAt(s,F),true)){const k=side(s),lat=k*(Wl+3.6);L.pipe.push(gmat(F,lat+k*.9,2.2,0,.32,6.05,.32,Math.PI/2,0,0));L.pipe.push(gmat(F,lat+k*1.3,1.4,0,.22,6.05,.22,Math.PI/2,0,0));L.flange.push(gmat(F,lat+k*.9,2.2,3,.42,.16,.42,Math.PI/2,0,0));
       L.walk.push(gmat(F,lat-k*.6,-.05,0,2.2,.1,6.05));L.rail.push(gmat(F,lat-k*1.65,1.05,0,.06,.06,6.05));L.post.push(gmat(F,lat-k*1.65,.55,0,.07,1.1,.07));
       for(let j=0;j<3;j++)L.post.push(gmat(F,lat+k*.9,1.1,(j-1)*2,.09,2.2,.09));
       if(gr()<.35){const n=1+(gr()*3|0);for(let i=0;i<n;i++){const sz=.6+gr()*.5;L.crate.push(gmat(F,lat-k*(.2+gr()*.8),sz/2+i*sz*.98*(gr()<.4?1:0),(gr()-.5)*4,sz,sz,sz,0,gr()*1,0))}}
@@ -6156,8 +6159,8 @@ function dressTrack(){for(const o of GR.props){S.remove(o);if(o.geometry&&o.isMe
   ginst(B,GRMX.crate,L.crate);ginst(Cy,GRMX.drum,L.drum);ginst(B,GRMX.sign,L.sign);
   for(const g of glows){g.userData.noGrime=1;S.add(g);GR.props.push(g)}
   // sagging cable bundles between gantries
-  let prev=null;for(let s=20;s<Ltot-10;s+=70){frameAt(s,F);const a=F.C.clone().addScaledVector(F.N,hwAt(s)+2.2).addScaledVector(F.U,8.6);if(prev&&a.distanceTo(prev)<90){const m=a.clone().add(prev).multiplyScalar(.5);m.y-=2.2;
-    const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([prev,m,a]),20,.07,6,false),GRMX.rubber);tb.userData.noGrime=1;S.add(tb);GR.props.push(tb)}prev=a}}
+  let prev=null,ps=-1e9;for(const s of gS){frameAt(s,F);const a=F.C.clone().addScaledVector(F.N,hwAt(s)+2.2).addScaledVector(F.U,8.6);if(prev&&s-ps<95&&a.distanceTo(prev)<90){const m=a.clone().add(prev).multiplyScalar(.5);m.y-=2.2;
+    const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([prev,m,a]),20,.07,6,false),GRMX.rubber);tb.userData.noGrime=1;S.add(tb);GR.props.push(tb)}prev=a;ps=s}} /* cables only run between gantries that are really there */
 // ash and dust drifting through the air around you
 const GDN=500,gdg=new THREE.BufferGeometry(),gdp=new Float32Array(GDN*3);for(let i=0;i<GDN;i++){gdp[i*3]=(Math.random()-.5)*60;gdp[i*3+1]=Math.random()*20;gdp[i*3+2]=(Math.random()-.5)*60}
 gdg.setAttribute('position',new THREE.BufferAttribute(gdp,3));const gDust=new THREE.Points(gdg,new THREE.PointsMaterial({color:0xd8c0a0,size:.09,transparent:true,opacity:.55,depthWrite:false}));gDust.frustumCulled=false;gDust.userData.noGrime=1;S.add(gDust);
