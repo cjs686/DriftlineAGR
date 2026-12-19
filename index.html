@@ -612,6 +612,7 @@ body.cineOn #bOsd{display:flex!important}
 #cineWho:empty{display:none}
 #cineTxt{font:400 24px/1.1 'VT323',monospace!important;letter-spacing:.04em!important;color:#fff!important;text-shadow:2px 2px 0 #000}
 #cineTxt i{background:#3dff6e!important}
+#cineTitle .clogo{display:none;width:min(94vw,560px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}#cineTitle.logo .clogo{display:block}#cineTitle.logo h1,#cineTitle.logo>div{display:none!important}
 #cineTitle h1{position:relative;font:400 min(24vw,128px)/.82 'VT323',monospace!important;letter-spacing:.02em!important;color:#fff!important;white-space:nowrap;text-shadow:-4px 0 rgba(255,30,60,.85),4px 0 rgba(0,220,255,.85),0 0 26px rgba(255,255,255,.35)!important}
 #cineTitle h1{white-space:normal!important;text-align:center;font-size:min(20vw,112px)!important;line-height:.86!important;max-width:94vw} /* two-word world names stack on two lines */
 #cineTitle div{text-align:center;max-width:92vw;line-height:1.15}
@@ -5682,7 +5683,7 @@ const CCAPS=[{who:'Channel 9 · open band',txt:'Civilization ended. The cities w
   {who:'Channel 9 · open band',txt:'Now we race the old roads for scrap.'},
   {who:'Channel 9 · open band',txt:'Only eight worlds still burn in the darkness.'},
   {who:'Channel 9 · open band',txt:'Nobody knows your name. But they will.'}];
-const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+6*CBAR,k:'surge_3'}];
+const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+2*CBAR,k:'surge_3'}];
 /* world intros: 8 bars of the menu theme, two shots of the world's mechanics, one radio line per 4 bars, then the world's name */
 const OB='Channel 9 · open band',PC='Channel 9 · pit crew';
 const WINTRO=[
@@ -5694,7 +5695,7 @@ const WINTRO=[
  [[{m:0,cam:'chase',at:'crest'},{m:1,cam:'hero',at:'loop'}],['Zenith Ring. Home of the salvage conglomerate.','Ride the ceilings, but beware of the debris fields.']],
  [[{m:0,cam:'chase',at:'drop'},{m:1,cam:'hero',at:'grip'}],['Fulgor. It once powered the solar system, before the meltdown.','Careful, the mag-lock strips will lock you in.']],
  [[{m:0,cam:'chase',at:'drop'},{m:2,cam:'hero',at:.3}],['Prisma. Home of the crystal mines.','Find the crystal corridors. They have been known to bend space-time.']]];
-const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+6*CBAR+.1,lead:.45,fromTop:true}}; /* lead: hand over to the menu just before the end, so it fades up as the chimes hit (bar 20 of the theme) */
+const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+4*CBAR+.1,lead:.45,fromTop:true,logo:true}}; /* the logo comes up as the Razor vanishes over the skyline */ /* lead: hand over to the menu just before the end, so it fades up as the chimes hit (bar 20 of the theme) */
 WINTRO.forEach(([sh,ln],p)=>{CSETS['w'+p]={shots:sh.map(x=>Object.assign({w:p},x)),caps:[{who:OB,txt:ln[0]},{who:PC,txt:ln[1]}],cues:[{t:CSHOT+2*CBAR,k:'surge_2'}],title:PLANETS[p].n.toUpperCase(),sub:'World '+(p+1)+' of '+PLANETS.length,tAt:CSHOT+2*CBAR+.1}});
 let CSX=CSETS.intro;
 function cineAt(at){if(typeof at==='number')return at*Ltot;try{if(at==='drop')return sDrop().sTop-110;if(at==='fwy'&&FWY)return FWY.s0-30;if(at==='crest'){const c=fCrests();if(c.length)return c[0]-90}if(at==='loop'&&LOOP&&LOOP.len)return LOOP.s0-70;if(at==='grip'){const z=ZONES.find(z=>z.kind==='grip');if(z)return z.s0-60}}catch(e){}return .3*Ltot}
@@ -5718,7 +5719,8 @@ body.cineOn #pop,body.cineOn #rTalk{display:none!important}
   document.head.appendChild(st);const d=document.createElement('div');d.id='cine';
   d.innerHTML='<div id="cineFade"></div><div class="bar t"></div><div class="bar b"></div><div id="cineCap"><div class="box" id="cineBox"><div id="cineWho"></div><div id="cineTxt"></div></div></div><div id="cineTitle"><h1>DRIFTLINE</h1><div>Anti-gravity racing</div></div><button id="cineSkip">Skip ›</button><div id="cineGate"><span>Tap to start</span></div>';
   document.body.appendChild(d);d.querySelector('#cineSkip').onclick=e=>{e.stopPropagation();cineEnd()}})();
-function cineStart(done,key){audioInit();CSX=CSETS[key]||CSETS.intro;if(CSX===CSETS.intro&&pick!==0&&CINE.rest==null){CINE.rest=pick;setClass(0)} /* the Razor is the intro's craft; your own comes back after */{const ti=$('cineTitle');ti.querySelector('h1').textContent=CSX.title;ti.querySelector('h1').style.fontSize=key&&key!=='intro'?'min(11vw,64px)':'';ti.querySelector('div').textContent=CSX.sub}Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
+function cineStart(done,key){audioInit();CSX=CSETS[key]||CSETS.intro;if(CSX===CSETS.intro&&pick!==0&&CINE.rest==null){CINE.rest=pick;setClass(0)} /* the Razor is the intro's craft; your own comes back after */{const ti=$('cineTitle');let lg=ti.querySelector('.clogo');if(!lg){const o=(window.LOGOB4||[]).find(o=>o.k==='B4');if(o){lg=document.createElementNS('http://www.w3.org/2000/svg','svg');lg.setAttribute('class','clogo');lg.setAttribute('viewBox','0 30 600 245');lg.innerHTML=o.svg();ti.prepend(lg)}}
+    ti.classList.toggle('logo',!!(CSX.logo&&lg)); /* the opening film ends on the main-menu logo; world intros keep their names */ti.querySelector('h1').textContent=CSX.title;ti.querySelector('h1').style.fontSize=key&&key!=='intro'?'min(11vw,64px)':'';ti.querySelector('div').textContent=CSX.sub}Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
   const c=AU.ctx;if(c&&c.state==='running'){if(!AU.th&&AU.thBuf){const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);src.start(c.currentTime+.05);AU.th={src,g,t0:c.currentTime+.05}}
     if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true;
@@ -6472,7 +6474,7 @@ const BLOOMK=(()=>{const U={value:1},done=new WeakSet();
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu();AU.thHold=AU.ctx?AU.ctx.currentTime+.3:0;try{cineGo()}catch(e){}}),{once:true}); // the VCR boot, then the opening film, then the main menu
 function cineLoad(k){const sh=CSX.shots[k];if(sh.set){CUT.load(sh.set);return}CUT.off();const pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);if(sh.pack){let k=0;for(const o of RACERS){if(o===P||o.dead)continue;o.lane=o.laneT=[-.55,.55,.2,-.3,.5,-.5,0][k%7];cineWarp(o,P.s+[7,13,-6,19,-11,3,24][k%7],(P.vmax||VMIN)*.8);o.vmax=o.max=Math.min(o.max||99,(P.vmax||VMIN)*1.02);k++}} /* bunch the field up so the shot is a real pack */updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
-function cineCam(){let sh=CSX.shots[CINE.i];if(!sh)return;if(sh.set){const lt=CINE.t-shS(CINE.i),ext=shL(CINE.i)-CSHOT;CUT.tick(ext>0?(lt<4+ext?lt*4/(4+ext):lt-ext):lt);return} /* a longer set shot stretches its calm opening, then plays its last 4 s as written */let k=Math.min(1,Math.max(0,(CINE.t-shS(CINE.i))/shL(CINE.i)));if(sh.cut){if(k>=.5){sh={...sh,cam:sh.cut};k=(k-.5)*2}else k*=2}const e=k*k*(3-2*k);
+function cineCam(){let sh=CSX.shots[CINE.i];if(!sh)return;if(sh.set){window.__cutLen=shL(CINE.i);CUT.tick(CINE.t-shS(CINE.i));return} /* a set is told how long its shot runs */let k=Math.min(1,Math.max(0,(CINE.t-shS(CINE.i))/shL(CINE.i)));if(sh.cut){if(k>=.5){sh={...sh,cam:sh.cut};k=(k-.5)*2}else k*=2}const e=k*k*(3-2*k);
   const tg=P,tp=tg.mesh?tg.mesh.position:_cv.set(tg.x,0,tg.z); /* the world streams in around P, so every shot follows P through the pack */
   if(sh.cam==='front'){const F=frameAt(tg.s+18-10*e,_cF);cam.position.copy(F.C).addScaledVector(F.U,2.2+1.2*e).addScaledVector(F.N,-3.5+7*e);cam.lookAt(tp)}
   else if(sh.cam==='chase'){const F=frameAt(tg.s-10,_cF),G=frameAt(tg.s+28,_cG);cam.position.copy(F.C).addScaledVector(F.U,2.6).addScaledVector(F.N,3.2*Math.sin(CINE.t*.6));cam.lookAt(G.C.addScaledVector(G.U,1.2))}
@@ -6708,12 +6710,16 @@ SETS.hangar=(()=>{const G=new T.Group();const R_=(()=>{let q=31;return()=>(q=(q*
   const KN=120,kp=new Float32Array(KN*3),kv=[];for(let i=0;i<KN;i++){kv.push([R_()*-8-2,R_()*4,(R_()-.5)*6]);kp[i*3+1]=-50}
   const kg=new T.BufferGeometry();kg.setAttribute('position',new T.BufferAttribute(kp,3));const kM=new T.PointsMaterial({color:0xffd080,size:3,sizeAttenuation:false,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false});G.add(new T.Points(kg,kM));
   let craft=null;const fog=new T.FogExp2(0x07080f,.007);const flash=halo(0xbfe8ff,30,0);G.add(flash);let sparked=false;
+  const strk=new T.Sprite(new T.SpriteMaterial({map:puffT,color:0xffb060,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));strk.visible=false;G.add(strk);
+  const trl=new T.Line(new T.BufferGeometry().setFromPoints([V(47.6,2.4,0),V(47.6,2.4,0)]),new T.LineBasicMaterial({color:0xffb060,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));trl.visible=false;G.add(trl);
   return {G,fog,load(){if(craft)G.remove(craft);const kt=kitOf(0);craft=makeCraft(parseInt(kt.paint,16),M_RAIL(),M_UG(),0,'07',kt);craft.scale.setScalar(1.35);craft.position.set(0,1.3,0);G.add(craft);sparked=false},
-   tick(t,dt){const ign=t>=4,u=Math.max(0,t-4),go=Math.max(0,t-5.6),dk=ease((t-4.2)/1.2);
+   tick(t,dt){const ign=t>=4,u=Math.max(0,t-4),go=Math.max(0,t-5.6),dk=ease((t-4.2)/1.2),L2=2.4+Math.max(0,(window.__cutLen||8)-8); /* L2: how long the shot runs after launch */
      scr.forEach(s=>drawScr(s,t));
      if(craft){const fl=craft.userData.flames||[];const f=ign?Math.min(1,u*3)*(1.6+Math.random()*.6)+(go>0?1.2:0):0;fl.forEach(m=>{m.visible=f>0;m.scale.setScalar(.4+.7*f);m.material.opacity=.5+.4*Math.random()});
        craft.position.y=1.3+Math.min(.9,u*.9)+Math.sin(t*2.2)*.05;craft.position.x=go*go*14;craft.rotation.z=-Math.min(.06,u*.05)+(go>0?-.03:0);
-       flash.position.set(craft.position.x-6,craft.position.y,0);flash.material.opacity=ign?Math.max(0,.9-u*1.6):0}
+       flash.position.set(craft.position.x-6,craft.position.y,0);flash.material.opacity=ign?Math.max(0,.9-u*1.6):0;craft.visible=craft.position.x<45}
+     {const s=go-1.75,e=ease(s/3.2);strk.visible=trl.visible=s>0;if(s>0){strk.position.set(47.6,2.4+e*6.8,e*2.4);strk.scale.setScalar(2.8*(1-e*.88));strk.material.opacity=Math.min(1,3.5-s*.7>0?1:0)*Math.max(0,1-Math.max(0,s-3.4)/1.2);
+       const tp=trl.geometry.attributes.position;tp.setXYZ(1,strk.position.x,strk.position.y,strk.position.z);tp.needsUpdate=true;trl.material.opacity=.55*Math.max(0,1-s/5)}} /* out over the city: a streak climbing into the night */
      door.position.y=9+dk*17;beacons.forEach((b,i)=>{b.sw.rotation.y=t*5+i*3;b.bb.material.opacity=ign?.9:0;b.bm.color.setHex(ign?0xffb020:0x3a2000)});
      lamps.forEach(l=>{const on=t>=l.at;l.m.color.setHex(on?0xe8f6ff:0x101018);l.h.material.opacity=on?.6:0});strips.forEach(s=>s.m.color.setHex(t>=s.at?0xbfe8ff:0x101018));
      key.intensity=ign?Math.min(1,u*2)*.9:0;warm.intensity=ign?2.5*(.8+.2*Math.random()):0;
@@ -6725,7 +6731,8 @@ SETS.hangar=(()=>{const G=new T.Group();const R_=(()=>{let q=31;return()=>(q=(q*
      if(sparked){kM.opacity=Math.max(0,1-go*.9);const pa=kg.attributes.position;for(let i=0;i<KN;i++){const v=kv[i];v[1]-=14*dt;pa.setXYZ(i,pa.getX(i)+v[0]*dt,Math.max(.05,pa.getY(i)+v[1]*dt),pa.getZ(i)+v[2]*dt)}pa.needsUpdate=true}
      if(t<4){const a=.35+t*.12,r=12.5;C.position.set(Math.cos(a)*r,3.4+t*.25,Math.sin(a)*r);C.lookAt(0,1.9,0)}   /* slow walk round the craft under the lamp */
      else if(go<=0)camGo(V(-13,3.4,1.2),V(-11.5,2.9,.8),V(4,1.9,0),V(4,2.1,0),(t-4)/1.6);   /* low behind as the engines light and the bay opens */
-     else{C.position.set(-11.5+go*2.5,2.9+go*.3,.8);C.lookAt(craft.position.x+6,craft.position.y+.4,0)}}}  /* and it's gone, out the bay */
+     else if(go<1.6){C.position.set(-11.5+go*2.5,2.9+go*.3,.8);C.lookAt(craft.position.x+6,craft.position.y+.4,0)}  /* and it's gone, out the bay */
+     else{const k=ease((go-1.6)/(L2-1.6));C.position.set(lerp(-7.5,30,k),lerp(3.38,4.6,k),lerp(.8,0,k));C.lookAt(lerp(42,48,k),lerp(2.6,8,k),lerp(0,.6,k))}}}  /* then a long slow push up to the open bay, watching it go */
 })();
 
 const M_RAIL=()=>CUT_GM().rail,M_UG=()=>CUT_GM().ug;
