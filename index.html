@@ -5686,7 +5686,7 @@ const shL=i=>(((CSX.shots[i]||{}).bars)||4)*CBAR,shS=i=>{let a=0;for(let k=0;k<i
 const CCAPS=[{who:'Channel 9 · open band',txt:'Civilization ended. The cities went dark.'},
   {who:'Channel 9 · open band',txt:'Now we race the old roads for scrap.'},
   {who:'Channel 9 · open band',txt:'Only eight worlds still burn in the darkness.'},
-  {who:'Channel 9 · open band',txt:'Nobody knows your name. But they will.'}];
+  {who:'Channel 9 · open band',txt:'Nobody knows your name.',txt2:'But they will.',at2:5.6}]; /* the last line splits across the hangar: before the launch, then as the Razor goes */
 const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+2*CBAR,k:'surge_3'}];
 /* world intros: 8 bars of the menu theme, two shots of the world's mechanics, one radio line per 4 bars, then the world's name */
 const OB='Channel 9 · open band',PC='Channel 9 · pit crew';
@@ -6499,8 +6499,9 @@ function cineTick(dt){ // runs after update(), before the frame is drawn
   cineCam();
   const lt=CINE.t-shS(CINE.i),SL=shL(CINE.i)-(CINE.i===CSX.shots.length-1?(CSX.lead||0):0),FO=CINE.i===CSX.shots.length-1&&CSX.fo?CSX.fo:.5,fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>SL-FO?(lt-(SL-FO))/FO:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
   const ci=lt>.8&&lt<SL-.7&&!(CSX.logo&&CINE.t>=CSX.tAt)?CINE.i:-1 /* the radio line fades out as the logo comes up */,box=$('cineBox');
-  if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CSX.caps[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
-  if(ci>=0){const cc=CSX.caps[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/Math.max(1.6,cc.txt.length*.035)))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
+  const c0=ci>=0?CSX.caps[ci]:null,two=c0&&c0.at2!=null,pt=two&&lt>=c0.at2?1:0,gap=two&&lt>=c0.at2-.45&&lt<c0.at2,key=ci<0||gap?-1:ci*2+pt; /* a two-part line: the box clears briefly, then the second half keys up */
+  if(key!==CINE.cap){CINE.cap=key;if(key<0)box.classList.remove('on');else{$('cineWho').textContent=c0.who;$('cineTxt').innerHTML='';box.classList.add('on');uiSamp('cb',.9)}}
+  if(key>=0){const tx=pt?c0.txt2:c0.txt,l0=pt?c0.at2:0,n=Math.floor(Math.min(1,Math.max(0,(lt-l0-(pt?.25:1.05))/Math.max(pt?.7:1.6,tx.length*.035)))*tx.length);$('cineTxt').innerHTML=tx.slice(0,n)+(n<tx.length?'<i></i>':'')}
   if(CSX.logo&&CINE.t>=CSX.tAt&&!$('introLogo'))introLogo();
   const T0=CSX.tAt,CD=shTot()-(CSX.lead||0),tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
 
