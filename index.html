@@ -5429,8 +5429,8 @@ function fwyBuild(){const z=fwyFind();if(!z)return;const N=Math.round(z.L/78),la
   // three hover-truck models (wedge hauler, fuel tanker, ore barge), each merged by material into one instanced mesh per material
   const pc=spCol('a');{let bag=[];FWY.tr.forEach((t,i)=>{if(!bag.length){bag=[0,1,2].sort(()=>Math.random()-.5);if(i&&bag[0]===FWY.tr[i-1].k)bag.push(bag.shift())}t.k=bag.shift();t.j=0})} /* shuffled thirds: an even mix, never two of a kind in a row */
   FWY.types=[fwyTruckA,fwyTruckB,fwyTruckC].map((mk,k)=>{const mine=FWY.tr.filter(t=>t.k===k);mine.forEach((t,j)=>t.j=j);const n=Math.max(1,mine.length);
-    const parts=fwyMerge(mk([0x29f0ff,0xffd23f,0x7dff3a][k])),tints=k===0?[0x2ac8e0,0x1f9fc0,0x36d8ea]:k===1?[0xf0e8d8,0xffe680,0xe8ecf0]:[0x8ad83a,0x6fbf2a]; /* neon cyan, yellow and lime: nothing pink, so they stand off the magenta road and sky */
-    parts.forEach(pt=>{if(pt.m.isMeshBasicMaterial)pt.m.fog=false;else if(pt.tint&&pt.m.emissive)pt.m.emissive.setHex([0x0c5866,0x5a4a10,0x285a0c][k])}); /* neon trim cuts through the haze; bodies carry a faint glow of their colour */
+    const parts=fwyMerge(mk([0x29f0ff,0xffd23f,0x7dff3a][k])),tints=k===0?[0x16181f,0x1d1f27]:k===1?[0x15171d,0x1b1d24]:[0x17181c,0x1c1d22]; /* black bodies; neon cyan, yellow and lime trim, nothing pink, so they stand off the magenta road and sky */
+    parts.forEach(pt=>{if(pt.m.isMeshBasicMaterial)pt.m.fog=false;}); /* the neon trim cuts through the haze */
     return parts.map(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.m,n);im.frustumCulled=false;pt.g.userData.sp=1;SETG.add(im);if(pt.tint)for(let i=0;i<n;i++)im.setColorAt(i,new THREE.Color(tints[i%tints.length]));return{im}})});
   // the freeway itself: lane dashes, lamp posts, an overpass at each end the trucks come out of and go into
   {const pos=[];const q=new V3(),add=(s,lat)=>{const f=flatAt(s);map3(f.x+f.nx*lat,f.z+f.nz*lat,.09,segAtS(s),q);pos.push(q.x,q.y,q.z)};
