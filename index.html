@@ -5676,13 +5676,13 @@ function governor(iv){FI[fiN++%90]=iv;if(fiN<90)return;govT+=iv;if(govT<1000)ret
 // ---------- CAREER OPENING CUTSCENE plays when a new career starts: one live-race shot per line, each 4 bars of the menu theme ----------
 const CINE={on:false,t:0,i:-1,cap:-1,cue:0,sync:false,t0:0,inT:0};
 const CBAR=2.0,CSHOT=4*CBAR; // menu theme: 120 bpm, so a bar is 2 s and a shot is 8 s
-const CSHOTS=[{set:'skyline'},{w:2,m:1,cam:'chase',cut:'front'},{set:'space'},{set:'hangar'}]; /* prototype: the story told on staged sets, with the race itself in the middle */
-const CDUR=CSHOTS.length*CSHOT;
+const CSHOTS=[{set:'skyline'},{w:2,m:1,cam:'chase',cut:'front'},{set:'space'},{set:'hangar',bars:8}]; /* the hangar runs 8 bars, so the intro lasts 20 bars and ends on the theme's chimes */ /* prototype: the story told on staged sets, with the race itself in the middle */
+const shL=i=>(((CSX.shots[i]||{}).bars)||4)*CBAR,shS=i=>{let a=0;for(let k=0;k<i;k++)a+=shL(k);return a},shTot=()=>shS(CSX.shots.length),shAt=t=>{let a=0;for(let k=0;k<CSX.shots.length;k++){a+=shL(k);if(t<a)return k}return CSX.shots.length-1}; /* shots can run longer than 4 bars */
 const CCAPS=[{who:'Channel 9 · open band',txt:'Civilization ended. The cities went dark.'},
   {who:'Channel 9 · open band',txt:'Now we race the old roads for scrap.'},
   {who:'Channel 9 · open band',txt:'Only eight worlds still burn in the darkness.'},
   {who:'Channel 9 · open band',txt:'Nobody knows your name. But they will.'}];
-const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+2*CBAR,k:'surge_3'}];
+const CCUES=[{t:3*CSHOT+.6,k:'hbuy'},{t:3*CSHOT+6*CBAR,k:'surge_3'}];
 /* world intros: 8 bars of the menu theme, two shots of the world's mechanics, one radio line per 4 bars, then the world's name */
 const OB='Channel 9 · open band',PC='Channel 9 · pit crew';
 const WINTRO=[
@@ -5694,7 +5694,7 @@ const WINTRO=[
  [[{m:0,cam:'chase',at:'crest'},{m:1,cam:'hero',at:'loop'}],['Zenith Ring. Home of the salvage conglomerate.','Ride the ceilings, but beware of the debris fields.']],
  [[{m:0,cam:'chase',at:'drop'},{m:1,cam:'hero',at:'grip'}],['Fulgor. It once powered the solar system, before the meltdown.','Careful, the mag-lock strips will lock you in.']],
  [[{m:0,cam:'chase',at:'drop'},{m:2,cam:'hero',at:.3}],['Prisma. Home of the crystal mines.','Find the crystal corridors. They have been known to bend space-time.']]];
-const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+2*CBAR+.1}};
+const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+6*CBAR+.1,lead:.45,fromTop:true}}; /* lead: hand over to the menu just before the end, so it fades up as the chimes hit (bar 20 of the theme) */
 WINTRO.forEach(([sh,ln],p)=>{CSETS['w'+p]={shots:sh.map(x=>Object.assign({w:p},x)),caps:[{who:OB,txt:ln[0]},{who:PC,txt:ln[1]}],cues:[{t:CSHOT+2*CBAR,k:'surge_2'}],title:PLANETS[p].n.toUpperCase(),sub:'World '+(p+1)+' of '+PLANETS.length,tAt:CSHOT+2*CBAR+.1}});
 let CSX=CSETS.intro;
 function cineAt(at){if(typeof at==='number')return at*Ltot;try{if(at==='drop')return sDrop().sTop-110;if(at==='fwy'&&FWY)return FWY.s0-30;if(at==='crest'){const c=fCrests();if(c.length)return c[0]-90}if(at==='loop'&&LOOP&&LOOP.len)return LOOP.s0-70;if(at==='grip'){const z=ZONES.find(z=>z.kind==='grip');if(z)return z.s0-60}}catch(e){}return .3*Ltot}
@@ -5721,7 +5721,8 @@ body.cineOn #pop,body.cineOn #rTalk{display:none!important}
 function cineStart(done,key){audioInit();CSX=CSETS[key]||CSETS.intro;if(CSX===CSETS.intro&&pick!==0&&CINE.rest==null){CINE.rest=pick;setClass(0)} /* the Razor is the intro's craft; your own comes back after */{const ti=$('cineTitle');ti.querySelector('h1').textContent=CSX.title;ti.querySelector('h1').style.fontSize=key&&key!=='intro'?'min(11vw,64px)':'';ti.querySelector('div').textContent=CSX.sub}Object.assign(CINE,{done,on:true,t:0,i:-1,cap:-1,cue:0,sync:false,inT:0});TT=false;MODE='quick';show(null);$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   stopTrack();AU.mode='menu';$('cine').classList.add('on');document.body.classList.add('cineOn');$('cineFade').style.opacity=1;$('cineTitle').style.opacity=0;$('cineBox').classList.remove('on');
   const c=AU.ctx;if(c&&c.state==='running'){if(!AU.th&&AU.thBuf){const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);src.start(c.currentTime+.05);AU.th={src,g,t0:c.currentTime+.05}}
-    if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true}}} // the theme keeps playing; the shots start on its next bar line
+    if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true;
+      if(CSX.fromTop&&el>.15){try{AU.th.src.stop()}catch(e){}const src=c.createBufferSource(),t0=c.currentTime+.08;src.buffer=AU.thBuf;src.loop=true;src.connect(AU.th.g);src.start(t0);AU.th.src=src;AU.th.t0=t0;CINE.t0=t0}else if(CSX.fromTop)CINE.t0=AU.th.t0}}} /* the opening film starts with the theme's first bar, so its last shot lands on the chimes */ // the theme keeps playing; the shots start on its next bar line
 function cineEnd(){if(!CINE.on)return;CINE.on=false;if(CINE.rest!=null){const k=CINE.rest;CINE.rest=null;setTimeout(()=>{try{setClass(k)}catch(e){}},45)}setTimeout(()=>CUT.off(),40);const cv=$('cine'),f=$('cineFade');$('cineBox').classList.remove('on');$('cineTitle').style.opacity=0;$('cineSkip').style.display='none';f.style.transition='none';f.style.opacity=1;
   setTimeout(()=>{const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}document.body.classList.remove('cineOn'); // swap to the menu while the screen is black
     requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition='opacity .8s';cv.style.opacity=0;setTimeout(()=>{cv.classList.remove('on');cv.style.transition='';cv.style.opacity='';f.style.transition='';$('cineSkip').style.display=''},850)}))},40)} // then fade up on the menu; the music carries on
@@ -6471,7 +6472,7 @@ const BLOOMK=(()=>{const U={value:1},done=new WeakSet();
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu();AU.thHold=AU.ctx?AU.ctx.currentTime+.3:0;try{cineGo()}catch(e){}}),{once:true}); // the VCR boot, then the opening film, then the main menu
 function cineLoad(k){const sh=CSX.shots[k];if(sh.set){CUT.load(sh.set);return}CUT.off();const pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);if(sh.pack){let k=0;for(const o of RACERS){if(o===P||o.dead)continue;o.lane=o.laneT=[-.55,.55,.2,-.3,.5,-.5,0][k%7];cineWarp(o,P.s+[7,13,-6,19,-11,3,24][k%7],(P.vmax||VMIN)*.8);o.vmax=o.max=Math.min(o.max||99,(P.vmax||VMIN)*1.02);k++}} /* bunch the field up so the shot is a real pack */updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
-function cineCam(){let sh=CSX.shots[CINE.i];if(!sh)return;if(sh.set){CUT.tick(CINE.t-CINE.i*CSHOT);return}let k=Math.min(1,Math.max(0,(CINE.t-CINE.i*CSHOT)/CSHOT));if(sh.cut){if(k>=.5){sh={...sh,cam:sh.cut};k=(k-.5)*2}else k*=2}const e=k*k*(3-2*k);
+function cineCam(){let sh=CSX.shots[CINE.i];if(!sh)return;if(sh.set){const lt=CINE.t-shS(CINE.i),ext=shL(CINE.i)-CSHOT;CUT.tick(ext>0?(lt<4+ext?lt*4/(4+ext):lt-ext):lt);return} /* a longer set shot stretches its calm opening, then plays its last 4 s as written */let k=Math.min(1,Math.max(0,(CINE.t-shS(CINE.i))/shL(CINE.i)));if(sh.cut){if(k>=.5){sh={...sh,cam:sh.cut};k=(k-.5)*2}else k*=2}const e=k*k*(3-2*k);
   const tg=P,tp=tg.mesh?tg.mesh.position:_cv.set(tg.x,0,tg.z); /* the world streams in around P, so every shot follows P through the pack */
   if(sh.cam==='front'){const F=frameAt(tg.s+18-10*e,_cF);cam.position.copy(F.C).addScaledVector(F.U,2.2+1.2*e).addScaledVector(F.N,-3.5+7*e);cam.lookAt(tp)}
   else if(sh.cam==='chase'){const F=frameAt(tg.s-10,_cF),G=frameAt(tg.s+28,_cG);cam.position.copy(F.C).addScaledVector(F.U,2.6).addScaledVector(F.N,3.2*Math.sin(CINE.t*.6));cam.lookAt(G.C.addScaledVector(G.U,1.2))}
@@ -6479,16 +6480,16 @@ function cineCam(){let sh=CSX.shots[CINE.i];if(!sh)return;if(sh.set){CUT.tick(CI
   cam.fov=innerWidth<innerHeight?72:60;cam.updateProjectionMatrix()}
 function cineTick(dt){ // runs after update(), before the frame is drawn
   if(!CINE.on)return;const c=AU.ctx;if(CINE.sync&&c&&AU.th){const tt=c.currentTime-CINE.t0;if(tt<0){$('cineFade').style.opacity=1;return}CINE.t=tt}else CINE.t+=dt; // the music is the clock
-  if(CINE.t>=CSX.shots.length*CSHOT){cineEnd();return}
-  const want=Math.floor(CINE.t/CSHOT);
+  if(CINE.t>=shTot()-(CSX.lead||0)){cineEnd();return}
+  const want=shAt(CINE.t);
   if(want!==CINE.i){CINE.i=want;cineLoad(want);CINE.inT=CINE.sync&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t} // loads under black: the previous shot has just faded out
   while(CINE.cue<CSX.cues.length&&CINE.t>=CSX.cues[CINE.cue].t){uiSamp(CSX.cues[CINE.cue].k,1.1);CINE.cue++}
   cineCam();
-  const lt=CINE.t-CINE.i*CSHOT,fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>CSHOT-.5?(lt-(CSHOT-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
-  const ci=lt>.8&&lt<CSHOT-.7?CINE.i:-1,box=$('cineBox');
+  const lt=CINE.t-shS(CINE.i),SL=shL(CINE.i)-(CINE.i===CSX.shots.length-1?(CSX.lead||0):0),fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>SL-.5?(lt-(SL-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
+  const ci=lt>.8&&lt<SL-.7?CINE.i:-1,box=$('cineBox');
   if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CSX.caps[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
   if(ci>=0){const cc=CSX.caps[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/Math.max(1.6,cc.txt.length*.035)))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
-  const T0=CSX.tAt,CD=CSX.shots.length*CSHOT,tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
+  const T0=CSX.tAt,CD=shTot()-(CSX.lead||0),tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
 
 const CUT_GM=()=>M; // the game's shared materials, for building your craft
 /* ===== INTRO SETS: staged 3D scenes for the opening, cel-shaded and inked like the craft ===== */
