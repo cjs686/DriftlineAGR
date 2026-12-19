@@ -1718,7 +1718,8 @@ const hasW=w=>MODE!=='career'||(WGATE[w]||0)<=CAR.mx; // quick race: every weapo
 const saveGar=()=>{try{localStorage.setItem('driftline-garage',JSON.stringify(GAR))}catch(e){}};
 const kitOf=k=>GAR.craft[k];
 function applyKit(o,k){const t=kitOf(k),sc=(tier,hi)=>1+(hi-1)*tier/TIERS; // stock craft drives as designed; five tiers climb to the fully upgraded craft
-  o.vmax*=sc(t.engine,1.18);o.acc*=sc(t.engine,1.24);o.lat*=sc(t.handling,1.24);o.turn*=sc(t.handling,1.15);
+  const eT=1+(t.engine||0)*(TIERS-1)/TIERS; /* engine: stock already runs like the old first upgrade; the five upgrades climb evenly to the same fully tuned engine */
+  o.vmax*=sc(eT,1.18);o.acc*=sc(eT,1.24);o.lat*=sc(t.handling,1.24);o.turn*=sc(t.handling,1.15);
   o.boostMul=o.chargeMul=sc(t.boost,1.3);o.magMul=t.boost>=5?1.25:1;o.shBonus=t.shield>=1?1:0;o.spinMul=t.shield>=3?.55:t.shield>=2?.75:1;o.regen=t.shield>=4;o.regenT=t.shield>=5?12:20;o.quickArm=false}
 const classStats=k=>{const C=CLASSES[k];return{acc:C.acc,ramp:C.ramp,vmax:C.vmax,lat:C.lat,turn:C.turn,mass:C.mass,kind:k}};
 const aiMat=col=>[new THREE.MeshBasicMaterial({color:col}),new THREE.MeshBasicMaterial({map:blobTex,color:col,opacity:.95,...ADD})];
@@ -4228,7 +4229,7 @@ function toGarage0(){reset();stopTrack();st='garage';AU.mode='menu';show('');if(
 function drawGarage(){const k=pick,C=CLASSES[k],t=kitOf(k);$('gName').textContent=C.name;$('gCls').textContent=C.cls;$('gCr').textContent=GAR.cr.toLocaleString()+' cr';
   // stat bars against the best possible value across all crafts
   const base=classStats(k),mx=f=>Math.max(...CLASSES.map(f)),bar=(cls,tier)=>.42*cls+.58*tier/TIERS; // stock shows the class's power low on the bar; each upgrade fills the rest
-  const rows=[['Speed',bar(base.vmax/mx(C=>C.vmax),t.engine)],['Accel',bar(base.acc/mx(C=>C.acc),t.engine)],['Grip',bar(base.lat/mx(C=>C.lat),t.handling)],['Boost',bar(1,t.boost)],['Shield',bar((k===2?2:1)/2,t.shield)]];
+  const eT=1+(t.engine||0)*(TIERS-1)/TIERS;const rows=[['Speed',bar(base.vmax/mx(C=>C.vmax),eT)],['Accel',bar(base.acc/mx(C=>C.acc),eT)],['Grip',bar(base.lat/mx(C=>C.lat),t.handling)],['Boost',bar(1,t.boost)],['Shield',bar((k===2?2:1)/2,t.shield)]];
   $('gStats').innerHTML=rows.map(([n,v])=>`<span>${n}</span><span class="bar"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i></span>`).join('');
   if(gTab==='weapons')gTab='paint';const tabs=[['paint','Paint'],...Object.entries(PARTS).map(([key,p])=>[key,p.label])]; /* weapons are no longer bought: they unlock by world */
   $('gTabs').innerHTML=tabs.map(([key,l])=>`<button class="btn${gTab===key?' on':''}" role="tab" aria-selected="${gTab===key}" data-t="${key}">${l}</button>`).join('');
