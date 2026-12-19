@@ -612,7 +612,7 @@ body.cineOn #bOsd{display:flex!important}
 #cineWho:empty{display:none}
 #cineTxt{font:400 24px/1.1 'VT323',monospace!important;letter-spacing:.04em!important;color:#fff!important;text-shadow:2px 2px 0 #000}
 #cineTxt i{background:#3dff6e!important}
-#cineTitle .clogo{display:none;width:min(94vw,560px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}#cineTitle.logo .clogo{display:block}#cineTitle.logo h1,#cineTitle.logo>div{display:none!important}
+#cineTitle .clogo{display:none;width:min(94vw,560px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}#cineTitle.logo{visibility:hidden!important}#cineTitle.logo h1,#cineTitle.logo>div{display:none!important}
 #cineTitle h1{position:relative;font:400 min(24vw,128px)/.82 'VT323',monospace!important;letter-spacing:.02em!important;color:#fff!important;white-space:nowrap;text-shadow:-4px 0 rgba(255,30,60,.85),4px 0 rgba(0,220,255,.85),0 0 26px rgba(255,255,255,.35)!important}
 #cineTitle h1{white-space:normal!important;text-align:center;font-size:min(20vw,112px)!important;line-height:.86!important;max-width:94vw} /* two-word world names stack on two lines */
 #cineTitle div{text-align:center;max-width:92vw;line-height:1.15}
@@ -5699,7 +5699,7 @@ const WINTRO=[
  [[{m:0,cam:'chase',at:'crest'},{m:1,cam:'hero',at:'loop'}],['Zenith Ring. Home of the salvage conglomerate.','Ride the ceilings, but beware of the debris fields.']],
  [[{m:0,cam:'chase',at:'drop'},{m:1,cam:'hero',at:'grip'}],['Fulgor. It once powered the solar system, before the meltdown.','Careful, the mag-lock strips will lock you in.']],
  [[{m:0,cam:'chase',at:'drop'},{m:2,cam:'hero',at:.3}],['Prisma. Home of the crystal mines.','Find the crystal corridors. They have been known to bend space-time.']]];
-const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+4*CBAR+.1,lead:.45,fromTop:true,logo:true}}; /* the logo comes up as the Razor vanishes over the skyline */ /* lead: hand over to the menu just before the end, so it fades up as the chimes hit (bar 20 of the theme) */
+const CSETS={intro:{shots:CSHOTS,caps:CCAPS,cues:CCUES,title:'DRIFTLINE',sub:'Anti-gravity racing',tAt:3*CSHOT+4*CBAR+.1,lead:.8,fo:1.4,fromTop:true,logo:true}}; /* fo: a long fade to black under the logo; lead: hand over while it's black, so the menu is ready and fades up exactly on the chimes (bar 20) */ /* the logo comes up as the Razor vanishes over the skyline */ /* lead: hand over to the menu just before the end, so it fades up as the chimes hit (bar 20 of the theme) */
 WINTRO.forEach(([sh,ln],p)=>{CSETS['w'+p]={shots:sh.map(x=>Object.assign({w:p},x)),caps:[{who:OB,txt:ln[0]},{who:PC,txt:ln[1]}],cues:[{t:CSHOT+2*CBAR,k:'surge_2'}],title:PLANETS[p].n.toUpperCase(),sub:'World '+(p+1)+' of '+PLANETS.length,tAt:CSHOT+2*CBAR+.1}});
 let CSX=CSETS.intro;
 function cineAt(at){if(typeof at==='number')return at*Ltot;try{if(at==='drop')return sDrop().sTop-110;if(at==='fwy'&&FWY)return FWY.s0-30;if(at==='crest'){const c=fCrests();if(c.length)return c[0]-90}if(at==='loop'&&LOOP&&LOOP.len)return LOOP.s0-70;if(at==='grip'){const z=ZONES.find(z=>z.kind==='grip');if(z)return z.s0-60}}catch(e){}return .3*Ltot}
@@ -5729,9 +5729,13 @@ function cineStart(done,key){audioInit();CSX=CSETS[key]||CSETS.intro;if(CSX===CS
   const c=AU.ctx;if(c&&c.state==='running'){if(!AU.th&&AU.thBuf){const src=c.createBufferSource(),g=c.createGain();src.buffer=AU.thBuf;src.loop=true;g.gain.value=1.35;src.connect(g);g.connect(AU.mBus);src.start(c.currentTime+.05);AU.th={src,g,t0:c.currentTime+.05}}
     if(AU.th&&AU.th.t0!=null){const el=c.currentTime-AU.th.t0;CINE.t0=AU.th.t0+Math.ceil((el+.15)/CBAR)*CBAR;CINE.sync=true;
       if(CSX.fromTop&&el>.15){try{AU.th.src.stop()}catch(e){}const src=c.createBufferSource(),t0=c.currentTime+.08;src.buffer=AU.thBuf;src.loop=true;src.connect(AU.th.g);src.start(t0);AU.th.src=src;AU.th.t0=t0;CINE.t0=t0}else if(CSX.fromTop)CINE.t0=AU.th.t0}}} /* the opening film starts with the theme's first bar, so its last shot lands on the chimes */ // the theme keeps playing; the shots start on its next bar line
-function cineEnd(){if(!CINE.on)return;CINE.on=false;if(CINE.rest!=null){const k=CINE.rest;CINE.rest=null;setTimeout(()=>{try{setClass(k)}catch(e){}},45)}setTimeout(()=>CUT.off(),40);const cv=$('cine'),f=$('cineFade');$('cineBox').classList.remove('on');$('cineTitle').style.opacity=0;$('cineSkip').style.display='none';f.style.transition='none';f.style.opacity=1;
+function introLogo(){const menu=$('menu'),ml=menu&&menu.querySelector('.mlogo');if(!ml)return;const hid=menu.classList.contains('hide');if(hid){menu.style.visibility='hidden';menu.classList.remove('hide')}
+  const r=ml.getBoundingClientRect();if(hid){menu.classList.add('hide');menu.style.visibility=''}if(!r.width)return;
+  const o=document.createElement('div');o.id='introLogo';o.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:460;pointer-events:none;opacity:0;transition:opacity .7s`;
+  const c=ml.cloneNode(true);c.style.width='100%';c.style.height='100%';c.style.margin='0';o.appendChild(c);document.body.appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.style.opacity=1))} /* the opening film puts the logo exactly where the main menu will have it, and it stays put through the hand-off */
+function cineEnd(){if(!CINE.on)return;const wasIntro=!!(CSX&&CSX.logo),revealAt=wasIntro&&CINE.sync&&AU.ctx?CINE.t0+shTot():0; /* the theme-clock moment of the chimes */if(wasIntro){window.__quietMenu=true;setTimeout(()=>window.__quietMenu=false,2500)} /* no static between the film and the menu */CINE.on=false;if(CINE.rest!=null){const k=CINE.rest;CINE.rest=null;setTimeout(()=>{try{setClass(k)}catch(e){}},45)}setTimeout(()=>CUT.off(),40);const cv=$('cine'),f=$('cineFade');$('cineBox').classList.remove('on');$('cineTitle').style.opacity=0;$('cineSkip').style.display='none';f.style.transition='none';f.style.opacity=1;
   setTimeout(()=>{const d=CINE.done;CINE.done=null;if(d)d();else{setTrack(0,mapTrack(0,0));toMenu()}document.body.classList.remove('cineOn'); // swap to the menu while the screen is black
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition='opacity .8s';cv.style.opacity=0;setTimeout(()=>{cv.classList.remove('on');cv.style.transition='';cv.style.opacity='';f.style.transition='';$('cineSkip').style.display=''},850)}))},40)} // then fade up on the menu; the music carries on
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{cv.style.transition='opacity .8s';cv.style.opacity=0;setTimeout(()=>{cv.classList.remove('on');cv.style.transition='';cv.style.opacity='';f.style.transition='';$('cineSkip').style.display='';const il=$('introLogo');if(il){il.style.transition='opacity .4s';il.style.opacity=0;setTimeout(()=>il.remove(),450)}},850)},revealAt?Math.max(0,(revealAt-AU.ctx.currentTime)*1000-8):0)))},40)} /* the intro waits, black under the logo, and starts the fade-up on the chime */ // then fade up on the menu; the music carries on
 window.__audioLocked=()=>!(AU.ctx&&AU.ctx.state==='running');window.__unlock=()=>{audioInit();if(AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})};
 function cineReady(){return !!(AU.ctx&&AU.ctx.state==='running'&&AU.thBuf&&SAMP.cb)}
 function cineGo(){if(CINE.on||st!=='menu')return;if(cineReady()){cineStart();return}
@@ -6207,7 +6211,7 @@ setInterval(()=>{const sp=d.getElementById('splash'),on=d.body.classList.contain
 {const z=d.createElement('div');z.className='fzs';z.style.backgroundImage=sn.querySelector('.f').style.backgroundImage;feed.appendChild(z)} // the feed's own static: only the picture goes to snow, not the menu
 const menu=d.getElementById('menu'),h1=menu&&menu.querySelector('.mtitle h1');if(h1&&!h1.querySelector('.tear')){const s=d.createElement('span');s.className='tear';s.setAttribute('aria-hidden','true');s.textContent=h1.textContent;h1.appendChild(s)}
 const seen=new WeakMap();
-const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{const vis=!o.classList.contains('hide')&&getComputedStyle(o).display!=='none';if(vis){any=true;top=o.id;if(!seen.get(o)&&booted){if(o.id==='ov')setCh('ov',false);else change(o.id)}} /* the results card cuts straight in over the race: no static */seen.set(o,vis)});
+const check=()=>{let any=false,top=null;d.querySelectorAll('.ov').forEach(o=>{const vis=!o.classList.contains('hide')&&getComputedStyle(o).display!=='none';if(vis){any=true;top=o.id;if(!seen.get(o)&&booted){if(o.id==='ov')setCh('ov',false);else if(o.id==='menu'&&window.__quietMenu){window.__quietMenu=false;setCh('menu',false)}else change(o.id)}} /* the results card cuts straight in over the race: no static */seen.set(o,vis)});
   const hg=d.getElementById('hgUI'),hang=hg&&!hg.hidden;if(hang&&!seen.get(hg)&&booted)change('hang');if(hg)seen.set(hg,hang);
   const spl=d.getElementById('splash'),splOn=!!(spl&&!spl.classList.contains('out'));
   if(splOn)setCh('splash',false);else if(d.body.classList.contains('cineOn'))setCh('cine',false);else if((d.getElementById('vicOv')||{}).classList&&(d.getElementById('vicOv').classList.contains('on')||d.getElementById('statOv').classList.contains('on')))setCh('vic',false);else if(top&&!hang)setCh(top,false);
@@ -6493,10 +6497,11 @@ function cineTick(dt){ // runs after update(), before the frame is drawn
   if(want!==CINE.i){CINE.i=want;cineLoad(want);CINE.inT=CINE.sync&&c?Math.max(0,c.currentTime-CINE.t0):CINE.t} // loads under black: the previous shot has just faded out
   while(CINE.cue<CSX.cues.length&&CINE.t>=CSX.cues[CINE.cue].t){uiSamp(CSX.cues[CINE.cue].k,1.1);CINE.cue++}
   cineCam();
-  const lt=CINE.t-shS(CINE.i),SL=shL(CINE.i)-(CINE.i===CSX.shots.length-1?(CSX.lead||0):0),fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>SL-.5?(lt-(SL-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
+  const lt=CINE.t-shS(CINE.i),SL=shL(CINE.i)-(CINE.i===CSX.shots.length-1?(CSX.lead||0):0),FO=CINE.i===CSX.shots.length-1&&CSX.fo?CSX.fo:.5,fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>SL-FO?(lt-(SL-FO))/FO:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
   const ci=lt>.8&&lt<SL-.7&&!(CSX.logo&&CINE.t>=CSX.tAt)?CINE.i:-1 /* the radio line fades out as the logo comes up */,box=$('cineBox');
   if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CSX.caps[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
   if(ci>=0){const cc=CSX.caps[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/Math.max(1.6,cc.txt.length*.035)))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
+  if(CSX.logo&&CINE.t>=CSX.tAt&&!$('introLogo'))introLogo();
   const T0=CSX.tAt,CD=shTot()-(CSX.lead||0),tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
 
 const CUT_GM=()=>M; // the game's shared materials, for building your craft
