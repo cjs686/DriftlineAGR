@@ -6488,7 +6488,7 @@ function cineTick(dt){ // runs after update(), before the frame is drawn
   while(CINE.cue<CSX.cues.length&&CINE.t>=CSX.cues[CINE.cue].t){uiSamp(CSX.cues[CINE.cue].k,1.1);CINE.cue++}
   cineCam();
   const lt=CINE.t-shS(CINE.i),SL=shL(CINE.i)-(CINE.i===CSX.shots.length-1?(CSX.lead||0):0),fin=Math.max(0,1-(CINE.t-CINE.inT)/.5),fout=lt>SL-.5?(lt-(SL-.5))/.5:0;$('cineFade').style.opacity=Math.min(1,Math.max(fin,fout));
-  const ci=lt>.8&&lt<SL-.7?CINE.i:-1,box=$('cineBox');
+  const ci=lt>.8&&lt<SL-.7&&!(CSX.logo&&CINE.t>=CSX.tAt)?CINE.i:-1 /* the radio line fades out as the logo comes up */,box=$('cineBox');
   if(ci!==CINE.cap){CINE.cap=ci;if(ci<0)box.classList.remove('on');else{$('cineWho').textContent=CSX.caps[ci].who;box.classList.add('on');uiSamp('cb',.9)}}
   if(ci>=0){const cc=CSX.caps[ci],n=Math.floor(Math.min(1,Math.max(0,(lt-1.05)/Math.max(1.6,cc.txt.length*.035)))*cc.txt.length);$('cineTxt').innerHTML=cc.txt.slice(0,n)+(n<cc.txt.length?'<i></i>':'')}
   const T0=CSX.tAt,CD=shTot()-(CSX.lead||0),tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
