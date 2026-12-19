@@ -3409,6 +3409,7 @@ function updateShield(o){const on=o.shieldT>0&&o.mesh&&o.mesh.visible;if(!o.shie
   o.shieldM.visible=on;if(on){o.shieldM.position.copy(o.mesh.position);const pulse=1+.05*Math.sin(clock*9);o.shieldM.scale.setScalar(pulse*(o.shieldT<1.2&&Math.sin(clock*30)>0?.85:1))}}
 const lockRet=new THREE.Sprite(new THREE.SpriteMaterial({map:lockTex,color:0xc070ff,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
 const warnRet=new THREE.Sprite(new THREE.SpriteMaterial({map:lockTex,color:0xff4080,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+const huntRet=new THREE.Sprite(new THREE.SpriteMaterial({map:lockTex,color:0xffc21a,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));huntRet.renderOrder=998;huntRet.visible=false;LKEEP.add(huntRet.material);S.add(huntRet); /* a Hunter on your tail: the seeker's lock mark, in Hunter amber */
 LKEEP.add(lockRet.material);LKEEP.add(warnRet.material); /* keep the seeker purple: not tinted by the world palette */
 lockRet.renderOrder=warnRet.renderOrder=998;lockRet.visible=warnRet.visible=false;S.add(lockRet);S.add(warnRet);
 const SEEK_R=130,SEEK_TURN=.5,SEEK_CONE=.77; // lock range (m along the track), most the track may bend between you (60 deg), and the target must sit within 40 deg of straight ahead
@@ -3444,7 +3445,8 @@ function updateShots(dt){soloFrame(dt);burstFrame(dt);
     else{if(o===P)myLock=o.lockTgt;if(o.lockTgt===P&&o.lockT<onMeT){onMe=o;onMeT=o.lockT}}}
   let myT=P.lockT;if(st==='race'&&P.weapon==='seeker'&&!P.dead){const tg=seekTarget(P);if(tg!==P.lockTgt){if(P.lockTgt&&!tg&&P.lockK>=.5)pop('Lock lost','#c070ff');P.lockTgt=tg;P.lockK=0}
     if(tg){const was=P.lockK;P.lockK+=dt;if(was<.5&&P.lockK>=.5){sfx('lockTick');pop('Locked on '+tg.name+': swipe up','#c070ff')}myLock=tg;myT=P.lockK<.5?3-5*P.lockK:.45}} // auto-lock: acquire in half a second, hold until you fire
-  for(const [ret,tgt,t] of [[lockRet,myLock,myT],[warnRet,onMe?P:null,onMeT]]){ret.visible=!!tgt;
+  const hOn=st==='race'&&!P.dead?HUNTS.find(h=>h.t===P):null,hT=hOn?Math.min(3,ahead(P.s,hOn.s)/40):0;
+  for(const [ret,tgt,t] of [[lockRet,myLock,myT],[warnRet,onMe?P:null,onMeT],[huntRet,hOn?P:null,hT]]){ret.visible=!!tgt;
     if(tgt){ret.position.copy(tgt.mesh.position);const k=(.05+.09*Math.max(0,t)/3)*Math.tan(cam.fov*Math.PI/360)/Math.tan(35*Math.PI/180);ret.scale.set(k,k,1);
       ret.material.rotation+=dt*(2+6*(1-t/3));ret.material.opacity=t<.6?(Math.sin(clock*40)>0?1:.3):.9}}
   for(let i=SHOTS.length-1;i>=0;i--){const b=SHOTS[i];b.life-=dt;let dead=b.life<=0;
@@ -3452,7 +3454,7 @@ function updateShots(dt){soloFrame(dt);burstFrame(dt);
       if(t&&!t.done){const want=Math.atan2(t.z-b.z,t.x-b.x),cur=Math.atan2(b.vz,b.vx);let d=want-cur;d=Math.atan2(Math.sin(d),Math.cos(d));const nh=cur+Math.max(-5*dt,Math.min(5*dt,d));
         sp=Math.max(sp,Math.hypot(t.vx,t.vz)+22);b.vx=Math.cos(nh)*sp;b.vz=Math.sin(nh)*sp}
       b.x+=b.vx*dt;b.z+=b.vz*dt;const q=query(b,b.x,b.z);if(q&&q.i>=0)b.ci=q.i;
-      if(b.arm<=0)for(const r of RACERS){if(r===b.owner||r.air||r.dead||lyr(r)!==(b.cl||0))continue;if(Math.hypot(r.x-b.x,r.z-b.z)<2.3){hitBy(r,b.owner,true);dead=true;break}}if(!dead&&!b.cl&&fwyHit(b.x,b.z,.4)){spawnSparks(b.x,b.z,14);sfx('boom',b.x,b.z);dead=true} /* seekers burst on a hauler in the way */
+      if(b.arm<=0)for(const r of RACERS){if(r===b.owner||r.air||r.dead||lyr(r)!==(b.cl||0))continue;if(Math.hypot(r.x-b.x,r.z-b.z)<2.3){const sh=r.shieldHP>0&&!(r.spinT>0)&&!(r.phaseT>0)&&!(r.odT>0);hitBy(r,b.owner,true);if(b.owner===P&&r!==P&&Math.hypot(r.x-P.x,r.z-P.z)>10){if(sh)sfx('shieldPop');else sfx('hit',14)} /* your seeker landing is always heard, however far ahead it struck */dead=true;break}}if(!dead&&!b.cl&&fwyHit(b.x,b.z,.4)){spawnSparks(b.x,b.z,14);sfx('boom',b.x,b.z);dead=true} /* seekers burst on a hauler in the way */
       if(!dead){mapPt(b.x,b.z,lyY(b.cl,.9+b.y+(b.cl?0:rampLift(b.ci,b.x,b.z))),b.ci,_sp);b.m.position.copy(_sp);b.m.rotation.y=-Math.atan2(b.vz,b.vx);for(let k=0;k<2;k++)spawnTrail(b.x,b.z,seekCol,.4,b)}
       if(dead){spawnSparks(b.x,b.z,16);S.remove(b.m);SHOTS.splice(i,1)}continue}
     const steps=3;for(let k=0;k<steps&&!dead;k++){b.x+=b.vx*dt/steps;b.z+=b.vz*dt/steps;const q=query(b,b.x,b.z);
@@ -6921,5 +6923,13 @@ requestAnimationFrame(frame);
 .hgsr button{flex:1;height:30px;border:2px solid #2e2820;padding:0}.hgsr button.on{border-color:#fff;box-shadow:0 0 0 2px #ff4a1a}
 #hgToast{position:absolute;left:50%;top:30%;transform:translate(-50%,0);font:700 20px 'Chakra Petch';letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px #ff4a1a;opacity:0;white-space:nowrap}
 #hgToast.on{animation:hgt 2.2s ease-out}@keyframes hgt{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
-</style></body>
+</style><style id="cineDlg">/* intro and world-intro captions: the champion dialogue look (cream panel, black ink, pink tag, yellow underline) */
+#cineCap .box{position:relative;background:#f6f0dc!important;border:3px solid #000!important;border-left:3px solid #000!important;box-shadow:inset 0 -5px 0 #ffd23f!important;padding:16px 14px 9px 12px!important;max-width:min(88vw,520px)!important;margin-top:16px;filter:drop-shadow(4px 4px 0 #000);transform:translateY(6px) skewX(-8deg)!important;transition:opacity .14s,transform .26s cubic-bezier(.3,1.7,.5,1)!important}
+#cineCap .box.on{transform:skewX(-8deg)!important}
+#cineCap .box::after{content:'';position:absolute;right:0;top:0;bottom:5px;width:48px;background:radial-gradient(rgba(0,0,0,.18) 1.1px,transparent 1.5px) 0 0/5px 5px;-webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent);pointer-events:none}
+#cineWho{position:absolute;top:-15px;left:8px;margin:0!important;background:#ff2e63!important;color:#fff!important;font:700 italic 14px/1.2 'Chakra Petch',sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;padding:1px 10px 2px!important;border:3px solid #000;white-space:nowrap;text-shadow:none!important}
+#cineTxt{font:700 17px/1.22 'Chakra Petch',sans-serif!important;color:#14121c!important;text-shadow:none!important;letter-spacing:.01em!important;text-transform:none!important;min-height:1.22em}
+#cineTxt i{background:#14121c!important}
+</style>
+</body>
 </html>
