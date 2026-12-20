@@ -3945,8 +3945,9 @@ function tutTick(dt){const T=TUT;if(!T||MODE!=='tut'||st!=='race')return;
   else if(T.step==='done'){if(T.t-T.t0>1.5){T.freeze=true;T.wait=()=>false;$('tutEnd').classList.remove('hide')}}}
 $('tutMenu').onclick=()=>{TUT=null;$('tutEnd').classList.add('hide');tutHide();toMenu()};
 var PAUSED=false; // in-race pause: freezes the race and all sound
-function setPause(on){if(on&&!(st==='race'||st==='count')||on===PAUSED)return;PAUSED=on;$('pauseOv').classList.toggle('hide',!on);if(on)$('pzQuit').textContent=MODE==='career'?'Abandon race · lose a core':'Abandon race';try{if(AU.ctx)on?AU.ctx.suspend():AU.ctx.resume()}catch(e){}if(!on)lastT=performance.now()}
-$('bPause').onclick=()=>setPause(true);$('pzGo').onclick=()=>setPause(false);
+function setPause(on){if(on&&!(st==='race'||st==='count')||on===PAUSED)return;PAUSED=on;$('pauseOv').classList.toggle('hide',!on);if(on)$('pzQuit').textContent=MODE==='career'?'Abandon race · lose a core':'Abandon race';try{if(AU.ctx)on?AU.ctx.suspend():AU.ctx.resume().catch(()=>{})}catch(e){}if(!on){lastT=performance.now();setTimeout(()=>{try{if(!PAUSED&&AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})}catch(e){}},300)}}
+$('bPause').onclick=()=>setPause(true);$('pzGo').onclick=()=>setPause(false);$('pzGo').addEventListener('pointerup',()=>setPause(false)); /* resume on the finger lifting, even if the phone drops the click */
+setInterval(()=>{if(PAUSED&&$('pauseOv').classList.contains('hide'))setPause(false)},250); /* never stay frozen behind a closed pause screen */
 $('pzQuit').onclick=()=>{setPause(false);if(TUT){TUT=null;tutHide()}if(MODE==='career'){const lt=loseCore();CAR.ban='Race forfeited. '+lt.ban;saveCar();toHub();pop('Race forfeited  ·  '+lt.msg,'#ff6a5a')}else toMenu()}; /* abandon: career counts it as a forfeit and costs a core; quick race just backs out */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(PAUSED)setPause(false);else setPause(true)}});
@@ -4004,7 +4005,7 @@ const GRAIN=$('grain'),HUDC={},LZ2=[.25,-.25];let grainT=0;
 function hset(id,v,html){if(HUDC[id]===v)return;HUDC[id]=v;const el=HUDC['@'+id]||(HUDC['@'+id]=$(id));if(html)el.innerHTML=v;else el.textContent=v}
 function update(dt){
   clock+=dt;fxFade(dt);const cnt=HUDC['@count']||(HUDC['@count']=$('count'));
-  if(st==='count'){let cc;if(AU.trk){count=AU.trk.go-AU.ctx.currentTime;cc=Math.ceil(count/AU.trk.bar)}else{count-=dt;cc=Math.ceil(count)} // with a recorded track the count runs on the music clock: one number per bar
+  if(st==='count'){let cc;if(AU.trk&&AU.ctx.state==='running'){count=AU.trk.go-AU.ctx.currentTime;cc=Math.ceil(count/AU.trk.bar)}else{count-=dt;cc=Math.ceil(AU.trk?count/AU.trk.bar:count)} /* if the phone keeps audio asleep, the count still runs */ // with a recorded track the count runs on the music clock: one number per bar
     if(cc!==lastCount&&cc>0&&cc<=3){lastCount=cc;voice(['','one','two','three'][cc])}{const gr=cc>3,tx=gr?'GET READY':String(cc);if(cnt.textContent!==tx)cnt.textContent=tx;cnt.classList.toggle('ready',gr);cnt.classList.remove('eng');cnt.classList.add('on')}if(count<=0){st='race';goT=.7;cnt.textContent='ENGAGE';cnt.classList.remove('ready');cnt.classList.add('eng');voice('engage');AU.mode='race';lastCount=0}}
   else if(goT>0){goT-=dt;if(goT<=0)cnt.classList.remove('on')}
   const attract=st==='menu'||st==='hub'||st==='victory',racing=st==='race'||st==='done'||attract;
