@@ -4083,7 +4083,7 @@ function showResults(){
     if(pl===1){$('t1').textContent='Duel won';
       const ch=champ(),wp=CAR.p;if(CAR.p<PLANETS.length-1){CAR.p++;CAR.dv=0;CAR.mx=Math.max(CAR.mx,CAR.p);CAR.ban=foe.name+': "'+ch.win+'"  Welcome to '+PLANETS[CAR.p].n+': new parts are on sale in the hangar.';CAR.perks={};CAR.purse=0;CAR.rperk={};CAR.trip={f:wp,t:CAR.p,w:ch.win,wn:foe.name}}
       else{CAR.champ=true;CAR.ban=foe.name+': "'+ch.win+'"  You are the system champion.';CAR.trip={f:wp,t:wp,end:1,w:ch.win,wn:foe.name}}
-      car='Beat '+foe.name+' one-on-one  ·  ';window.__dwPend={p:wp,n:foe.name};CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.cores=3;wins=PRACES+1;
+      car='Beat '+foe.name+' one-on-one  ·  ';if(!CAR.champ)window.__dwPend={p:wp,n:foe.name}; /* the final duel goes straight to the ending */CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.cores=3;wins=PRACES+1;
       {const nw=WORDER.filter(w=>WGATE[w]===CAR.p);if(nw.length&&!CAR.champ)CAR.ban+=' New weapon in the rotation: '+nw.map(w=>WTYPES[w].name.toLowerCase()).join(' and ')+'.'}}
     else{$('t1').textContent='Duel lost';wins=PRACES;const lt=loseCore();car=foe.name+' wins the duel  ·  '+lt.msg+'  ·  ';CAR.ban=foe.name+': "'+champ().lose+'"  '+lt.ban;if(lt.reset){wins=0;CAR.over=1}}
     saveCar()}
