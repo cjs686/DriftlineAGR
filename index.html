@@ -1717,7 +1717,8 @@ const PRIZE=pl=>MODE!=='career'?0:Math.round(((isDuel()?[0,600]:[0,600,430,290])
 if(GAR.weapons.quick){delete GAR.weapons.quick;GAR.cr+=2000} // Extended mag was retired for the Hunter: refund it
 const hasW=w=>MODE!=='career'||(WGATE[w]||0)<=CAR.mx; // quick race: every weapon; career: unlocked automatically by reaching each world
 const saveGar=()=>{try{localStorage.setItem('driftline-garage',JSON.stringify(GAR))}catch(e){}};
-const kitOf=k=>GAR.craft[k];
+let QKIT=null;const TYPKIT=[0,1,2,3,3,4,4,5]; /* quick race and time trial: every craft runs the upgrade tier a career pilot typically has by that world (from the career's earnings against part prices); the career garage is untouched */
+const kitOf=k=>QKIT!=null&&MODE!=='career'?{...GAR.craft[k],engine:QKIT,handling:QKIT,boost:QKIT,shield:QKIT}:GAR.craft[k];
 function applyKit(o,k){const t=kitOf(k),sc=(tier,hi)=>1+(hi-1)*tier/TIERS; // stock craft drives as designed; five tiers climb to the fully upgraded craft
   const eT=1+(t.engine||0)*(TIERS-1)/TIERS; /* engine: stock already runs like the old first upgrade; the five upgrades climb evenly to the same fully tuned engine */
   o.vmax*=sc(eT,1.18);o.acc*=sc(eT,1.24);o.lat*=sc(t.handling,1.24);o.turn*=sc(t.handling,1.15);
@@ -3818,7 +3819,7 @@ function reset(){{const e=document.getElementById('rTalk');if(e)e.classList.remo
   {const g0=isDuel()?2:AIS.filter(o=>!o.dead).length+1; /* only the racers actually on the grid */$('pos').innerHTML=g0+'<small>'+(ORD[g0]||'th')+'</small>';$('pos').style.visibility=TT&&MODE!=='career'?'hidden':''}$('lap').textContent='Lap 1/'+LAPS;$('time').textContent=fmt(0);$('sub').textContent='0 km/h';for(const k of ['pos','lap','time','sub'])delete HUDC[k]; /* duel: you start 2nd of 2; and forget the HUD cache so the first race frame always redraws */
 }
 const show=id=>['menu','quick','select','ov','garage','hub','pick','choose','tour'].forEach(k=>$(k).classList.toggle('hide',k!==id));
-function toMenu(){if(TUT){TUT=null;tutHide();$('tutEnd').classList.add('hide')}PREV.on=false;reset();stopTrack();st='menu';AU.mode='menu';show('menu');mConf(false);careerLabel();$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
+function toMenu(){QKIT=null;if(TUT){TUT=null;tutHide();$('tutEnd').classList.add('hide')}PREV.on=false;reset();stopTrack();st='menu';AU.mode='menu';show('menu');mConf(false);careerLabel();$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   $('mbest').textContent=bestRace?'Best winning time '+fmt(bestRace):''}
 let SELM='quick'; // craft select serves quick race (any craft, every time) and a new career (one craft for good)
 function selBg(){const h=$('selT'),el=$('select');if(h)el.style.setProperty('--st',Math.max(0,h.getBoundingClientRect().top-el.getBoundingClientRect().top-14)+'px')} // measured on screen, so the panel line always sits above the title /* the dark panel starts just above the title, however tall the card list is */
@@ -4349,7 +4350,7 @@ $('qPrev').onclick=()=>qStep(-1);$('qNext').onclick=()=>qStep(1);
  addEventListener('pointerdown',e=>{SOL.swiped=false;if(!on()||e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;sid=e.pointerId},true);
  addEventListener('pointerup',e=>{if(sx===null||e.pointerId!==sid)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(on()&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){SOL.swiped=true;qStep(dx<0?1:-1)}},true);
  addEventListener('keydown',e=>{if(!on())return;if(e.key==='ArrowLeft')qStep(-1);if(e.key==='ArrowRight')qStep(1)})}
-$('qBack').onclick=()=>{qShotOff();toMenu()};$('qGo').onclick=()=>{if(SOL.sel>7)return;PREV.on=false;MODE='quick';qShotOff();toSelect();lazyBuild(()=>{if(st!=='select')return;const k=SOL.sel;if(k!==TR||!CUR||CUR.mapf!==MAPS[k][QMAP])setTrack(k,mapTrack(k,QMAP));reset();st='select'})};
+$('qBack').onclick=()=>{qShotOff();toMenu()};$('qGo').onclick=()=>{if(SOL.sel>7)return;PREV.on=false;MODE='quick';{const w=PLANETS.findIndex(p=>p.t===SOL.sel);QKIT=TYPKIT[Math.max(0,w)]}qShotOff();toSelect();lazyBuild(()=>{if(st!=='select')return;const k=SOL.sel;if(k!==TR||!CUR||CUR.mapf!==MAPS[k][QMAP])setTrack(k,mapTrack(k,QMAP));reset();st='select'})};
 function toHub(){if(!CAR.champ&&!CINE.on&&!(CAR.wi||{})[CAR.p]&&CSETS['w'+CAR.p]){CAR.wi=Object.assign({},CAR.wi,{[CAR.p]:1});saveCar();MODE='career';cineStart(()=>toHub(),'w'+CAR.p);return} /* first arrival at a world: its intro plays once */stopTrack();MODE='career';AU.mode='menu';if(CAR.craft!=null&&pick!==CAR.craft)setClass(CAR.craft);const wt=PLANETS[CAR.p].t;st='hub';AU.mode='menu';show('hub');$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');drawHub()}
 let _lzT=0;function lazyBuild(f){clearTimeout(_lzT);BCST.hold('lz',true);_lzT=setTimeout(()=>{try{f()}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>BCST.hold('lz',false)))}},120)} /* loading happens under the static */
 function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Season complete':'Planet '+(CAR.p+1)+' of '+n;
