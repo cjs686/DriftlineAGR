@@ -923,6 +923,7 @@ body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-
   <h1>Paused</h1>
   <div class="btns pzcol"><button class="btn pri" id="pzGo">Continue</button><button class="btn" id="pzQuit">Abandon race</button><button class="btn sndM">Music on</button><button class="btn sndF">Effects on</button><button class="btn" id="pzVhs" aria-pressed="true">VHS filter on</button></div>
 </div>
+<div id="dwOv" aria-live="polite"><div class="dwHd"><span class="dwW" id="dwW"></span><span class="dwT" id="dwT">DUEL WON</span></div><div class="dwP"><div class="dwC lose"><div class="dwF"><img class="b" id="dwI" alt=""><img class="g" id="dwG1" alt=""><img class="g g2" id="dwG2" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linejoin="bevel"><path d="M58 38 L49 44 L44 41 L33 49 L27 47 L18 55 M49 44 L52 55 L47 63 M44 41 L41 30 L35 26 M58 38 L67 33 L72 37 L83 31 M58 38 L63 47 L71 50 L76 58" stroke="#000" stroke-width="2.6" opacity=".7"/><path d="M58 38 L49 44 L44 41 L33 49 L27 47 L18 55 M49 44 L52 55 L47 63 M44 41 L41 30 L35 26 M58 38 L67 33 L72 37 L83 31 M58 38 L63 47 L71 50 L76 58" stroke="#f4faff" stroke-width="1"/><path d="M22 72 L34 64 M27 78 L41 68 M70 76 L80 66" stroke="#ff3a3a" stroke-width="2.2" stroke-linecap="square" opacity=".85"/><circle cx="58" cy="38" r="2.2" fill="#f4faff"/></g></svg></div><b id="dwN"></b></div></div><p class="dwQ" id="dwQ"></p><span class="dwTap">Tap to continue</span></div>
 <div class="ov hide" id="ov">
   <div class="wbars" id="wBars" aria-hidden="true"></div>
   <h1 id="t1">You win</h1>
@@ -4025,6 +4026,29 @@ tutTick=function(dt){const T=TUT;if(!T||MODE!=='tut')return;t2Radio(dt);if(st!==
     const lead=ahead(P.s,T.cS);if(lead<Ltot/2&&lead>4)return t2End(true);if(T.t>12||P.s>T.A.s0-30)return t2End(false,0)}
   else if(T.les===3){if(T.hit)return t2End(true);if(T.t>12||P.s>T.A.s0-30)return t2End(false,0);if(!(P.ammo>0)&&!P.weapon){T.na=(T.na||0)+dt;if(T.na>1.6){T.na=0;return t2End(false,0)}}}
   else if(T.les===4){if(P.boost>0)return t2End(true);if(went>T.pad.s+25-T.s0||T.t>10)return t2End(false,0)}};
+
+/* ---------- duel victory screen ---------- */
+const DWQ=["Nobody's passed me here in years. The streets answer to you now.","Years on these walls, and you rode them better.","I've lost my bite. The tubes belong to you now.","I called you impatient. I was wrong. The ice is yours.","Nobody's ever burned me before. Go on. Take the heat.","I never looked up at anyone. Until today.","The grid stopped listening to me. It hums for you now.","Seven champions, and now me. The crown is yours."];
+const DW={on:false,sc:null,cam:null,m:null,rt:null,px:null,img:null,t:0,raf:0,q:'',qa:0,done:false,cb:null};
+function dwScene(){if(DW.sc)return;DW.sc=new THREE.Scene();DW.sc.add(new THREE.HemisphereLight(0xdfe8ff,0x20243a,1.05));const k=new THREE.DirectionalLight(0xffffff,1.1);k.position.set(2,3,3);DW.sc.add(k);const rm=new THREE.DirectionalLight(0x5ae8ff,.9);rm.position.set(-3,1,-2);DW.sc.add(rm);
+  DW.cam=new THREE.PerspectiveCamera(30,1,.1,200);DW.rt=new THREE.WebGLRenderTarget(256,256);DW.px=new Uint8Array(256*256*4);DW.img=new ImageData(256,256)}
+function dwShip(){dwScene();if(DW.m){DW.sc.remove(DW.m);DW.m=null}if(!P.mesh)return;const m=P.mesh.clone(true);m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.set(1,1,1);m.visible=true;m.traverse(o=>{o.visible=o.visible!==false;if(o.isSprite)o.visible=false});
+  const g=new THREE.Group();g.add(m);m.updateMatrixWorld(true);const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.geometry&&!(o.material&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending))){o.geometry.computeBoundingBox&&o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);bb.union(b)}});m.traverse(o=>{if(o.material&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending))o.visible=false});const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());m.position.sub(c);const k=2.2/Math.max(sz.x,sz.y,sz.z,.01);g.scale.setScalar(k);DW.m=g;DW.sc.add(g);
+  DW.cam.position.set(0,1.05,4.6);DW.cam.lookAt(0,0,0)}
+function dwDraw(dt){if(!DW.m)return;DW.t+=dt;DW.m.rotation.y=-.9+Math.sin(DW.t*.6)*.5;DW.m.rotation.x=.12+Math.sin(DW.t*1.3)*.03;DW.m.position.y=Math.sin(DW.t*1.7)*.05;
+  const cc=new THREE.Color();R.getClearColor(cc);const ca=R.getClearAlpha(),ac=R.autoClear;R.autoClear=true;R.setRenderTarget(DW.rt);R.setClearColor(0x000000,0);R.clear();R.render(DW.sc,DW.cam);R.readRenderTargetPixels(DW.rt,0,0,256,256,DW.px);R.setRenderTarget(null);R.setClearColor(cc,ca);R.autoClear=ac;
+  const d=DW.img.data;for(let y=0;y<256;y++){const sr=(255-y)*1024,dr=y*1024;d.set(DW.px.subarray(sr,sr+1024),dr)}const cv=$('dwCv'),g=cv.getContext('2d');g.clearRect(0,0,256,256);g.putImageData(DW.img,0,0)}
+function dwLoop(t){if(!DW.on)return;const now=performance.now(),dt=Math.min(.05,(now-(DW.last||now))/1000);DW.last=now;
+  if(DW.typing){DW.qa+=dt;const n=Math.min(DW.q.length,Math.floor(DW.qa*22));if(n!==DW.n){if(n>(DW.n||0)&&n%2===0&&DW.q[n-1]!==' '&&AU.ctx&&AU.ctx.state==='running')try{playSamp('lockTick',.5)}catch(e){}DW.n=n;$('dwQ').innerHTML=DW.q.slice(0,n)+'<span class="tr">'+DW.q.slice(n)+'</span>'}if(n>=DW.q.length){DW.typing=false;DW.done=true;$('dwOv').classList.add('done')}}
+  DW.raf=requestAnimationFrame(dwLoop)}
+function dwShow(p,foe,cb){const el=$('dwOv'),pl=PLANETS[p]||PLANETS[0];DW.on=true;DW.done=false;DW.typing=false;DW.n=0;DW.qa=0;DW.t=0;DW.last=0;DW.cb=cb||null;
+  $('dwW').textContent='WORLD '+(p+1)+' · '+pl.n.toUpperCase();$('dwT').textContent=p>=7?'CROWN TAKEN':'DUEL WON';$('dwN').textContent=foe.toUpperCase();
+  const src='rivals/'+foe.toLowerCase()+'.jpg';['dwI','dwG1','dwG2'].forEach(id=>$(id).src=src);DW.q='"'+DWQ[Math.min(p,DWQ.length-1)]+'"';$('dwQ').innerHTML='<span class="tr">'+DW.q+'</span>';
+  try{window.snowBurst&&window.snowBurst(420)}catch(e){}el.classList.remove('in','done');el.classList.add('on');
+  setTimeout(()=>{if(!DW.on)return;el.classList.add('in');try{sfx('hit',8)}catch(e){};setTimeout(()=>{if(DW.on)DW.typing=true},700)},380);
+  cancelAnimationFrame(DW.raf);DW.raf=requestAnimationFrame(dwLoop)}
+function dwHide(){if(!DW.on)return;DW.on=false;cancelAnimationFrame(DW.raf);try{window.snowBurst&&window.snowBurst(300)}catch(e){}const el=$('dwOv');setTimeout(()=>{el.classList.remove('on','in','done')},120);const cb=DW.cb;DW.cb=null;if(cb)cb()}
+$('dwOv').addEventListener('pointerup',()=>{if(!DW.on)return;if(!DW.done){DW.qa=99;return}dwHide()}); /* first tap finishes the line, the next one moves on */
 $('tutMenu').onclick=()=>{TUT=null;$('tutEnd').classList.add('hide');tutHide();toMenu()};
 var PAUSED=false; // in-race pause: freezes the race and all sound
 function setPause(on){if(on&&!(st==='race'||st==='count')||on===PAUSED)return;PAUSED=on;$('pauseOv').classList.toggle('hide',!on);if(on)$('pzQuit').textContent=MODE==='career'?'Abandon race · lose a core':'Abandon race';try{if(AU.ctx)on?AU.ctx.suspend():AU.ctx.resume().catch(()=>{})}catch(e){}if(!on){lastT=-1;setTimeout(()=>{try{if(!PAUSED&&AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})}catch(e){}},300)}}
@@ -4059,7 +4083,7 @@ function showResults(){
     if(pl===1){$('t1').textContent='Duel won';
       const ch=champ(),wp=CAR.p;if(CAR.p<PLANETS.length-1){CAR.p++;CAR.dv=0;CAR.mx=Math.max(CAR.mx,CAR.p);CAR.ban=foe.name+': "'+ch.win+'"  Welcome to '+PLANETS[CAR.p].n+': new parts are on sale in the hangar.';CAR.perks={};CAR.purse=0;CAR.rperk={};CAR.trip={f:wp,t:CAR.p,w:ch.win,wn:foe.name}}
       else{CAR.champ=true;CAR.ban=foe.name+': "'+ch.win+'"  You are the system champion.';CAR.trip={f:wp,t:wp,end:1,w:ch.win,wn:foe.name}}
-      car='Beat '+foe.name+' one-on-one  ·  ';CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.cores=3;wins=PRACES+1;
+      car='Beat '+foe.name+' one-on-one  ·  ';window.__dwPend={p:wp,n:foe.name};CAR.pts=0;CAR.rp={};CAR.race=1;CAR.duel='';CAR.cores=3;wins=PRACES+1;
       {const nw=WORDER.filter(w=>WGATE[w]===CAR.p);if(nw.length&&!CAR.champ)CAR.ban+=' New weapon in the rotation: '+nw.map(w=>WTYPES[w].name.toLowerCase()).join(' and ')+'.'}}
     else{$('t1').textContent='Duel lost';wins=PRACES;const lt=loseCore();car=foe.name+' wins the duel  ·  '+lt.msg+'  ·  ';CAR.ban=foe.name+': "'+champ().lose+'"  '+lt.ban;if(lt.reset){wins=0;CAR.over=1}}
     saveCar()}
@@ -4076,6 +4100,7 @@ function showResults(){
   resBtns();
   $('t2').textContent=MODE==='career'?resPts+'+'+(earn+(bountyN?bountyCr:0)).toLocaleString()+' credits':(bountyN?'Bounties +'+bountyCr.toLocaleString()+' cr  ·  ':'')+'Race '+fmt(tot)+'  ·  Best lap '+fmt(bestLap);resPts=''; /* career: just points and credits */
   show('ov');$('hint').classList.add('hide');$('bBoost').classList.add('hide');overAt=performance.now();
+  if(window.__dwPend){const d=window.__dwPend;window.__dwPend=null;setTimeout(()=>dwShow(d.p,d.n),650)}
 }
 function showWreck(){AU.mode='done';duckTrack();sfx('finish',false);
   $('t1').textContent='Destroyed';$('t2').textContent='Taken out by '+(P.killer?P.killer.name:'a rival')+' on lap '+P.lap+'  ·  '+fmt(raceT);
@@ -7086,6 +7111,37 @@ requestAnimationFrame(frame);
 <style>/* Channel 9 coach: the champion dialogue look */
 #c9Talk{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:20;max-width:min(82vw,340px);pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateX(-36px) skewX(-8deg);transition:opacity .14s,transform .26s cubic-bezier(.3,1.7,.5,1);font-family:'Chakra Petch',sans-serif}
 #c9Talk.on{opacity:1;transform:skewX(-8deg)}
+/* ---------- duel victory screen: the beaten champion's mugshot, the winner's line (fighting-game style, on the old tube) ---------- */
+#dwOv{position:fixed;inset:0;z-index:62;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:'VT323',monospace;color:#d6d6d6;overflow:hidden;zoom:var(--uiz,1)}
+#dwOv.on{display:flex}
+#dwOv::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#dwOv .dwHd{display:flex;flex-direction:column-reverse;align-items:center;gap:6px;opacity:0;transition:opacity .2s;margin-bottom:6px}
+#dwOv.in .dwHd{opacity:1}
+#dwOv .dwW{white-space:nowrap;font-size:21px;letter-spacing:.08em;color:#7a808a}
+#dwOv .dwT{font-size:min(54px,12vw);white-space:nowrap;line-height:.9;letter-spacing:.06em;background:linear-gradient(#ffe46a 0 40%,#ff9a2a 60%,#ff4a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 0 0 #3a0a00) drop-shadow(-2px 0 0 #3a0a00) drop-shadow(0 2px 0 #3a0a00) drop-shadow(0 -2px 0 #3a0a00);animation:dwBl 1.1s steps(1) infinite}
+@keyframes dwBl{50%{opacity:.55}}
+#dwOv .dwP{display:flex;gap:min(7vw,30px);align-items:flex-start}
+#dwOv .dwC{display:flex;flex-direction:column;align-items:center;gap:18px;transition:transform .32s cubic-bezier(.2,1.4,.4,1),opacity .2s;opacity:0}
+#dwOv .dwC.lose{transform:scale(1.6)}
+#dwOv.in .dwC{transform:none;opacity:1}
+#dwOv .dwF{position:relative;width:min(64vw,250px);aspect-ratio:1;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1a2350,#05060f 75%);border:3px solid #f6f0dc;box-shadow:0 0 0 3px #000,6px 6px 0 var(--ac)}
+#dwOv .win .dwF{--ac:#5ae8ff}#dwOv .lose .dwF{--ac:#ff3a3a}
+#dwOv .dwF canvas,#dwOv .dwF img,#dwOv .dwF svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#dwOv .dwF img{image-rendering:pixelated}
+#dwOv .lose .dwF img.b{filter:saturate(.5) brightness(.9) contrast(1.25) sepia(.2) hue-rotate(-12deg)}
+#dwOv .lose .dwF img.g{filter:saturate(0) brightness(1.4) contrast(1.6);mix-blend-mode:screen;opacity:.55;clip-path:inset(34% 0 52% 0);animation:dwGl 1.7s steps(1) infinite}
+#dwOv .lose .dwF img.g2{clip-path:inset(68% 0 20% 0);animation-delay:-.8s;opacity:.4}
+@keyframes dwGl{0%{transform:translateX(7px)}18%{transform:translateX(-5px)}31%{transform:translateX(0);opacity:0}62%{transform:translateX(10px);opacity:.5}80%{transform:translateX(-3px)}}
+#dwOv .lose .dwF{transform:rotate(2.5deg)}
+#dwOv.in .lose .dwF{animation:dwHit .5s .35s both}
+@keyframes dwHit{0%{transform:rotate(2.5deg) translate(0,0)}20%{transform:rotate(-1deg) translate(-7px,3px)}40%{transform:rotate(4deg) translate(6px,-2px)}60%{transform:rotate(1deg) translate(-3px,1px)}100%{transform:rotate(2.5deg)}}
+#dwOv .dwC b{font-weight:400;font-size:26px;letter-spacing:.1em;color:#f6f0dc;text-shadow:2px 2px 0 #000}
+#dwOv .win b{color:#5ae8ff}#dwOv .lose b{color:#ff6a5a}
+#dwOv .dwQ{min-height:3.2em;max-width:min(88vw,380px);margin:4px 0 0;text-align:center;font-size:31px;line-height:1.05;letter-spacing:.07em;text-transform:uppercase;color:#cfcfcf;text-shadow:3px 3px 0 #000,0 0 6px rgba(255,255,255,.15)}
+#dwOv .dwQ .tr{visibility:hidden}
+#dwOv .dwTap{font-size:20px;letter-spacing:.12em;color:#7a808a;visibility:hidden;animation:dwBl 1.1s steps(1) infinite}
+#dwOv.done .dwTap{visibility:visible}
+
 body.tut2 #pos,body.tut2 #lap,body.tut2 #time,body.tut2 #mmap{visibility:hidden}
 #c9Talk>div{position:relative;background:#f6f0dc;border:3px solid #000;padding:16px 14px 9px 12px;min-width:170px;box-shadow:inset 0 -5px 0 #ffd23f,4px 4px 0 #000}
 #c9Talk>div::after{content:'';position:absolute;right:0;top:0;bottom:5px;width:48px;background:radial-gradient(rgba(0,0,0,.18) 1.1px,transparent 1.5px) 0 0/5px 5px;-webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent);pointer-events:none}
