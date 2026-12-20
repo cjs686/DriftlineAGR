@@ -4304,7 +4304,7 @@ $('chCards').onclick=e=>{const b=e.target.closest('.chc');if(!b||st!=='choose')r
 $('chBack').onclick=()=>{if(MODE==='career')toHub();else toSelect()};
 const careerStarted=()=>CAR.champ||CAR.p>0||CAR.race>1||CAR.pts>0;
 function careerLabel(){$('bCarT').textContent=careerStarted()?'Continue career':'Start career';
-  $('bCarS').textContent=CAR.champ?'System champion':PLANETS[CAR.p].n+' · '+(isDuel()?'rival duel':'race '+CAR.race+' of '+PRACES);
+  $('bCarS').textContent=CAR.champ?'System champion':PLANETS[CAR.p].n+' · '+(CAR.race>PRACES?'Duel':'race '+CAR.race+' of '+PRACES);
   $('bNew').style.display=careerStarted()?'':'none'}
 function mConf(on){$('mMain').classList.toggle('hide2',on);$('mConf').classList.toggle('hide2',!on)}
 $('bNew').onclick=()=>mConf(true);$('bNewNo').onclick=()=>mConf(false);$('bNewYes').onclick=()=>{mConf(false);toSelect('career')};
@@ -4353,7 +4353,7 @@ let _lzT=0;function lazyBuild(f){clearTimeout(_lzT);BCST.hold('lz',true);_lzT=se
 function drawHub(){const n=PLANETS.length;$('hPlanet').textContent=CAR.champ?'Season complete':'Planet '+(CAR.p+1)+' of '+n;
   $('hPips').innerHTML=PLANETS.map((_,i)=>`<i class="${CAR.champ||i<CAR.p?'d':i===CAR.p?'c':''}"></i>`).join('');
   $('hName').textContent=CAR.champ?'System champion':PLANETS[CAR.p].n;{const c=CAR.cores??3;$('hCores').innerHTML=CAR.champ?'':[0,1,2].map(i=>`<i class="${i<c?'on':''}"></i>`).join('')+'<span>'+c+' core'+(c===1?'':'s')+' left</span>'}
-  $('hDiv').textContent=CAR.champ?'System champion':(isDuel()?'Champion duel  ·  vs '+champ().n:'Race '+CAR.race+' of '+PRACES)+'  ·  '+MAPS[PLANETS[CAR.p].t][mapIdx()].n;
+  $('hDiv').textContent=CAR.champ?'System champion':(CAR.race>PRACES?'Duel  ·  vs '+champ().n:'Race '+CAR.race+' of '+PRACES)+'  ·  '+MAPS[PLANETS[CAR.p].t][mapIdx()].n;
   $('hBan').textContent='';$('hBan').classList.remove('on'); /* the rival card says it now */
   $('hPtsW').style.display=$('hSt').style.display=CAR.champ?'none':'';
   if(!CAR.champ){$('hPts').textContent='';if(0)$('hPts').textContent=isDuel()?'Win the one-on-one to conquer '+PLANETS[CAR.p].n:'Finish top '+PNEED+' or lose a core. After race '+PRACES+' you duel '+champ().n+', '+champ().ti.charAt(0).toLowerCase()+champ().ti.slice(1)+'.';$('hBar').style.width=Math.min(100,(Math.min(CAR.race,PRACES+1)-1)/PRACES*100)+'%';
