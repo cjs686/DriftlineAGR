@@ -6506,9 +6506,11 @@ const BLOOMK=(()=>{const U={value:1},done=new WeakSet();
  P.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LOOKV[k]=+e.target.value/100;apply()}});P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;LOOKV[k]=+e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';apply()});apply()}
 /* ===== VHS filter switch (pause screen): off drops the tube in races (scanlines, roll, noise, vignette) and eases the brightness lift that made up for it; remembered between visits ===== */
 {let on=true;try{on=localStorage.getItem('dlVhs')!=='0'}catch(e){}
- const set=v=>{on=v;LOOKV.crt=v?1:0;LOOKV.brt=v?1:.8;document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('noVhs',!v);
+ let eff=null;const look=()=>{const e=on||!!(typeof CINE!=='undefined'&&CINE.on);if(e===eff)return;eff=e;LOOKV.crt=e?1:0;LOOKV.brt=e?1:.8;document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('noVhs',!e)}; /* cutscenes always play on the tube, whatever the race setting */
+ setInterval(look,50);
+ const set=v=>{on=v;look();
    const b=$('pzVhs');b.textContent='VHS filter '+(v?'on':'off');b.setAttribute('aria-pressed',v);try{localStorage.setItem('dlVhs',v?'1':'0')}catch(e){}
-   const k=document.querySelector('#lkP input[data-k="crt"]');if(k){k.value=LOOKV.crt*100;k.nextElementSibling.textContent=k.value+'%'}};
+   };
  $('pzVhs').onclick=e=>{e.stopPropagation();set(!on)};set(on)}
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu();AU.thHold=AU.ctx?AU.ctx.currentTime+.3:0;try{cineGo()}catch(e){}}),{once:true}); // the VCR boot, then the opening film, then the main menu
 function cineLoad(k){const sh=CSX.shots[k];if(sh.set){CUT.load(sh.set);return}CUT.off();const pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);if(sh.pack){let k=0;for(const o of RACERS){if(o===P||o.dead)continue;o.lane=o.laneT=[-.55,.55,.2,-.3,.5,-.5,0][k%7];cineWarp(o,P.s+[7,13,-6,19,-11,3,24][k%7],(P.vmax||VMIN)*.8);o.vmax=o.max=Math.min(o.max||99,(P.vmax||VMIN)*1.02);k++}} /* bunch the field up so the shot is a real pack */updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
