@@ -799,7 +799,7 @@ body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-
 <script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const locked=()=>!window.__audioLocked||window.__audioLocked();const go=()=>{if(!(t&&l)||gone)return;if(locked())sp.classList.add('tap');else hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(()=>{if(!locked())hide();else{t=l=true;go()}},10000);sp.addEventListener('click',()=>{try{window.__unlock&&window.__unlock()}catch(e){}hide(true)})} /* phones keep sound locked until a tap: then the splash waits on 'Tap to start' */ /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
 <div class="vig"></div>
 <div class="grain" id="grain"></div>
-<div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="grain"></div><div class="hud hide" id="hud"><div id="turnW"><div class="tc"><i></i><i></i><i></i></div></div>
+<div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="grain"></div><div id="c9Talk" aria-live="polite"><div><b>Channel 9 · open band</b><span id="c9L"></span></div></div><div class="hud hide" id="hud"><div id="turnW"><div class="tc"><i></i><i></i><i></i></div></div>
   <div class="hl"><div id="pos">3<small>rd</small></div><div id="lap">Lap 1/3</div><div id="shBar" aria-label="Shield empty"><b><i></i></b></div></div>
   <div class="hc"><div id="time">0:00.0</div><div id="sub">0 km/h</div><div class="wico off" id="wIco" aria-live="polite"><div class="wbox"><svg class="wfr" viewBox="0 0 46 46" aria-hidden="true"><path d="M9 1H45V37L37 45H1V9Z"/></svg><svg viewBox="0 0 32 32" aria-hidden="true"><path id="wPath" d=""/></svg><svg class="wres" viewBox="0 0 32 32" aria-hidden="true"><path id="wRes" d=""/></svg></div><i id="wPips"></i></div></div>
   <div class="hr"><canvas id="map"></canvas><button class="pzb" id="bPause" aria-label="Pause race"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx=".6"/><rect x="9.4" y="2" width="3.6" height="12" rx=".6"/></svg></button><button class="camb" id="bCam" hidden style="display:none">Chase cam</button></div>
@@ -3336,9 +3336,27 @@ const RTALK={ // per champion: you pass them, they pass you, you hit them, they 
  Volta:{pass:['Static on my screen. Annoying.','Don\'t get charged up.','Temporary surge.'],passed:['Bzzt. Overtaken.','Lightning doesn\'t wait.','Ride the grid or eat it.'],hit:['Ow! That\'s... shocking.','Feedback loop, coming your way.','You just amped me up.'],hitme:['Short-circuited!','Zap. You\'re out.','Grounded. Literally.']},
  Vega:{pass:['Interesting. Keep that up.','You\'ve earned that spot. For now.','Finally, a challenger.'],passed:['The crown doesn\'t trail.','This is how champions race.','Back of the line.'],hit:['Bold. I like bold.','A crack in the crown? Hardly.','Now we\'re racing.'],hitme:['Kneel.','Know your place.','Champions don\'t miss.']}};
 const RT={side:0,cd:0,last:'',hideT:0};
-function rivSay(ev){const n=rivalName(),L=(RTALK[n]||RTALK.Rook)[ev];if(!L||RT.cd>0||st!=='race')return;let l=L[Math.floor(Math.random()*L.length)];if(l===RT.last&&L.length>1)l=L[(L.indexOf(l)+1)%L.length];RT.last=l;RT.cd=4;
+function rivSay(ev){const n=rivalName(),L=(RTALK[n]||RTALK.Rook)[ev];if(!L||RT.cd>0||st!=='race'||c9Busy())return;let l=L[Math.floor(Math.random()*L.length)];if(l===RT.last&&L.length>1)l=L[(L.indexOf(l)+1)%L.length];RT.last=l;RT.cd=4;
   const el=$('rTalk');$('rtImg').src='rivals/'+n.toLowerCase()+'.jpg';$('rtN').textContent=n;$('rtL').textContent=l;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');RT.hideT=3.4;if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}} // the champion keys up their CB radio
-function rivTalk(dt){RT.cd=Math.max(0,RT.cd-dt);if(RT.hideT>0){RT.hideT-=dt;if(RT.hideT<=0)$('rTalk').classList.remove('on')}
+/* ---------- Channel 9 coach: the first career race teaches itself, one radio line at a time, each when it's needed ---------- */
+const C9L={steer:'Touch the left or right side of the screen to steer.',
+  drift:'Hold your turn through the corner to drift.',
+  drift2:'The longer you drift, the bigger the boost.',
+  weapon:'Swipe up to fire the weapon.',
+  draft:'Draft behind to charge a slingshot, then pull out to fly past.'};
+const C9={done:{},key:'',hideT:0,gap:0,at:0,dB:-9,slid:0};
+function c9On(){return (window.__c9Force||(MODE==='career'&&CAR&&CAR.p===0&&CAR.race===1&&!CAR.tut))&&st==='race'&&!P.done}
+function c9Busy(){return c9On()&&(!!C9.key||!Object.keys(C9L).every(k=>C9.done[k]))} /* the rival keeps quiet until Channel 9 has said everything */
+function c9Say(k){const el=$('c9Talk');C9.key=k;C9.done[k]=1;C9.hideT=5;C9.at=0;$('c9L').textContent='';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}}
+function c9Tick(dt){const el=$('c9Talk');if(!el)return;if(!c9On()){if(C9.key){el.classList.remove('on');C9.key=''}return}
+  if(C9.key){C9.at+=dt;const tx=C9L[C9.key],n=Math.min(tx.length,Math.floor(C9.at*70));if($('c9L').textContent.length!==n)$('c9L').textContent=tx.slice(0,n); /* types out like a radio line */
+    C9.hideT-=dt;if(C9.hideT<=0){el.classList.remove('on');C9.key='';C9.gap=.7}}
+  else C9.gap=Math.max(0,C9.gap-dt);
+  if(P.slide&&P.slideT>.5)C9.slid=1;else if(!P.slide&&C9.slid){C9.slid=0;C9.dB=raceT} /* a drift just cashed in */
+  if(C9.key||C9.gap>0)return;const D=C9.done,tw=$('turnW').classList.contains('on');
+  const want=[['steer',raceT>.4],['drift',D.steer&&tw&&!P.slide],['drift2',D.drift&&raceT-C9.dB<1.5],['weapon',D.drift2&&P.weapon&&P.ammo>0],['draft',D.steer&&P.slip>.02&&!P.slide]]; /* the weapon line waits for the drift lessons */
+  for(const [k,ok] of want)if(!D[k]&&ok){c9Say(k);return}}
+function rivTalk(dt){try{c9Tick(dt)}catch(e){}RT.cd=Math.max(0,RT.cd-dt);if(RT.hideT>0){RT.hideT-=dt;if(RT.hideT<=0)$('rTalk').classList.remove('on')}
   const R=AIS.find(o=>(o.rival||o.duel)&&!o.dead);if(!R||st!=='race'||P.done||R.done){RT.side=0;return}const d=P.prog-R.prog;
   if(raceT<4||P.respawnT>0||R.respawnT>0||Math.abs(d)>60){if(Math.abs(d)>60)RT.side=Math.sign(d);return}
   const sd=d>3?1:d<-3?-1:0;if(sd&&RT.side&&sd!==RT.side){if(sd>0&&MODE==='career')CST().pass++;rivSay(sd>0?'pass':'passed')}if(sd)RT.side=sd}
@@ -3947,6 +3965,7 @@ function showResults(){
   if(TT&&MODE!=='career'){const tot=P.ft,k='driftline-tt-'+TR+'-'+mapIdx();let best=0;try{best=+localStorage.getItem(k)||0}catch(e){}const nb=!best||tot<best;if(nb)try{localStorage.setItem(k,tot)}catch(e){}
     AU.mode='done';duckTrack();sfx('finish',nb);$('wBars').innerHTML='';$('t1').textContent=fmt(tot);$('t2').textContent=nb?(best?'New best!  ·  was '+fmt(best):'Time trial'):'Best  '+fmt(best)+'  ·  +'+(tot-best).toFixed(2)+' s';resBtns();
     show('ov');$('hint').classList.add('hide');$('bBoost').classList.add('hide');overAt=performance.now();return} // time trial: your time, and your best on this track
+  if(MODE==='career'&&CAR.p===0&&!CAR.tut)CAR.tut=1; /* the Channel 9 coach only rides along on your first career race */
   const pl=finishOrder.indexOf(P)+1,tot=P.ft;let wins=MODE==='career'?0:(pl===1?1:0);AU.mode='done';duckTrack();sfx('finish',pl===1);
   if(pl===1&&(!bestRace||tot<bestRace)){bestRace=tot;try{localStorage.setItem('driftline-gp-best'+LAPS+'l'+(TR?'-'+TR:''),tot)}catch(e){}}
   const rw=(CUR&&CUR.hard?1.25:1)*(PK(P,'gauntlet')?1.25:1),earn=Math.round(PRIZE(pl)*rw/50)*50;GAR.cr+=earn;saveGar();
@@ -6937,6 +6956,15 @@ requestAnimationFrame(frame);
 #cineWho{position:absolute;top:-15px;left:8px;margin:0!important;background:#ff2e63!important;color:#fff!important;font:700 italic 14px/1.2 'Chakra Petch',sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;padding:1px 10px 2px!important;border:3px solid #000;white-space:nowrap;text-shadow:none!important}
 #cineTxt{font:700 17px/1.22 'Chakra Petch',sans-serif!important;color:#14121c!important;text-shadow:none!important;letter-spacing:.01em!important;text-transform:none!important;min-height:1.22em}
 #cineTxt i{background:#14121c!important}
+</style>
+<style>/* Channel 9 coach: the champion dialogue look */
+#c9Talk{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:20;max-width:min(82vw,340px);pointer-events:none;opacity:0;filter:drop-shadow(4px 4px 0 #000);transform:translateX(-36px) skewX(-8deg);transition:opacity .14s,transform .26s cubic-bezier(.3,1.7,.5,1);font-family:'Chakra Petch',sans-serif}
+#c9Talk.on{opacity:1;transform:skewX(-8deg)}
+#c9Talk>div{position:relative;background:#f6f0dc;border:3px solid #000;padding:16px 14px 9px 12px;min-width:170px;box-shadow:inset 0 -5px 0 #ffd23f}
+#c9Talk>div::after{content:'';position:absolute;right:0;top:0;bottom:5px;width:48px;background:radial-gradient(rgba(0,0,0,.18) 1.1px,transparent 1.5px) 0 0/5px 5px;-webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent);pointer-events:none}
+#c9Talk b{position:absolute;top:-15px;left:8px;background:#ff2e63;color:#fff;font:700 italic 14px/1.2 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:1px 10px 2px;border:3px solid #000;white-space:nowrap}
+#c9Talk span{display:block;color:#14121c;font:700 16px/1.2 'Chakra Petch',sans-serif;min-height:2.4em}
+body.cineOn #c9Talk{display:none}
 </style>
 </body>
 </html>
