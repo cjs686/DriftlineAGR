@@ -5027,7 +5027,7 @@ function turnCorners(){const C=[],n=segs.length;let i=0;while(i<n){const g=segs[
   while(j<n){const h=segs[j];if(h.arc){const cr=h.ux*h.next.uz-h.uz*h.next.ux,dt=h.ux*h.next.ux+h.uz*h.next.uz,a=Math.atan2(cr,dt);if(Math.sign(a)!==d0&&Math.abs(a)>1e-3)break;ang+=Math.abs(a);len+=h.L;gap=0}else{gap+=h.L;if(gap>14)break;len+=h.L}j++}
   if(ang>=.35)C.push({s:g.s0,dir:d0,ang,len,lv:ang>=2.2?3:ang>=1.2?2:1});i=Math.max(j,i+1)}
   return C}
-function turnWarn(){const el=$('turnW');if(!el)return;if(st!=='race'||!segs.length||P.onSc||P.done){el.classList.remove('on');return}
+function turnWarn(){const el=$('turnW');if(!el)return;el.classList.remove('on');return;if(st!=='race'||!segs.length||P.onSc||P.done){el.classList.remove('on');return}
   if(!TWC||TWC.segs!==segs){TWC={segs,C:turnCorners()}}
   const sp=Math.hypot(P.vx,P.vz),rng=50;let best=null,bd=1e9;for(const c of TWC.C){const d=ahead(c.s,P.s);if(d<bd){bd=d;best=c}}
   if(!best||bd>rng||bd<2){el.classList.remove('on');return}
