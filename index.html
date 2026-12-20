@@ -831,7 +831,7 @@ body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-
   <div class="msheet" role="group" aria-label="Main menu">
     <i class="mgrab" aria-hidden="true"></i>
     <div id="mMain">
-      <div class="mrow"><button class="sb pri" id="bCareer" disabled><b id="bCarT">Loading…</b><small id="bCarS"></small></button><button class="sb" id="bRace" disabled><b>Quick race</b></button><button class="sb" id="bTT" disabled><b>Time trial</b></button><button class="sb" id="bHow"><b>How to play</b></button></div>
+      <div class="mrow"><button class="sb pri" id="bCareer" disabled><b id="bCarT">Loading…</b><small id="bCarS"></small></button><button class="sb" id="bRace" disabled><b>Quick race</b></button><button class="sb" id="bTT" disabled><b>Time trial</b></button><button class="sb" id="bTut"><b>Tutorial</b></button></div>
       <div class="mlinks"><button id="bNew">New career</button><button class="sndM">Music on</button><button class="sndF">Effects on</button></div>
       <p id="how">Touch and hold to steer: your finger's distance from the middle is how hard you turn. Keep holding at speed to ease into a power-slide. Push toward the outside edge to tighten it, pull back past the middle to hold it straighter, and wiggle to charge faster. Your trail goes cyan, then yellow, then red the longer you drift; straighten out to cash it in as a boost, longer drifts give more. Swipe up with either thumb to fire a weapon.</p>
       <div id="mbest"></div>
@@ -2037,7 +2037,7 @@ function buildCircuit(){JZ=[];
   segs.forEach((g,i)=>{g.i=i;g.prev=segs[(i+M-1)%M];g.next=segs[(i+1)%M]});
   segs.forEach(g=>{const n=g.next,cr=g.ux*n.uz-g.uz*n.ux;if(Math.abs(cr)>1e-4&&!g.arc)g.chev=Math.sign(cr)});
   planVert();placeWeaponPads();
-  FIN=6*T;addPadChains();segs.forEach(makeChunks);const FB_=!!window.__flowOn&&!window.__fGen&&TR!==3&&TR!==4;window.__fCuts=null;if(FB_)window.__fNB=1;buildFrames();window.__fNB=0;buildTrackGrid();setupHazards();findShortcuts();buildBranch();if(FB_){window.__fCuts=BRANCHES.flatMap(B=>{const ez=B.ARC*.22;return[[B.sA-60,B.sA+ez+50],[B.sB-ez-50,B.sB+60]]});buildFrames();buildTrackGrid();buildBranch()} /* FLOW PROTO: shortcuts are laid on the flat track first; their fork and merge stay unbanked, then the banking goes in */if(BANK.on&&!BANK.corners&&BRANCHES.length){for(const B of BRANCHES){const ez=B.ARC*.22;BANK.cuts.push([B.sA-50,B.sA+ez+40],[B.sB-ez-40,B.sB+50])}buildBank();buildBranch()} // walls everywhere: flatten them at the fork mouths, then lay the forks again on the final surface
+  FIN=6*T;if(!window.__noPads)addPadChains();segs.forEach(makeChunks);const FB_=!!window.__flowOn&&!window.__fGen&&TR!==3&&TR!==4;window.__fCuts=null;if(FB_)window.__fNB=1;buildFrames();window.__fNB=0;buildTrackGrid();setupHazards();findShortcuts();buildBranch();if(FB_){window.__fCuts=BRANCHES.flatMap(B=>{const ez=B.ARC*.22;return[[B.sA-60,B.sA+ez+50],[B.sB-ez-50,B.sB+60]]});buildFrames();buildTrackGrid();buildBranch()} /* FLOW PROTO: shortcuts are laid on the flat track first; their fork and merge stay unbanked, then the banking goes in */if(BANK.on&&!BANK.corners&&BRANCHES.length){for(const B of BRANCHES){const ez=B.ARC*.22;BANK.cuts.push([B.sA-50,B.sA+ez+40],[B.sB-ez-40,B.sB+50])}buildBank();buildBranch()} // walls everywhere: flatten them at the fork mouths, then lay the forks again on the final surface
   clearForkPickups();makeZones();bankPickups();clearIcePickups();planCave();
 }
 // ---------- the fork: a second, separate route that peels off the circuit and rejoins it 10-15 s later ----------
@@ -3361,7 +3361,7 @@ const C9L={steer:'Touch the left or right side of the screen to steer.',
   weapon:'Swipe up to fire the weapon.',
   draft:'Draft behind to charge a slingshot, then pull out to fly past.'};
 const C9={done:{},key:'',hideT:0,gap:0,at:0,dB:-9,slid:0};
-function c9On(){return (window.__c9Force||(MODE==='career'&&CAR&&CAR.p===0&&CAR.race===1&&!CAR.tut))&&st==='race'&&!P.done}
+function c9On(){return (window.__c9Force)&&st==='race'&&!P.done}
 function c9Busy(){return c9On()&&(!!C9.key||!Object.keys(C9L).every(k=>C9.done[k]))} /* the rival keeps quiet until Channel 9 has said everything */
 function c9Say(k){const el=$('c9Talk');C9.key=k;C9.done[k]=1;C9.hideT=5;C9.at=0;C9.n=-1;$('c9L').textContent='';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}}
 function c9Tick(dt){const el=$('c9Talk');if(!el)return;if(!c9On()){if(C9.key){el.classList.remove('on');C9.key=''}return}
@@ -3841,7 +3841,7 @@ function reset(){{const e=document.getElementById('rTalk');if(e)e.classList.remo
   {const g0=isDuel()?2:AIS.filter(o=>!o.dead).length+1; /* only the racers actually on the grid */$('pos').innerHTML=g0+'<small>'+(ORD[g0]||'th')+'</small>';$('pos').style.visibility=TT&&MODE!=='career'?'hidden':''}$('lap').textContent='Lap 1/'+LAPS;$('time').textContent=fmt(0);$('sub').textContent='0 km/h';for(const k of ['pos','lap','time','sub'])delete HUDC[k]; /* duel: you start 2nd of 2; and forget the HUD cache so the first race frame always redraws */
 }
 const show=id=>['menu','quick','select','ov','garage','hub','pick','choose','tour'].forEach(k=>$(k).classList.toggle('hide',k!==id));
-function toMenu(){QKIT=null;if(TUT){TUT=null;tutHide();$('tutEnd').classList.add('hide')}PREV.on=false;reset();stopTrack();st='menu';AU.mode='menu';show('menu');mConf(false);careerLabel();$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
+function toMenu(){document.body.classList.remove('tut2');QKIT=null;if(TUT){TUT=null;tutHide();$('tutEnd').classList.add('hide')}PREV.on=false;reset();stopTrack();st='menu';AU.mode='menu';show('menu');mConf(false);careerLabel();$('hud').classList.add('hide');$('hint').classList.add('hide');$('bBoost').classList.add('hide');
   $('mbest').textContent=bestRace?'Best winning time '+fmt(bestRace):''}
 let SELM='quick'; // craft select serves quick race (any craft, every time) and a new career (one craft for good)
 function selBg(){const h=$('selT'),el=$('select');if(h)el.style.setProperty('--st',Math.max(0,h.getBoundingClientRect().top-el.getBoundingClientRect().top-14)+'px')} // measured on screen, so the panel line always sits above the title /* the dark panel starts just above the title, however tall the card list is */
@@ -3884,7 +3884,7 @@ const HOW={i:0,t:0,on:false,raf:0,last:0,scr:0};
 function howGo(i){HOW.i=(i+HOWP.length)%HOWP.length;HOW.t=0;HOW.scr=0;const hk=$('howOv').querySelector('.hk');if(hk)hk.textContent='LESSON 0'+(HOW.i+1)+' / 0'+HOWP.length;$('howT').textContent=HOWP[HOW.i][0];$('howP').textContent=HOWP[HOW.i][1];$('howPips').innerHTML=HOWP.map((_,k)=>'<i'+(k===HOW.i?' class="on"':'')+'></i>').join('')}
 function howOpen(){HOW.on=true;$('howOv').classList.add('on');howGo(0);const c=$('howC'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;HOW.d=d;HOW.last=performance.now();cancelAnimationFrame(HOW.raf);HOW.raf=requestAnimationFrame(howFrame)}
 function howClose(){HOW.on=false;$('howOv').classList.remove('on');cancelAnimationFrame(HOW.raf)}
-$('bHow').onclick=howOpen;$('howDone').onclick=howClose;$('howPrev').onclick=()=>howGo(HOW.i-1);$('howNext').onclick=()=>howGo(HOW.i+1);
+$('bTut').onclick=()=>startTutorial();$('howDone').onclick=howClose;$('howPrev').onclick=()=>howGo(HOW.i-1);$('howNext').onclick=()=>howGo(HOW.i+1);
 addEventListener('keydown',e=>{if(!HOW.on)return;if(e.key==='ArrowLeft')howGo(HOW.i-1);else if(e.key==='ArrowRight')howGo(HOW.i+1);else if(e.key==='Escape')howClose()});
 function howFrame(now){if(!HOW.on)return;const dt=Math.min(.05,(now-HOW.last)/1000);HOW.last=now;HOW.t+=dt;
   const c=$('howC'),x=c.getContext('2d'),d=HOW.d,W=c.width/d,H=c.height/d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.fillStyle='#10162e';x.fillRect(0,0,W,H);x.fillStyle='rgba(120,150,255,.07)';for(let yy=6;yy<H;yy+=12)for(let xx=(yy/12%2)*6+6;xx<W;xx+=12)x.fillRect(xx,yy,2,2); // halftone dots behind the lesson
@@ -3967,6 +3967,64 @@ function tutTick(dt){const T=TUT;if(!T||MODE!=='tut'||st!=='race')return;
   else if(T.step==='draft1'){if((P.slipT||0)>.75)tutAsk('Drafting','Slingshot charged! Steer out from behind them to launch past.','Steer out ◀ ▶',()=>steerOn&&Math.abs(steerU)>.3,()=>{T.step='draft2';T.rel=pv;T.t0=T.t})}
   else if(T.step==='draft2'){if(P.prog>c.prog+6){T.step='done';T.t0=T.t;pop('Passed!','#7dff9a')}}
   else if(T.step==='done'){if(T.t-T.t0>1.5){T.freeze=true;T.wait=()=>false;$('tutEnd').classList.remove('hide')}}}
+/*T2*/
+/* ---------- TUTORIAL (prototype): Channel 9 talks you through four short lessons; each one resets, and you repeat it until you pass ---------- */
+window.__FSCT=window.__FSCT||{};window.__FSCT.Tutorial=.85*1.1257; /* the practice circuit is scaled like world 1 */
+const T2L=[
+ {say:"Channel 9, you copy? Easy bend coming up. Touch the left or right side of the screen to steer through it.",ok:"Smooth. That's steering.",no:["You kissed the wall. Run it back: touch the side you want to turn toward.","Too slow on that one. Keep your speed and steer through the bend."]},
+ {say:"Sharp one ahead. Hold your turn through the whole corner to drift, then let go on the way out for a boost.",ok:"That's a drift boost. Beautiful.",no:["No boost that time. Hold the turn all the way round, then let go."]},
+ {say:"Tuck in behind the other racer to charge your slipstream, then swing out to slingshot past.",ok:"Slingshot! Left 'em standing.",no:["Couldn't get by. Sit in their draft till it charges, then pull out."]},
+ {say:"Picked you up a pulse cannon. Line 'em up and swipe up anywhere to fire.",ok:"Direct hit! Nice shooting.",no:["Missed 'em. Get lined up behind them and swipe up."]},
+ {say:"See that boost pad? Ride over it for a shot of speed.",ok:"Feel that kick? You're ready, racer. Channel 9 out.",no:["Missed the pad. Line up early and steer right over it."]}];
+function t2Cand(){const b=JSON.parse(JSON.stringify(window.__BAKE&&window.__BAKE['0_0']||{}));
+  return Object.assign(b,{th:0,seed:1,opt:0,design:[[0,70,2],[1,20,2],[3,20,2],[4,70,2,{pads:[[24,1]]}],[6,40,2]],hkey:[[0,0],[1,0]],bkey:[[0,0],[1,0]],loop:{s0:0,len:0,n:1},
+    genp:{forks:0,secret:false,express:false,gauntlet:false,wild:null,gwell:false,maghwy:false},hard:false,bonus:false,rematch:false,hp:0,sharp:0,jumps:0,forks:0,mz:null,Lm:undefined,mi:0,
+    mapf:Object.assign({},MAPS[0][0],{n:'Tutorial'})})}
+startTutorial=function(){MODE='tut';document.body.classList.add('tut2');PREV.on=false;$('chT').textContent='Loading';$('chT').classList.add('ldp');$('chBack').hidden=true;$('chS').textContent='';$('chCards').innerHTML='';show('choose');st='choose';
+  setTimeout(()=>{QKIT=TYPKIT[0];TT=true;window.__noPads=1;setTrack(0,t2Cand());TT=false;window.__noPads=0; /* built like a time trial: no weapon pads on the practice circuit */setClass(pick);reset();LAPS=99;t2Init();startCountdown();st='race';AU.mode='race';count=0;lastCount=0;$('count').classList.remove('on')},30)}; /* no grid countdown: Channel 9 counts each lesson in */
+function t2Init(){const n=segs.length,cs=[];let k=0;while(k<n&&segs[k].arc)k++;
+  for(let j=0;j<n;j++){const i=(k+j)%n,g=segs[i];if(g.arc&&!segs[(i-1+n)%n].arc){let e=i,ang=0;while(segs[e%n].arc){e++}const ge=segs[(e-1)%n],h0=Math.atan2(segs[(i-1+n)%n].uz,segs[(i-1+n)%n].ux),h1=Math.atan2(segs[e%n].uz,segs[e%n].ux);ang=Math.abs(Math.atan2(Math.sin(h1-h0),Math.cos(h1-h0)));cs.push({s0:g.s0,s1:ge.s0+ge.L,ang})}}
+  cs.sort((a,b)=>a.s0-b.s0);
+  for(const o of AIS){o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false}
+  const A=cs.find(c=>c.ang<1),B=cs.find(c=>c.s0>A.s0&&c.ang>1.3),C=cs.find(c=>c.s0>B.s0);let pad=null;for(const g of segs)for(const q of g.pads||[])pad={s:g.s0+q.t,lat:q.lat};
+  TUT={les:0,ph:'wait',freeze:false,t:0,A,B,C,pad,c:AIS[0],line:'',la:0,lh:0,tries:0};
+  if(!window.__t2hb){window.__t2hb=1;const h=hitBy;hitBy=function(t,src){if(TUT&&TUT.les===3&&TUT.ph==='run'&&t===TUT.c&&src===P)TUT.hit=1;return h.apply(this,arguments)}}
+  $('tutBox').classList.add('hide');$('tutEnd').classList.add('hide')}
+function t2Say(tx,hold){const T=TUT;T.line=tx;T.la=0;T.lh=hold||Math.max(3,tx.length/70+2.2);const el=$('c9Talk');$('c9L').textContent='';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}}
+function t2Radio(dt){const T=TUT;if(!T.line)return;T.la+=dt;const n=Math.min(T.line.length,Math.floor(T.la*70));$('c9L').innerHTML=T.line.slice(0,n)+(n<T.line.length?'<span class="tr">'+T.line.slice(n)+'</span>':'');if(T.la>T.lh){$('c9Talk').classList.remove('on');T.line=''}}
+function t2Put(o,s,v){tutPut(o,s,0,v);o.y=hAtS(s);if(o===P){P.prog=s;P.pace=P.vmax;P.boost=0;P.turbo=0;P.drfT=0;P.drfV=0;P.slide=0;P.slideT=0;P.slip=0;P.slipT=0;P.respawnT=0;P.dead=false;P.spinT=0}}
+function t2Start(i){const T=TUT,L=T2L[i];T.les=i;T.noDrift=i===0;T.ph='intro'; /* lesson 1 is steering only: no drifting */T.t=0;T.hit=0;T.slung=0;T.pSlip=0;steerOn=false;steerU=0;steerId=null;shake=0;
+  const c=T.c;c.dead=true;c.done=true;c.mesh.visible=false;if(c.tag)c.tag.visible=false;
+  const v0=P.vmax*.85;if(i===4){/* the pad lesson rides the west straight */}let s0;
+  if(i===0)s0=T.A.s0-110;else if(i===1)s0=T.B.s0-110;else if(i===4)s0=T.pad.s-130;else s0=FIN+15;
+  T.s0=s0;t2Put(P,s0,v0);
+  if(i===2||i===3){c.dead=false;c.done=false;c.mesh.visible=true;if(c.tag)c.tag.visible=true;T.gap=i===2?14:40;T.cS=spN(s0+T.gap);t2Put(c,T.cS,v0);c.prog=P.prog+T.gap}
+  if(i===3){giveWeapon(P,'pulse');T.am=P.ammo}
+  try{window.snowBurst&&window.snowBurst(520)}catch(e){} /* channel-change static between sections */
+  T.wall=P.wallT||-9;
+  camH=P.a;placeCraft(P);camFwd.copy(P.r3.cfwd);camUp.copy(P.r3.up);camT.copy(P.r3.pos).addScaledVector(camFwd,7);camPos.copy(P.r3.pos).addScaledVector(camFwd,-5).addScaledVector(camUp,2);updateChunks();
+  T.freeze=false;update(1/240);T.freeze=true; /* settle the camera on the new spot, then hold while Channel 9 talks */
+  t2Say(T.tries?L.no[T.fail||0]||L.say:L.say);T.hold=Math.min(4.2,(T.line.length/70)+1.1)}
+function t2End(ok,why){const T=TUT,L=T2L[T.les];T.ph='res';T.t=0;T.ok=ok;
+  if(ok){T.tries=0;t2Say(L.ok,2.4);pop(T.les===4?'Tutorial complete':'Lesson '+(T.les+1)+' passed','#7dff9a')}
+  else{T.tries++;T.fail=why||0;pop('Try again','#ff7a5a');$('c9Talk').classList.remove('on');T.line=''}}
+tutTick=function(dt){const T=TUT;if(!T||MODE!=='tut')return;t2Radio(dt);if(st!=='race')return;
+  if(T.ph==='wait'){t2Start(0);return}
+  if(T.ph==='intro'){T.t+=dt;if(T.t>T.hold){T.freeze=false;T.ph='run';T.t=0}return}
+  if(T.ph==='done')return;
+  T.t+=dt;const c=T.c,pv=Math.hypot(P.vx,P.vz),went=P.prog-T.s0;
+  if((T.les===2||T.les===3)&&(T.ph!=='res'||!T.ok)){ /* the practice racer: rides the centre line and never lets you simply drive past */
+    const gap=ahead(T.cS,P.s)<Ltot/2?ahead(T.cS,P.s):-ahead(P.s,T.cS);let v;
+    if(T.slung)v=T.rel; /* once you slingshot it cruises below your top speed, so you get by */else v=Math.max(12,pv+Math.max(-6,Math.min(12,(T.gap-gap)*1.5)));
+    T.cS=spN(T.cS+v*dt);tutPut(c,T.cS,0,v);c.y=hAtS(T.cS);c.prog=P.prog+gap;c.weapon=null;c.ammo=0}
+  if(T.ph==='res'){if(T.t>(T.ok?2.2:.9)){if(T.ok&&T.les===4){T.ph='done';T.freeze=true;setTimeout(()=>$('tutEnd').classList.remove('hide'),300)}else t2Start(T.ok?T.les+1:T.les)}return}
+  const wall=(P.wallT||-9)>T.wall,endA=ahead(P.s,T.A.s0)<Ltot/2&&ahead(P.s,T.A.s0)>-1;
+  if(T.les===0){if(wall)return t2End(false,0);if(went>T.A.s1+50-T.s0)return t2End(true);if(T.t>12)return t2End(false,1)}
+  else if(T.les===1){if(P.drfT>0&&P.drfV>0)return t2End(true);if(went>T.B.s1+90-T.s0||T.t>12)return t2End(false,0)}
+  else if(T.les===2){if((T.pSlip||0)>.7&&!(P.slipT>0)&&P.boost>0&&!T.slung){T.slung=1;T.rel=P.vmax*.82}T.pSlip=P.slipT||0;
+    const lead=ahead(P.s,T.cS);if(lead<Ltot/2&&lead>4)return t2End(true);if(T.t>12||P.s>T.A.s0-30)return t2End(false,0)}
+  else if(T.les===3){if(T.hit)return t2End(true);if(T.t>12||P.s>T.A.s0-30)return t2End(false,0);if(!(P.ammo>0)&&!P.weapon){T.na=(T.na||0)+dt;if(T.na>1.6){T.na=0;return t2End(false,0)}}}
+  else if(T.les===4){if(P.boost>0)return t2End(true);if(went>T.pad.s+25-T.s0||T.t>10)return t2End(false,0)}};
 $('tutMenu').onclick=()=>{TUT=null;$('tutEnd').classList.add('hide');tutHide();toMenu()};
 var PAUSED=false; // in-race pause: freezes the race and all sound
 function setPause(on){if(on&&!(st==='race'||st==='count')||on===PAUSED)return;PAUSED=on;$('pauseOv').classList.toggle('hide',!on);if(on)$('pzQuit').textContent=MODE==='career'?'Abandon race · lose a core':'Abandon race';try{if(AU.ctx)on?AU.ctx.suspend():AU.ctx.resume().catch(()=>{})}catch(e){}if(!on){lastT=-1;setTimeout(()=>{try{if(!PAUSED&&AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})}catch(e){}},300)}}
@@ -6269,7 +6327,7 @@ const sn=mk('div','bSnow','<div class="f"></div><div class="psb"><div class="cb"
 {const c=d.createElement('canvas'),W=96,H=176;c.width=W;c.height=H*4;const g=c.getContext('2d'),im=g.createImageData(W,H*4);for(let y=0,i=0;y<H*4;y++){const band=Math.random()<.07?70:0;for(let x=0;x<W;x++,i+=4){const v=Math.min(255,Math.random()*255+band);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}}g.putImageData(im,0,0);sn.querySelector('.f').style.backgroundImage=`url(${c.toDataURL()})`}
 let snowEnd=0,snowT=0;const HOLD=new Set();
 const snowSync=()=>{const on=HOLD.size>0||performance.now()<snowEnd;sn.classList.toggle('on',on);sn.classList.toggle('hold',HOLD.size>0);clearTimeout(snowT);if(on&&!HOLD.size)snowT=setTimeout(snowSync,snowEnd-performance.now()+5)};
-const burst=ms=>{snowEnd=Math.max(snowEnd,performance.now()+ms);try{window.snowSfx&&window.snowSfx(snowEnd-performance.now())}catch(e){}snowSync()};
+window.snowBurst=ms=>burst(ms);const burst=ms=>{snowEnd=Math.max(snowEnd,performance.now()+ms);try{window.snowSfx&&window.snowSfx(snowEnd-performance.now())}catch(e){}snowSync()};
 const hold=(k,on)=>{const had=HOLD.has(k);on?HOLD.add(k):HOLD.delete(k);if(!on&&had){snowEnd=Math.max(snowEnd,performance.now()+140);if(!HOLD.size)try{window.snowSfx&&window.snowSfx(140)}catch(e){}}snowSync()};
 // channel on-screen display
 const CH={vic:['99','SPECIAL REPORT'],splash:['00','STAND BY'],menu:['03','DRIFTLINE NET'],quick:['04','QUICK RACE'],select:['05','CRAFT SELECT'],ov:['06','RESULTS'],hub:['07','CAREER'],tour:['08','THE GRAND TOUR'],garage:['09','HANGAR'],pick:['10','PERKS'],choose:['11','TRACKS'],hang:['09','HANGAR']};
@@ -7028,6 +7086,7 @@ requestAnimationFrame(frame);
 <style>/* Channel 9 coach: the champion dialogue look */
 #c9Talk{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:20;max-width:min(82vw,340px);pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateX(-36px) skewX(-8deg);transition:opacity .14s,transform .26s cubic-bezier(.3,1.7,.5,1);font-family:'Chakra Petch',sans-serif}
 #c9Talk.on{opacity:1;transform:skewX(-8deg)}
+body.tut2 #pos,body.tut2 #lap,body.tut2 #time,body.tut2 #mmap{visibility:hidden}
 #c9Talk>div{position:relative;background:#f6f0dc;border:3px solid #000;padding:16px 14px 9px 12px;min-width:170px;box-shadow:inset 0 -5px 0 #ffd23f,4px 4px 0 #000}
 #c9Talk>div::after{content:'';position:absolute;right:0;top:0;bottom:5px;width:48px;background:radial-gradient(rgba(0,0,0,.18) 1.1px,transparent 1.5px) 0 0/5px 5px;-webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent);pointer-events:none}
 #c9Talk b{position:absolute;top:-15px;left:8px;box-shadow:3px 3px 0 #000;background:#ff2e63;color:#fff;font:700 italic 14px/1.2 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:1px 10px 2px;border:3px solid #000;white-space:nowrap}
