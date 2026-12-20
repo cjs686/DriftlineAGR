@@ -3347,9 +3347,9 @@ const C9L={steer:'Touch the left or right side of the screen to steer.',
 const C9={done:{},key:'',hideT:0,gap:0,at:0,dB:-9,slid:0};
 function c9On(){return (window.__c9Force||(MODE==='career'&&CAR&&CAR.p===0&&CAR.race===1&&!CAR.tut))&&st==='race'&&!P.done}
 function c9Busy(){return c9On()&&(!!C9.key||!Object.keys(C9L).every(k=>C9.done[k]))} /* the rival keeps quiet until Channel 9 has said everything */
-function c9Say(k){const el=$('c9Talk');C9.key=k;C9.done[k]=1;C9.hideT=5;C9.at=0;$('c9L').textContent='';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}}
+function c9Say(k){const el=$('c9Talk');C9.key=k;C9.done[k]=1;C9.hideT=5;C9.at=0;C9.n=-1;$('c9L').textContent='';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}}
 function c9Tick(dt){const el=$('c9Talk');if(!el)return;if(!c9On()){if(C9.key){el.classList.remove('on');C9.key=''}return}
-  if(C9.key){C9.at+=dt;const tx=C9L[C9.key],n=Math.min(tx.length,Math.floor(C9.at*70));if($('c9L').textContent.length!==n)$('c9L').textContent=tx.slice(0,n); /* types out like a radio line */
+  if(C9.key){C9.at+=dt;const tx=C9L[C9.key],n=Math.min(tx.length,Math.floor(C9.at*70));if(C9.n!==n){C9.n=n;$('c9L').innerHTML=tx.slice(0,n)+(n<tx.length?'<span class="tr">'+tx.slice(n)+'</span>':'')} /* types out like a radio line */
     C9.hideT-=dt;if(C9.hideT<=0){el.classList.remove('on');C9.key='';C9.gap=.7}}
   else C9.gap=Math.max(0,C9.gap-dt);
   if(P.slide&&P.slideT>.5)C9.slid=1;else if(!P.slide&&C9.slid){C9.slid=0;C9.dB=raceT} /* a drift just cashed in */
@@ -6520,7 +6520,7 @@ function cineTick(dt){ // runs after update(), before the frame is drawn
   const ci=lt>.8&&lt<SL-.7&&!(CSX.logo&&CINE.t>=CSX.tAt)?CINE.i:-1 /* the radio line fades out as the logo comes up */,box=$('cineBox');
   const c0=ci>=0?CSX.caps[ci]:null,two=c0&&c0.at2!=null,pt=two&&lt>=c0.at2?1:0,gap=two&&lt>=c0.at2-.45&&lt<c0.at2,key=ci<0||gap?-1:ci*2+pt; /* a two-part line: the box clears briefly, then the second half keys up */
   if(key!==CINE.cap){CINE.cap=key;if(key<0)box.classList.remove('on');else{$('cineWho').textContent=c0.who;$('cineTxt').innerHTML='';CINE.txt='';box.classList.add('on');uiSamp('cb',.9)}}
-  if(key>=0){const tx=pt?c0.txt2:c0.txt,l0=pt?c0.at2:0,n=Math.floor(Math.min(1,Math.max(0,(lt-l0-(pt?.25:1.05))/Math.max(pt?.7:1.6,tx.length*.035)))*tx.length),h=tx.slice(0,n)+(n<tx.length?'<i></i>':'');if(CINE.txt!==h){CINE.txt=h;$('cineTxt').innerHTML=h}} /* touch the DOM only when a letter is added */
+  if(key>=0){const tx=pt?c0.txt2:c0.txt,l0=pt?c0.at2:0,n=Math.floor(Math.min(1,Math.max(0,(lt-l0-(pt?.25:1.05))/Math.max(pt?.7:1.6,tx.length*.035)))*tx.length),h=tx.slice(0,n)+(n<tx.length?'<i></i><span class="tr">'+tx.slice(n)+'</span>':'');if(CINE.txt!==h){CINE.txt=h;$('cineTxt').innerHTML=h}} /* the untyped rest is laid out but hidden, so the box never changes shape */ /* touch the DOM only when a letter is added */
   if(CSX.logo&&CINE.t>=CSX.tAt&&!$('introLogo'))introLogo();
   const T0=CSX.tAt,CD=shTot()-(CSX.lead||0),tk=Math.min(1,Math.max(0,(CINE.t-T0)/.5)),to=Math.min(1,Math.max(0,(CINE.t-(CD-.5))/.5));$('cineTitle').style.opacity=tk*(1-to);$('cineTitle').style.transform=`scale(${1.08-.08*tk})`}
 
@@ -6955,7 +6955,8 @@ requestAnimationFrame(frame);
 #cineCap .box::after{content:'';position:absolute;right:0;top:0;bottom:5px;width:48px;background:radial-gradient(rgba(0,0,0,.18) 1.1px,transparent 1.5px) 0 0/5px 5px;-webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent);pointer-events:none}
 #cineWho{position:absolute;top:-15px;left:8px;margin:0!important;box-shadow:3px 3px 0 #000;background:#ff2e63!important;color:#fff!important;font:700 italic 14px/1.2 'Chakra Petch',sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;padding:1px 10px 2px!important;border:3px solid #000;white-space:nowrap;text-shadow:none!important}
 #cineTxt{font:700 17px/1.22 'Chakra Petch',sans-serif!important;color:#14121c!important;text-shadow:none!important;letter-spacing:.01em!important;text-transform:none!important;min-height:1.22em}
-#cineTxt i{background:#14121c!important}
+#cineTxt i{background:#14121c!important;margin-right:calc(-.5em - 2px)!important}
+#cineTxt .tr,#c9L .tr{visibility:hidden}
 </style>
 <style>/* Channel 9 coach: the champion dialogue look */
 #c9Talk{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:20;max-width:min(82vw,340px);pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateX(-36px) skewX(-8deg);transition:opacity .14s,transform .26s cubic-bezier(.3,1.7,.5,1);font-family:'Chakra Petch',sans-serif}
