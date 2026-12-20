@@ -515,7 +515,7 @@ body.bcOn #hub .hst{display:none!important}
 #time::after{content:'';display:block;height:4px;margin:2px -12px 0;background:linear-gradient(90deg,#c0c0c0 0 14.3%,#c0c000 0 28.6%,#00c0c0 0 42.9%,#00c000 0 57.2%,#c000c0 0 71.5%,#c00000 0 85.8%,#0000c0 0)}
 #sub{font-size:22px!important;color:#ffd23f;opacity:1!important;margin-top:3px!important;text-transform:uppercase;letter-spacing:.06em}
 .hr::before{content:'● LIVE';font:400 20px/1 'VT323',monospace;color:#3dff6e;letter-spacing:.06em;text-shadow:2px 2px 0 #000,0 0 8px rgba(61,255,110,.5);margin-bottom:-2px}
-#map{background:linear-gradient(90deg,#c0c0c0 0 14.3%,#c0c000 0 28.6%,#00c0c0 0 42.9%,#00c000 0 57.2%,#c000c0 0 71.5%,#c00000 0 85.8%,#0000c0 0) top/100% 4px no-repeat,rgba(2,4,22,.5)!important;filter:none!important}
+#map{background:rgba(2,4,22,.5)!important;filter:none!important}
 .pzb{border-radius:0!important;border:2px solid #f4f4f4!important;background:rgba(0,0,0,.55)!important;width:44px!important;height:40px!important}
 .wbox .wfr{fill:rgba(2,4,22,.75)!important;stroke:#f4f4f4}
 #wPips{font-size:12px!important;color:#ffd23f!important}
@@ -2132,7 +2132,7 @@ function buildBranchMeshes(br){W=br.pieces[0].w0,mats=BM[BW_at(br.sA+br.ARC/2)],
   brGrp.updateMatrixWorld(true);mergeGroup(brGrp,null)} // one draw call per material, like the circuit blocks
 // ---------- weapon pads ----------
 const WPL=12,WPW=3.4;
-function placeWeaponPads(){segs.forEach(g=>g.wpads=[]);if(TT&&MODE!=='career')return; // time trial: no weapon pads
+function placeWeaponPads(){segs.forEach(g=>g.wpads=[]);if(window.__tutShield){let b=null;for(const g of segs)if(!g.arc&&g.L>150&&g.s0>Ltot*.7&&(!b||g.s0>b.s0))b=g;if(b)b.wpads.push({t:b.L*.6,lat:0,kind:'shield',ph:0});return} /* tutorial: a single shield pickup */if(TT&&MODE!=='career')return; // time trial: no weapon pads
  let side=1;
   const twice=([k,f])=>[[...k,...k],[...f.map(x=>x/2),...f.map(x=>.5+x/2)]];
   const LAY=TR===1?twice([['weapon','shield','weapon','shield','weapon'],[.12,.3,.5,.7,.88]]):TR===0?twice([['weapon','weapon','weapon','shield','weapon','weapon','weapon'],[.08,.22,.36,.5,.64,.78,.92]])
@@ -3395,7 +3395,7 @@ rivHit(t,src);
   if(t===P)fxFlash(t.shieldHP>0?'rgba(70,160,255,1)':'rgba(255,40,30,1)',t.shieldHP>0?.2:.26);
   if(src===P&&t!==P&&PK(P,'bounty')&&MODE==='career'&&st==='race'){const b=Math.round(500*(1+DIFF()*.35)/50)*50;GAR.cr+=b;bountyN++;bountyCr+=b;CAR.rp[t.name]=Math.max(0,(CAR.rp[t.name]||0)-1);saveGar();setTimeout(()=>pop('Bounty +'+b.toLocaleString()+' cr','#ffd84a'),700)}
   if(t.beam)return; // riding a prism beam: untouchable
-  if(t.mesh&&src&&(RACERS.includes(src)||/mine/.test(src.name||'')))bigBoom(t,t.shieldHP>0&&!(t.spinT>0)); /* REDESIGN: every weapon hit is a big explosion */
+  if(t.mesh&&t!==P&&src&&(RACERS.includes(src)||/mine/.test(src.name||'')))bigBoom(t,t.shieldHP>0&&!(t.spinT>0)); /* REDESIGN: every weapon hit is a big explosion */
   if(src===P&&t!==P&&t.mesh)hitFx(t,t.shieldHP>0&&!(t.spinT>0)&&!heavy);
   if(t.spinT>0&&!heavy){spawnSparks(t.x,t.z,4);return} // already spinning: extra rounds just spark off
   if(t.odT>0){spawnSparks(t.x,t.z,10);sfx('shieldPop',t.x,t.z);if(t===P)pop('Overdrive shrugged it off','#ff9a3a');return}
@@ -3976,19 +3976,20 @@ const T2L=[
  {say:"Sharp one ahead. Hold your turn through the whole corner to drift, then let go on the way out for a boost.",ok:"That's a drift boost. Beautiful.",no:["No boost that time. Hold the turn all the way round, then let go."]},
  {say:"Tuck in behind the other racer to charge your slipstream, then swing out to slingshot past.",ok:"Slingshot! Left 'em standing.",no:["Couldn't get by. Sit in their draft till it charges, then pull out."]},
  {say:"Picked you up a pulse cannon. Line 'em up and swipe up anywhere to fire.",ok:"Direct hit! Nice shooting.",no:["Missed 'em. Get lined up behind them and swipe up."]},
+ {say:"Your shield's running on fumes. Fly through the blue shield pickup to top it back up.",ok:"Shield's back up. Grab those whenever you've taken a beating.",no:["Missed the shield. Steer right through the blue pickup."]},
  {say:"See that boost pad? Ride over it for a shot of speed.",ok:"Feel that kick? You're ready, racer. Channel 9 out.",no:["Missed the pad. Line up early and steer right over it."]}];
 function t2Cand(){const b=JSON.parse(JSON.stringify(window.__BAKE&&window.__BAKE['0_0']||{}));
   return Object.assign(b,{th:0,seed:1,opt:0,design:[[0,70,2],[1,20,2],[3,20,2],[4,70,2,{pads:[[24,1]]}],[6,40,2]],hkey:[[0,0],[1,0]],bkey:[[0,0],[1,0]],loop:{s0:0,len:0,n:1},
     genp:{forks:0,secret:false,express:false,gauntlet:false,wild:null,gwell:false,maghwy:false},hard:false,bonus:false,rematch:false,hp:0,sharp:0,jumps:0,forks:0,mz:null,Lm:undefined,mi:0,
     mapf:Object.assign({},MAPS[0][0],{n:'Tutorial'})})}
 startTutorial=function(){MODE='tut';document.body.classList.add('tut2');PREV.on=false;$('chT').textContent='Loading';$('chT').classList.add('ldp');$('chBack').hidden=true;$('chS').textContent='';$('chCards').innerHTML='';show('choose');st='choose';
-  setTimeout(()=>{QKIT=TYPKIT[0];TT=true;window.__noPads=1;setTrack(0,t2Cand());TT=false;window.__noPads=0; /* built like a time trial: no weapon pads on the practice circuit */setClass(pick);reset();LAPS=99;t2Init();startCountdown();st='race';AU.mode='race';count=0;lastCount=0;$('count').classList.remove('on')},30)}; /* no grid countdown: Channel 9 counts each lesson in */
+  setTimeout(()=>{QKIT=TYPKIT[0];TT=true;window.__noPads=1;window.__tutShield=1;setTrack(0,t2Cand());TT=false;window.__noPads=0;window.__tutShield=0; /* built like a time trial: no weapon pads on the practice circuit */setClass(pick);reset();LAPS=99;t2Init();startCountdown();st='race';AU.mode='race';count=0;lastCount=0;$('count').classList.remove('on')},30)}; /* no grid countdown: Channel 9 counts each lesson in */
 function t2Init(){const n=segs.length,cs=[];let k=0;while(k<n&&segs[k].arc)k++;
   for(let j=0;j<n;j++){const i=(k+j)%n,g=segs[i];if(g.arc&&!segs[(i-1+n)%n].arc){let e=i,ang=0;while(segs[e%n].arc){e++}const ge=segs[(e-1)%n],h0=Math.atan2(segs[(i-1+n)%n].uz,segs[(i-1+n)%n].ux),h1=Math.atan2(segs[e%n].uz,segs[e%n].ux);ang=Math.abs(Math.atan2(Math.sin(h1-h0),Math.cos(h1-h0)));cs.push({s0:g.s0,s1:ge.s0+ge.L,ang})}}
   cs.sort((a,b)=>a.s0-b.s0);
   for(const o of AIS){o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false}
-  const A=cs.find(c=>c.ang<1),B=cs.find(c=>c.s0>A.s0&&c.ang>1.3),C=cs.find(c=>c.s0>B.s0);let pad=null;for(const g of segs)for(const q of g.pads||[])pad={s:g.s0+q.t,lat:q.lat};
-  TUT={les:0,ph:'wait',freeze:false,t:0,A,B,C,pad,c:AIS[0],line:'',la:0,lh:0,tries:0};
+  const A=cs.find(c=>c.ang<1),B=cs.find(c=>c.s0>A.s0&&c.ang>1.3),C=cs.find(c=>c.s0>B.s0);let pad=null;for(const g of segs)for(const q of g.pads||[])pad={s:g.s0+q.t,lat:q.lat};let sh=null;for(const g of segs)for(const q of g.wpads||[])if(q.kind==='shield')sh={s:g.s0+q.t,lat:q.lat};
+  TUT={les:0,ph:'wait',freeze:false,t:0,A,B,C,pad,sh,c:AIS[0],line:'',la:0,lh:0,tries:0};
   if(!window.__t2hb){window.__t2hb=1;const h=hitBy;hitBy=function(t,src){if(TUT&&TUT.les===3&&TUT.ph==='run'&&t===TUT.c&&src===P)TUT.hit=1;return h.apply(this,arguments)}}
   $('tutBox').classList.add('hide');$('tutEnd').classList.add('hide')}
 function t2Say(tx,hold){const T=TUT;T.line=tx;T.la=0;T.lh=hold||Math.max(3,tx.length/70+2.2);const el=$('c9Talk');$('c9L').textContent='';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(AU.ctx&&AU.ctx.state==='running')try{playSamp('cb',1.3)}catch(e){}}
@@ -3996,18 +3997,18 @@ function t2Radio(dt){const T=TUT;if(!T.line)return;T.la+=dt;const n=Math.min(T.l
 function t2Put(o,s,v){tutPut(o,s,0,v);o.y=hAtS(s);if(o===P){P.prog=s;P.pace=P.vmax;P.boost=0;P.turbo=0;P.drfT=0;P.drfV=0;P.slide=0;P.slideT=0;P.slip=0;P.slipT=0;P.respawnT=0;P.dead=false;P.spinT=0}}
 function t2Start(i){const T=TUT,L=T2L[i];T.les=i;T.noDrift=i===0;T.ph='intro'; /* lesson 1 is steering only: no drifting */T.t=0;T.hit=0;T.slung=0;T.pSlip=0;steerOn=false;steerU=0;steerId=null;shake=0;
   const c=T.c;c.dead=true;c.done=true;c.mesh.visible=false;if(c.tag)c.tag.visible=false;
-  const v0=P.vmax*.85;if(i===4){/* the pad lesson rides the west straight */}let s0;
-  if(i===0)s0=T.A.s0-110;else if(i===1)s0=T.B.s0-110;else if(i===4)s0=T.pad.s-130;else s0=FIN+15;
+  const v0=P.vmax*.85;let s0;
+  if(i===0)s0=T.A.s0-110;else if(i===1)s0=T.B.s0-110;else if(i===4)s0=T.sh.s-140;else if(i===5)s0=T.pad.s-130;else s0=FIN+15;
   T.s0=s0;t2Put(P,s0,v0);
   if(i===2||i===3){c.dead=false;c.done=false;c.mesh.visible=true;if(c.tag)c.tag.visible=true;T.gap=i===2?14:40;T.cS=spN(s0+T.gap);t2Put(c,T.cS,v0);c.prog=P.prog+T.gap}
-  if(i===3){giveWeapon(P,'pulse');T.am=P.ammo}
+  if(i===3){giveWeapon(P,'pulse');T.am=P.ammo}if(i===4){P.shieldHP=0;T.sh0=0} /* shield lesson: start drained */
   try{window.snowBurst&&window.snowBurst(520)}catch(e){} /* channel-change static between sections */
   T.wall=P.wallT||-9;
   camH=P.a;placeCraft(P);camFwd.copy(P.r3.cfwd);camUp.copy(P.r3.up);camT.copy(P.r3.pos).addScaledVector(camFwd,7);camPos.copy(P.r3.pos).addScaledVector(camFwd,-5).addScaledVector(camUp,2);updateChunks();
   T.freeze=false;update(1/240);T.freeze=true; /* settle the camera on the new spot, then hold while Channel 9 talks */
   t2Say(T.tries?L.no[T.fail||0]||L.say:L.say);T.hold=Math.min(4.2,(T.line.length/70)+1.1)}
 function t2End(ok,why){const T=TUT,L=T2L[T.les];T.ph='res';T.t=0;T.ok=ok;
-  if(ok){T.tries=0;t2Say(L.ok,2.4);pop(T.les===4?'Tutorial complete':'Lesson '+(T.les+1)+' passed','#7dff9a')}
+  if(ok){T.tries=0;t2Say(L.ok,2.4);pop(T.les===5?'Tutorial complete':'Lesson '+(T.les+1)+' passed','#7dff9a')}
   else{T.tries++;T.fail=why||0;pop('Try again','#ff7a5a');$('c9Talk').classList.remove('on');T.line=''}}
 tutTick=function(dt){const T=TUT;if(!T||MODE!=='tut')return;t2Radio(dt);if(st!=='race')return;
   if(T.ph==='wait'){t2Start(0);return}
@@ -4018,14 +4019,15 @@ tutTick=function(dt){const T=TUT;if(!T||MODE!=='tut')return;t2Radio(dt);if(st!==
     const gap=ahead(T.cS,P.s)<Ltot/2?ahead(T.cS,P.s):-ahead(P.s,T.cS);let v;
     if(T.slung)v=T.rel; /* once you slingshot it cruises below your top speed, so you get by */else v=Math.max(12,pv+Math.max(-6,Math.min(12,(T.gap-gap)*1.5)));
     T.cS=spN(T.cS+v*dt);tutPut(c,T.cS,0,v);c.y=hAtS(T.cS);c.prog=P.prog+gap;c.weapon=null;c.ammo=0}
-  if(T.ph==='res'){if(T.t>(T.ok?2.2:.9)){if(T.ok&&T.les===4){T.ph='done';T.freeze=true;setTimeout(()=>$('tutEnd').classList.remove('hide'),300)}else t2Start(T.ok?T.les+1:T.les)}return}
+  if(T.ph==='res'){if(T.t>(T.ok?2.2:.9)){if(T.ok&&T.les===5){T.ph='done';T.freeze=true;setTimeout(()=>$('tutEnd').classList.remove('hide'),300)}else t2Start(T.ok?T.les+1:T.les)}return}
   const wall=(P.wallT||-9)>T.wall,endA=ahead(P.s,T.A.s0)<Ltot/2&&ahead(P.s,T.A.s0)>-1;
   if(T.les===0){if(wall)return t2End(false,0);if(went>T.A.s1+50-T.s0)return t2End(true);if(T.t>12)return t2End(false,1)}
   else if(T.les===1){if(P.drfT>0&&P.drfV>0)return t2End(true);if(went>T.B.s1+90-T.s0||T.t>12)return t2End(false,0)}
   else if(T.les===2){if((T.pSlip||0)>.7&&!(P.slipT>0)&&P.boost>0&&!T.slung){T.slung=1;T.rel=P.vmax*.82}T.pSlip=P.slipT||0;
     const lead=ahead(P.s,T.cS);if(lead<Ltot/2&&lead>4)return t2End(true);if(T.t>12||P.s>T.A.s0-30)return t2End(false,0)}
   else if(T.les===3){if(T.hit)return t2End(true);if(T.t>12||P.s>T.A.s0-30)return t2End(false,0);if(!(P.ammo>0)&&!P.weapon){T.na=(T.na||0)+dt;if(T.na>1.6){T.na=0;return t2End(false,0)}}}
-  else if(T.les===4){if(P.boost>0)return t2End(true);if(went>T.pad.s+25-T.s0||T.t>10)return t2End(false,0)}};
+  else if(T.les===4){if((P.shieldHP||0)>T.sh0)return t2End(true);if(went>T.sh.s+25-T.s0||T.t>10)return t2End(false,0)}
+  else if(T.les===5){if(P.boost>0)return t2End(true);if(went>T.pad.s+25-T.s0||T.t>10)return t2End(false,0)}};
 
 /* ---------- duel victory screen ---------- */
 const DWQ=["Nobody's passed me here in years. The streets answer to you now.","Years on these walls, and you rode them better.","I've lost my bite. The tubes belong to you now.","I called you impatient. I was wrong. The ice is yours.","Nobody's ever burned me before. Go on. Take the heat.","I never looked up at anyone. Until today.","The grid stopped listening to me. It hums for you now.","Seven champions, and now me. The crown is yours."];
