@@ -1695,7 +1695,7 @@ function rollPerksOld(win){const own=CAR.perks||{},pool=PERKS.filter(p=>(own[p[0
   for(let n=0;n<3&&pool.length;n++){let want=(()=>{const r=Math.random();return r<.6?0:r<.9?1:2})();if(n===0&&win)want=Math.max(want,1);
     let c=pool.filter(p=>p[2]===want);if(!c.length)c=pool;const p=c[Math.random()*c.length|0];out.push(p[0]);pool.splice(pool.indexOf(p),1)}
   return out}
-function applyPerks(o){const k={};o.vmax*=.84;o.acc*=.85;o.lat*=.88;o.turn*=.95; // career crafts start detuned; the garage builds them back up
+function applyPerks(o){const k={};o.vmax*=.84;o.acc*=.85;o.lat*=.88;o.turn*=.95;if(window.__flowOn&&o===P&&o.fvB){o.fvB*=.84;o.faB*=.85} /* REDESIGN: the per-world speed keeps the career detune, so career runs the same speeds as quick race */ // career crafts start detuned; the garage builds them back up
   o.pk={...k};o.vmax*=Math.pow(1.03,k.thr||0);o.lat*=Math.pow(1.08,k.grip||0);o.shBonus=(o.shBonus||0)+(k.cell||0);
   o.chargeMul=(o.chargeMul||1)*Math.pow(1.15,k.qchg||0);o.padMul=1+.25*(k.burn||0);o.tethCD=2;o.tethT=0}
 const RWS=[['mine'],['pulse','mine'],['pulse','mine'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','seeker','wave'],['pulse','mine','seeker','wave','hook'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail','od'],['pulse','mine','seeker','wave','hook','rail','od','hunt']];
