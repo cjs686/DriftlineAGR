@@ -708,7 +708,7 @@ body.bcOn.tRace #gl,body.bcOn.tRace.w7 #gl{filter:none!important}
 #lkP input{width:110px;accent-color:#ffd23f;height:22px}
 body.tRace.fxJit #gl{animation:lkJit 5s steps(1) infinite}
 @keyframes lkJit{0%,100%{transform:none}41%{transform:translateX(2px)}42%{transform:none}77%{transform:translate(-2px,1px)}78%{transform:none}}
-</style><style>body.tRace #crt{opacity:var(--crt,1)}</style><style>#lkP .lkH{font:inherit;align-self:flex-start;background:none;border:0;color:#ffd23f;padding:0 0 4px;letter-spacing:.06em;text-shadow:2px 2px 0 #000}#lkP .lkB{display:flex;flex-direction:column;gap:2px}#lkP.hid .lkB{display:none}#lkP.hid{background:rgba(0,0,0,.35);padding:4px 8px}</style><style>#lkP,#lkP *{touch-action:auto!important;pointer-events:auto}#lkP input[type=range]{height:34px}#lkP .lkS{font-size:14px;color:rgba(244,244,244,.65);margin-top:3px;max-width:240px}</style><style>
+</style><style>body.tRace #crt{opacity:var(--crt,1)}body.noVhs.tRace #crt,body.noVhs.tRace #grain{display:none!important}</style><style>#lkP .lkH{font:inherit;align-self:flex-start;background:none;border:0;color:#ffd23f;padding:0 0 4px;letter-spacing:.06em;text-shadow:2px 2px 0 #000}#lkP .lkB{display:flex;flex-direction:column;gap:2px}#lkP.hid .lkB{display:none}#lkP.hid{background:rgba(0,0,0,.35);padding:4px 8px}</style><style>#lkP,#lkP *{touch-action:auto!important;pointer-events:auto}#lkP input[type=range]{height:34px}#lkP .lkS{font-size:14px;color:rgba(244,244,244,.65);margin-top:3px;max-width:240px}</style><style>
 /* champion chatter: an 80s anime comm window. Cel-outlined portrait and cream speech panel, hard black shadow, name tag, halftone corner, springy slide-in */
 #rTalk{left:14px!important;background:none!important;padding:0!important;gap:0!important;align-items:stretch!important;font-family:'Chakra Petch',sans-serif!important;filter:drop-shadow(4px 4px 0 #000);transform:translateX(-36px) skewX(-8deg)!important;transition:opacity .14s,transform .26s cubic-bezier(.3,1.7,.5,1)!important;max-width:min(80vw,330px)!important}
 #rTalk.on{transform:skewX(-8deg)!important}
@@ -921,7 +921,7 @@ body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-
 </div>
 <div class="ov hide" id="pauseOv">
   <h1>Paused</h1>
-  <div class="btns pzcol"><button class="btn pri" id="pzGo">Continue</button><button class="btn" id="pzQuit">Abandon race</button><button class="btn sndM">Music on</button><button class="btn sndF">Effects on</button></div>
+  <div class="btns pzcol"><button class="btn pri" id="pzGo">Continue</button><button class="btn" id="pzQuit">Abandon race</button><button class="btn sndM">Music on</button><button class="btn sndF">Effects on</button><button class="btn" id="pzVhs" aria-pressed="true">VHS filter on</button></div>
 </div>
 <div class="ov hide" id="ov">
   <div class="wbars" id="wBars" aria-hidden="true"></div>
@@ -6503,6 +6503,12 @@ const BLOOMK=(()=>{const U={value:1},done=new WeakSet();
  P.innerHTML='<button class="lkH">HIDE SLIDERS</button><div class="lkB">'+row('crt','CRT')+row('fx','FILTER')+row('toon','CARTOON')+row('ani','RECOLOR')+row('glo','GLOW')+'<div class="lkS"></div></div>';setInterval(()=>{const e=P.querySelector('.lkS');if(e)e.textContent='LOOK '+(window.LOOKST||'?')},500);P.querySelector('.lkH').onclick=e=>{e.stopPropagation();const h=P.classList.toggle('hid');e.target.textContent=h?'SHOW SLIDERS':'HIDE SLIDERS'};
  const apply=()=>{document.body.style.setProperty('--fx',LOOKV.fx);document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('fxJit',LOOKV.fx>.35)};
  P.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LOOKV[k]=+e.target.value/100;apply()}});P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;LOOKV[k]=+e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';apply()});apply()}
+/* ===== VHS filter switch (pause screen): off drops the tube in races (scanlines, roll, noise, vignette) and eases the brightness lift that made up for it; remembered between visits ===== */
+{let on=true;try{on=localStorage.getItem('dlVhs')!=='0'}catch(e){}
+ const set=v=>{on=v;LOOKV.crt=v?1:0;LOOKV.brt=v?1:.8;document.body.style.setProperty('--crt',LOOKV.crt);document.body.classList.toggle('noVhs',!v);
+   const b=$('pzVhs');b.textContent='VHS filter '+(v?'on':'off');b.setAttribute('aria-pressed',v);try{localStorage.setItem('dlVhs',v?'1':'0')}catch(e){}
+   const k=document.querySelector('#lkP input[data-k="crt"]');if(k){k.value=LOOKV.crt*100;k.nextElementSibling.textContent=k.value+'%'}};
+ $('pzVhs').onclick=e=>{e.stopPropagation();set(!on)};set(on)}
 addEventListener('splashout',()=>BCST.boot(()=>{try{CINE.on&&cineEnd()}catch(e){}toMenu();AU.thHold=AU.ctx?AU.ctx.currentTime+.3:0;try{cineGo()}catch(e){}}),{once:true}); // the VCR boot, then the opening film, then the main menu
 function cineLoad(k){const sh=CSX.shots[k];if(sh.set){CUT.load(sh.set);return}CUT.off();const pl=PLANETS[sh.w];setTrack(pl.t,mapTrack(pl.t,Math.min(sh.m,MAPS[pl.t].length-1)));reset();st='menu';if(sh.at!=null){const s0=cineAt(sh.at),d=s0-P.s;for(const o of RACERS)if(!o.dead)cineWarp(o,o.s+d,(o.vmax||VMIN)*.8);if(sh.pack){let k=0;for(const o of RACERS){if(o===P||o.dead)continue;o.lane=o.laneT=[-.55,.55,.2,-.3,.5,-.5,0][k%7];cineWarp(o,P.s+[7,13,-6,19,-11,3,24][k%7],(P.vmax||VMIN)*.8);o.vmax=o.max=Math.min(o.max||99,(P.vmax||VMIN)*1.02);k++}} /* bunch the field up so the shot is a real pack */updateChunks()}for(let i=0;i<(sh.cam==='hero'?150:120);i++)update(1/60)} // the race runs a moment unseen so the pack is moving
 const _cF=mkF(),_cG=mkF(),_cv=new THREE.Vector3();
