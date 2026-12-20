@@ -6218,7 +6218,7 @@ const osd=mk('div','bOsd','<div class="l"><span class="n">PLAY ▶</span><small 
 const oN=osd.querySelector('.n'),oS=osd.querySelector('.s'),oC=osd.querySelector('.c');let bigT=0;
 const oT=osd.querySelector('.tc'),t0=performance.now();setInterval(()=>{const d=new Date(),h=d.getHours(),k=Math.floor((performance.now()-t0)/1000);oC.textContent=(h<12?'AM ':'PM ')+((h%12)||12)+':'+String(d.getMinutes()).padStart(2,'0');oT.textContent=Math.floor(k/3600)+':'+String(Math.floor(k/60)%60).padStart(2,'0')+':'+String(k%60).padStart(2,'0')},1000);
 const setCh=(id,flash)=>{const c=CH[id];if(!c)return;oN.textContent='PLAY ▶';oS.textContent='SP';if(flash){oN.classList.add('big');clearTimeout(bigT);bigT=setTimeout(()=>oN.classList.remove('big'),1100)}};
-let vhT=0;const change=id=>{burst(260);setCh(id,true);d.body.classList.remove('bVh');void d.body.offsetWidth;d.body.classList.add('bVh');clearTimeout(vhT);vhT=setTimeout(()=>d.body.classList.remove('bVh'),320)};
+let vhT=0;const change=(id,fl=true)=>{burst(260);setCh(id,fl);d.body.classList.remove('bVh');void d.body.offsetWidth;d.body.classList.add('bVh');clearTimeout(vhT);vhT=setTimeout(()=>d.body.classList.remove('bVh'),320)};
 const RACECRT=true; // the CRT stays on in races too
 // main menu: a live feed of the worlds, flipping channel every few seconds
 const feed=mk('div','bFeed',['0_0','2_1','5_0','6_3','1_0','4_2','3_1','7_0'].map((s,i)=>`<img alt="" ${i?'data-src':'src'}="shots/${s}.jpg"${i?'':' class="on"'}>`).join(''));
@@ -6274,7 +6274,7 @@ let booted=false;const boot=done=>{if(booted)return done&&done();booted=true;
         for(let x=0;x<W;x++){const i=(y*W+x)*4;let v=1;if(st==='blank'){v=.9+R_()*.2}else if(stp){v=.82+.18*Math.sin((x+wave)*2.1+y*.55)+(R_()-.5)*.12}else v=.96+(R_()-.5)*.1-dk;
           D[i]=BL[0]*v+(stp?6:0);D[i+1]=BL[1]*v;D[i+2]=Math.min(255,BL[2]*v+sh*4);D[i+3]=255}}g.putImageData(im,0,0)}
     if(t>=8.25&&!fin){fin=true;end()}else requestAnimationFrame(draw)};
-  const end=()=>{done&&done();b.style.opacity=0;setTimeout(()=>{on=false;b.remove()},200);change('menu')};
+  const end=()=>{done&&done();b.style.opacity=0;setTimeout(()=>{on=false;b.remove()},200);change('menu',false)}; /* no big PLAY flash as the tape hands over to the film */
   b.addEventListener('pointerdown',()=>{if(!fin&&performance.now()-T0>600){fin=true;try{out&&out.gain.setTargetAtTime(0,c.currentTime,.03)}catch(e){}end()}}); /* tap to skip */
   draw()};
 // the title fills the width of the guide below it
@@ -6966,6 +6966,13 @@ requestAnimationFrame(frame);
 #c9Talk b{position:absolute;top:-15px;left:8px;box-shadow:3px 3px 0 #000;background:#ff2e63;color:#fff;font:700 italic 14px/1.2 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:1px 10px 2px;border:3px solid #000;white-space:nowrap}
 #c9Talk span{display:block;color:#14121c;font:700 16px/1.2 'Chakra Petch',sans-serif;min-height:2.4em}
 body.cineOn #c9Talk{display:none}
+</style>
+<style id="osdVcr">/* the tape read-out matches the VCR's own blue-screen text: white VT323, same size and place */
+#bOsd{font:400 34px/1 'VT323',monospace!important;color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,30,.6)!important;letter-spacing:.06em!important;padding:calc(env(safe-area-inset-top) + 7vh) 8vw 0!important}
+#bOsd small{font-size:34px!important;margin-top:6px!important;letter-spacing:.06em!important}
+#bOsd .big{font-size:34px!important}
+body:has(#splash:not(.out)) #bOsd{display:none!important}
+#cineSkip{top:calc(env(safe-area-inset-top) + 7vh + 96px)!important;right:8vw!important;color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,30,.6)!important}
 </style>
 </body>
 </html>
