@@ -770,7 +770,8 @@ body.bcOn #hub .btns .btn.pri{background:#e8262e!important;color:#f6f8fc!importa
 body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-shadow:2px 2px 0 #07050c!important}
 </style>
 </head>
-<body>
+<body><script>(()=>{const f=()=>{const k=Math.max(.8,Math.min(1.5,Math.min(innerWidth/390,innerHeight/800)));document.documentElement.style.setProperty('--uiz',k.toFixed(3))};f();addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,120))})()</script>
+
 <div id="splash" aria-label="Todaro Games">
   <svg viewBox="20 30 160 120" aria-hidden="true">
     <clipPath id="spC"><polygon points="44,60 76,60 76,124 44,124 44,72"/></clipPath>
@@ -6975,7 +6976,9 @@ body.cineOn #c9Talk{display:none}
 #bOsd .big{font-size:26px!important}
 body:has(#splash:not(.out)) #bOsd{display:none!important}
 #cineSkip{display:none!important}
-#map{display:none!important}.hr::before{content:none!important;display:none!important} /* no minimap, no LIVE tag: the pause button takes the top-right corner */
+.hr::before{content:none!important;display:none!important}#bPause{order:-1} /* no LIVE tag: pause in the top-right corner, the minimap under it */
+/* everything drawn as text or UI scales with the phone: 1 at the 390 x 800 design size, 0.8 to 1.5 */
+#hud,#c9Talk,#count,#pop,#hint,#bFire,#bBoost,.ov,#rTalk,#goOv,#vicOv,#statOv,#howOv,#tutBox,#cine,#bOsd,#bVcr,#splash{zoom:var(--uiz,1)}
 #cine.on{pointer-events:auto!important}
 #cineSkip{top:calc(env(safe-area-inset-top) + 7vh + 66px)!important;right:8vw!important;color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,30,.6)!important}
 </style>
