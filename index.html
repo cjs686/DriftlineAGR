@@ -1700,7 +1700,7 @@ function applyPerks(o){const k={};o.vmax*=.84;o.acc*=.85;o.lat*=.88;o.turn*=.95;
   o.pk={...k};o.vmax*=Math.pow(1.03,k.thr||0);o.lat*=Math.pow(1.08,k.grip||0);o.shBonus=(o.shBonus||0)+(k.cell||0);
   o.chargeMul=(o.chargeMul||1)*Math.pow(1.15,k.qchg||0);o.padMul=1+.25*(k.burn||0);o.tethCD=2;o.tethT=0}
 const RWS=[['mine'],['pulse','mine'],['pulse','mine'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','wave'],['pulse','mine','seeker','wave'],['pulse','mine','seeker','wave','hook'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail'],['pulse','mine','seeker','wave','hook','rail','od'],['pulse','mine','seeker','wave','hook','rail','od','hunt']];
-const RW=()=>MODE==='career'?WORDER.filter(w=>(WGATE[w]||0)<=CAR.p):WORDER; /* rivals carry the same rotation as the world you're racing */ // no rival mines in the very first career race
+const RW=()=>MODE==='career'?WORDER.filter(w=>(WGATE[w]||0)<=CAR.p):WORDER.filter(w=>hasW(w)); /* rivals carry the same rotation as the world you're racing */ // no rival mines in the very first career race
 const RPOOL=['thr','grip','cell','burn','qchg','hang','rico','echo','sense','scav','under']; // perks rivals can pick up
 function rollRivalPerks(){return[]}
 function rollRivalPerksOld(){const got=[];CAR.rperk=CAR.rperk||{};for(const [n] of RIVALS){if(Math.random()>.5)continue;const h=CAR.rperk[n]=CAR.rperk[n]||{};
