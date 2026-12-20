@@ -3945,7 +3945,7 @@ function tutTick(dt){const T=TUT;if(!T||MODE!=='tut'||st!=='race')return;
   else if(T.step==='done'){if(T.t-T.t0>1.5){T.freeze=true;T.wait=()=>false;$('tutEnd').classList.remove('hide')}}}
 $('tutMenu').onclick=()=>{TUT=null;$('tutEnd').classList.add('hide');tutHide();toMenu()};
 var PAUSED=false; // in-race pause: freezes the race and all sound
-function setPause(on){if(on&&!(st==='race'||st==='count')||on===PAUSED)return;PAUSED=on;$('pauseOv').classList.toggle('hide',!on);if(on)$('pzQuit').textContent=MODE==='career'?'Abandon race · lose a core':'Abandon race';try{if(AU.ctx)on?AU.ctx.suspend():AU.ctx.resume().catch(()=>{})}catch(e){}if(!on){lastT=performance.now();setTimeout(()=>{try{if(!PAUSED&&AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})}catch(e){}},300)}}
+function setPause(on){if(on&&!(st==='race'||st==='count')||on===PAUSED)return;PAUSED=on;$('pauseOv').classList.toggle('hide',!on);if(on)$('pzQuit').textContent=MODE==='career'?'Abandon race · lose a core':'Abandon race';try{if(AU.ctx)on?AU.ctx.suspend():AU.ctx.resume().catch(()=>{})}catch(e){}if(!on){lastT=-1;setTimeout(()=>{try{if(!PAUSED&&AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume().catch(()=>{})}catch(e){}},300)}}
 $('bPause').onclick=()=>setPause(true);$('pzGo').onclick=()=>setPause(false);$('pzGo').addEventListener('pointerup',()=>setPause(false)); /* resume on the finger lifting, even if the phone drops the click */
 setInterval(()=>{if(PAUSED&&$('pauseOv').classList.contains('hide'))setPause(false)},250); /* never stay frozen behind a closed pause screen */
 $('pzQuit').onclick=()=>{setPause(false);if(TUT){TUT=null;tutHide()}if(MODE==='career'){const lt=loseCore();CAR.ban='Race forfeited. '+lt.ban;saveCar();toHub();pop('Race forfeited  ·  '+lt.msg,'#ff6a5a')}else toMenu()}; /* abandon: career counts it as a forfeit and costs a core; quick race just backs out */
@@ -5690,7 +5690,7 @@ let savedTrack=0;try{const v=+localStorage.getItem('driftline-track');if(v>=0&&v
 {const _st=setTrack;setTrack=function(...a){const r=_st(...a);alpine();pyreSetup();return r}}
 setTrack(savedTrack,mapTrack(savedTrack,0));setClass(pick);toMenu();
 $('bRace').disabled=false;$('bTT').disabled=false;$('bCareer').disabled=false;careerLabel();
-let lastT=performance.now();
+let lastT=-1;
 // resolution governor: watch real frame intervals; if frames run long, render fewer pixels; creep back up when there's headroom
 const FI=new Float32Array(90);let fiN=0,govT=0,govCalm=0,govHold=0;
 function governor(iv){FI[fiN++%90]=iv;if(fiN<90)return;govT+=iv;if(govT<1000)return;govT=0;
@@ -6102,7 +6102,7 @@ const hgToon=()=>{if((hTick++)%20)return; // new parts (bench swaps, upgrades) p
 HANG.open=()=>{SEL=SEL||'engine';setGlow();buildShip();resize();$h('hgUI').hidden=false;drawUI();if(onBench){HS.remove(onBench);onBench=null}swipeTo(SEL,1);HANG.on=true;last=performance.now();requestAnimationFrame(loop)};
 }
 function hangOpen(){if(!HANG.open)hangBuild();HANG.open()}
-function hangClose(){HANG.on=false;document.getElementById('hgUI').hidden=true;lastT=performance.now();requestAnimationFrame(frame)} // hand the screen back to the game loop
+function hangClose(){HANG.on=false;document.getElementById('hgUI').hidden=true;lastT=-1;requestAnimationFrame(frame)} // hand the screen back to the game loop
 
 const GRIME=(()=>{
 /* ================= GRIME PASS: the hangar's look on a race track — worn textures on everything, industrial dressing along the deck ================= */
@@ -6777,7 +6777,7 @@ return {get on(){return !!cur},S,C,
   tick(t){if(!cur)return;const dt=Math.max(0,Math.min(.05,t-lastT));lastT=t;C.aspect=innerWidth/innerHeight;C.fov=innerWidth<innerHeight?68:52;C.updateProjectionMatrix();cur.tick(t,dt)}};
 })();
 
-function frame(now){if(HANG.on)return;const iv=now-lastT,dt=Math.min(.033,iv/1000);lastT=now;if(st==='tour'||st==='hub')portTick(dt);if(SETA.length)spTick(now*.001);if(iv>0&&iv<250&&!document.hidden)governor(iv);if(prebuildI<chunks.length&&st!=='race')prebuild(4);requestAnimationFrame(frame);try{if(FX.stop>0){FX.stop--;R.render(S,cam)}else{fxSync();if(st==='victory')vicTick(dt);if(!PAUSED)tutTick(dt);if(!PAUSED&&!(TUT&&TUT.freeze))update(dt);cineTick(dt);if(CUT.on)R.render(CUT.S,CUT.C);else R.render(S,cam)}}catch(e){console.error(e)}} /* schedule first: one bad frame must never freeze the game */
+function frame(now){if(HANG.on)return;if(lastT<0)lastT=now;const iv=now-lastT,dt=Math.max(0,Math.min(.033,iv/1000));lastT=now; /* lastT<0: resync on this frame's own clock (phones' frame clock and performance.now can differ); never a negative step */if(st==='tour'||st==='hub')portTick(dt);if(SETA.length)spTick(now*.001);if(iv>0&&iv<250&&!document.hidden)governor(iv);if(prebuildI<chunks.length&&st!=='race')prebuild(4);requestAnimationFrame(frame);try{if(FX.stop>0){FX.stop--;R.render(S,cam)}else{fxSync();if(st==='victory')vicTick(dt);if(!PAUSED)tutTick(dt);if(!PAUSED&&!(TUT&&TUT.freeze))update(dt);cineTick(dt);if(CUT.on)R.render(CUT.S,CUT.C);else R.render(S,cam)}}catch(e){console.error(e)}} /* schedule first: one bad frame must never freeze the game */
 
 LOOKV.toon=0; // craft bring their own cel shading and outlines
 /* ===== drift smoke: big jet-coloured cartoon clouds out of the back once the drift boost is primed ===== */
