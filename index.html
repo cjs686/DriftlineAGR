@@ -5806,11 +5806,14 @@ function portTick(dt){return;if(!PORT.mesh||!PORT.name)return;const vis=['tP3','
   const S2=192;if(!PORT.rt){PORT.rt=new THREE.WebGLRenderTarget(S2,S2);PORT.px=new Uint8Array(S2*S2*4);PORT.img=new ImageData(S2,S2)}
   const prevC=new THREE.Color();R.getClearColor(prevC);const prevA=R.getClearAlpha();R.setRenderTarget(PORT.rt);R.setClearColor(0x000000,0);R.clear();R.render(PORT.scene,PORT.cam);R.readRenderTargetPixels(PORT.rt,0,0,S2,S2,PORT.px);R.setRenderTarget(null);R.setClearColor(prevC,prevA);
   const d=PORT.img.data,src=PORT.px;for(let y=0;y<S2;y++){const a=(S2-1-y)*S2*4,b=y*S2*4;d.set(src.subarray(a,a+S2*4),b)}for(const c of vis)c.getContext('2d').putImageData(PORT.img,0,0)}
+window.__XP=window.__XP||[[60.9, -0.45], [373.3, 0.45], [627.2, 0], [843.4, 0.45], [991.1, -0.45], [1421.5, 0], [1661.9, -0.45], [2039.8, 0.45], [2186.5, 0]];
+function xpApply(){if(!window.__XP||!MAPF||MAPF.n!=='Downtown Plunge')return; /* W1T1 boost pads placed so a pad or a turn comes every 3-5 s */
+  for(const g of segs)g.pads=[];for(const [s,l] of window.__XP){const g=segs.find(g=>!g.arc&&s>=g.s0&&s<g.s0+g.L);if(!g)continue;g.pads.push({t:s-g.s0,lat:l/.45*Math.max(0,wAt(g,s-g.s0)/2-2.6)}) /* lanes: left edge, centre, right edge */}}
 function setTrack(i,cand){GANTS.clear();TR=i;CURM=cand&&cand.mi!=null?cand.mi:0;setLook(i);WMUL=[1.32,1.6,1.32,1,1.375,1.44,1.44,1.69][i]; /* Pyre 1.2x wider */ /* Cryos 1.1x wider (ice corners 1.5x) */WMAIN=WBASE*WMUL*(cand&&cand.hard?.9:1);BW_GORE=WMAIN*.36+1.5;LOOP.shift=WMAIN+3;LAPS=[2,2,2,3,3,3,3,3][i];CUR=cand||null;themeColours(i);TH=THEMES[i];TF=TFEEL[i]||TFEEL[0];GRAV=GRAV0*(TF.grav||1);try{localStorage.setItem('driftline-track',i)}catch(e){}
   for(const c of chunks){if(c.g){S.remove(c.g);c.g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose()})}if(c.fx)S.remove(c.fx)}
   segs=[];chunks=[];shortcuts=[];WCORES.length=0;for(const b of blocks){S.remove(b.g);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}blocks=[];
   const src=i===0?T1:TH;LOOP.n=1;MAPF={};MEGAZ=null;if(cand){DESIGN=cand.design;HKEY=cand.hkey;window.__capK=!!window.__flowOn;BKEY=cand.bkey;Object.assign(LOOP,cand.loop);LOOP.shift=(WMAIN+3)*(LOOP.n||1);MAPF=cand.mapf||{};MEGAZ=cand.mz||null;GENP=cand.genp}else{const STR=[2.45,3.35,1.2,1.2,1.2,1.2,1.2,1.2][i];DESIGN=(src.design||T1.design).map(([h,k,wc,ex])=>[h,k*STR,wc,ex&&Object.assign({},ex,ex.pads?{pads:ex.pads.map(([t,l])=>[t*STR,l])}:{})]);HKEY=src.hkey||T1.hkey;BKEY=src.bkey;Object.assign(LOOP,src.loop||{s0:0,len:0})}BIOMES=src.biomes||T1.biomes;makeBiomeMats();applySurface(i);ZC.forEach((c,k)=>c.copy(BC[0][k]));
-  cityKey='';applyMapSurf();buildCircuit();setupMap();buildSetPieces();prebuildI=0;prebuildAll.done=false;
+  cityKey='';applyMapSurf();buildCircuit();xpApply();setupMap();buildSetPieces();prebuildI=0;prebuildAll.done=false;
   bestRace=0;
   $('mtag').textContent=TH.desc;document.querySelectorAll('.trk').forEach((b,k)=>{b.classList.toggle('pri',k===i);b.setAttribute('aria-pressed',k===i)})}
 const MECHT=[
