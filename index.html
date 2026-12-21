@@ -800,7 +800,7 @@ body.bcOn #hub .btns .btn:active{transform:skewX(-10deg) translate(2px,2px);box-
 <script>{const sp=document.getElementById('splash');const fit=()=>{try{const sv=sp.querySelector('svg');let x0=44,y0=60,x1=76,y1=124;for(const e of sv.querySelectorAll('.spt,.spg,.spr1,.spr2')){const b=e.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}const m=6;sv.setAttribute('viewBox',`${x0-m} ${y0-m} ${x1-x0+m*2} ${y1-y0+m*2}`)}catch(e){}};fit();document.fonts&&document.fonts.ready.then(fit); /* frame the logo on its real extent so it sits dead centre */let gone=false;const hide=sk=>{if(gone)return;gone=true;if(sk===true)sp.classList.add('skip');sp.classList.add('lo');const d=sk===true?300:2000;setTimeout(()=>{sp.classList.add('out');dispatchEvent(new Event('splashout'));setTimeout(()=>sp.remove(),sk===true?450:1100)},d)};let t=false,l=document.readyState==='complete';const locked=()=>!window.__audioLocked||window.__audioLocked();const go=()=>{if(!(t&&l)||gone)return;if(locked())sp.classList.add('tap');else hide()};setTimeout(()=>{t=true;go()},4000);addEventListener('load',()=>{l=true;setTimeout(go,200)});setTimeout(()=>{if(!locked())hide();else{t=l=true;go()}},10000);sp.addEventListener('click',()=>{try{window.__unlock&&window.__unlock()}catch(e){}hide(true)})} /* phones keep sound locked until a tap: then the splash waits on 'Tap to start' */ /* stays up while the game loads (at least the length of the animation), tap to skip */</script>
 <div class="vig"></div>
 <div class="grain" id="grain"></div>
-<div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="c9Talk" aria-live="polite"><div><b>Channel 9 · open band</b><span id="c9L"></span></div></div><div class="hud hide" id="hud"><div id="turnW"><div class="tc"><i></i><i></i><i></i></div></div>
+<div id="dftV"></div><div id="zap"></div><div id="vig"></div><div id="c9Talk" aria-live="polite"><div><b>Channel 9 · open band</b><span id="c9L"></span><i id="c9Tap">Tap to continue</i></div></div><div class="hud hide" id="hud"><div id="turnW"><div class="tc"><i></i><i></i><i></i></div></div>
   <div class="hl"><div id="pos">3<small>rd</small></div><div id="lap">Lap 1/3</div><div id="shBar" aria-label="Shield empty"><b><i></i></b></div></div>
   <div class="hc"><div id="time">0:00.0</div><div id="sub">0 km/h</div><div class="wico off" id="wIco" aria-live="polite"><div class="wbox"><svg class="wfr" viewBox="0 0 46 46" aria-hidden="true"><path d="M9 1H45V37L37 45H1V9Z"/></svg><svg viewBox="0 0 32 32" aria-hidden="true"><path id="wPath" d=""/></svg><svg class="wres" viewBox="0 0 32 32" aria-hidden="true"><path id="wRes" d=""/></svg></div><i id="wPips"></i></div></div>
   <div class="hr"><canvas id="map"></canvas><button class="pzb" id="bPause" aria-label="Pause race"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx=".6"/><rect x="9.4" y="2" width="3.6" height="12" rx=".6"/></svg></button><button class="camb" id="bCam" hidden style="display:none">Chase cam</button></div>
@@ -4007,13 +4007,15 @@ function t2Start(i){const T=TUT,L=T2L[i];T.les=i;T.noDrift=i===0;T.ph='intro'; /
   T.wall=P.wallT||-9;
   camH=P.a;placeCraft(P);camFwd.copy(P.r3.cfwd);camUp.copy(P.r3.up);camT.copy(P.r3.pos).addScaledVector(camFwd,7);camPos.copy(P.r3.pos).addScaledVector(camFwd,-5).addScaledVector(camUp,2);updateChunks();
   T.freeze=false;update(1/240);T.freeze=true; /* settle the camera on the new spot, then hold while Channel 9 talks */
-  t2Say(T.tries?L.no[T.fail||0]||L.say:L.say);T.hold=Math.min(4.2,(T.line.length/70)+1.1)}
+  t2Say(T.tries?L.no[T.fail||0]||L.say:L.say,1e9);T.tapR=0;$('c9Talk').classList.add('tap')} /* the instructions stay up until a tap */
+{const tapIn=e=>{if(typeof TUT==='undefined'||!TUT||MODE!=='tut'||TUT.ph!=='intro'||st!=='race')return false;if(e.target&&e.target.closest&&e.target.closest('button,#lkP'))return false;e.stopImmediatePropagation();if(TUT.t>.3)TUT.tapR=1;return true};
+ addEventListener('pointerdown',tapIn,true);addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&tapIn(e))e.preventDefault()},true)} /* a tap during the instructions only moves the tutorial on */
 function t2End(ok,why){const T=TUT,L=T2L[T.les];T.ph='res';T.t=0;T.ok=ok;
   if(ok){T.tries=0;t2Say(L.ok,2.4);pop(T.les===5?'Tutorial complete':'Lesson '+(T.les+1)+' passed','#7dff9a')}
   else{T.tries++;T.fail=why||0;pop('Try again','#ff7a5a');$('c9Talk').classList.remove('on');T.line=''}}
 tutTick=function(dt){const T=TUT;if(!T||MODE!=='tut')return;t2Radio(dt);if(st!=='race')return;
   if(T.ph==='wait'){t2Start(0);return}
-  if(T.ph==='intro'){T.t+=dt;if(T.t>T.hold){T.freeze=false;T.ph='run';T.t=0}return}
+  if(T.ph==='intro'){T.t+=dt;if(T.tapR){T.tapR=0;if(T.la*70<T.line.length)T.la=T.line.length/70+.01; /* first tap finishes the typing */else{$('c9Talk').classList.remove('on','tap');T.line='';T.freeze=false;T.ph='run';T.t=0;steerOn=false;steerId=null;steerU=0}}return}
   if(T.ph==='done')return;
   T.t+=dt;const c=T.c,pv=Math.hypot(P.vx,P.vz),went=P.prog-T.s0;
   if((T.les===2||T.les===3)&&(T.ph!=='res'||!T.ok)){ /* the practice racer: rides the centre line and never lets you simply drive past */
@@ -7214,6 +7216,7 @@ body.tut2 #pos,body.tut2 #lap,body.tut2 #time,body.tut2 #mmap{visibility:hidden}
 #c9Talk b{position:absolute;top:-15px;left:8px;box-shadow:3px 3px 0 #000;background:#ff2e63;color:#fff;font:700 italic 14px/1.2 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:1px 10px 2px;border:3px solid #000;white-space:nowrap}
 #c9Talk span{display:block;color:#14121c;font:700 16px/1.2 'Chakra Petch',sans-serif;min-height:2.4em}
 body.cineOn #c9Talk{display:none}
+#c9Tap{display:none;margin-top:6px;text-align:right;font:700 italic 12px/1 'Chakra Petch',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ff2e63}#c9Talk.tap #c9Tap{display:block;animation:c9Blink 1.2s ease-in-out infinite alternate}@keyframes c9Blink{from{opacity:1}to{opacity:.45}} /* tutorial: each lesson's instructions wait for a tap */
 </style>
 <style id="osdVcr">/* the tape read-out matches the VCR's own blue-screen text: white VT323, same size and place */
 #bOsd{font:400 26px/1 'VT323',monospace!important;color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,30,.6)!important;letter-spacing:.06em!important;padding:calc(env(safe-area-inset-top) + 7vh) 8vw 0!important}
