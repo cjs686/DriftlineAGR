@@ -3630,7 +3630,9 @@ const SONGS=[ // intro bars play once on the grid (3-2-1 over its last bars, GO 
   {url:'music/burning-with-a-fever.mp3',title:'Burning with a Fever · Chris Stubbs',bpm:130,intro:4,end:84,vol:.65},
   {url:'music/move-your-body.mp3',title:'Move Your Body · Chris Stubbs',bpm:140,intro:4,end:92,vol:.59},  // 92 bars at 140, loops to the very end
   {url:'music/on-the-throne.mp3?v=2',title:'On the Throne · Chris Stubbs',bpm:174,intro:4,end:100,vol:.6},  // 100 bars at 174, loops to the very end
-  {url:'music/see-this-through.mp3',title:'See This Through · Chris Stubbs',bpm:220,intro:4,end:164,vol:.62}];  // counted at 220 (82 bars at 110): the quiet drum intro is 4 of these bars; loops to the very end  // 84 bars at 130, loops to the very end
+  {url:'music/see-this-through.mp3',title:'See This Through · Chris Stubbs',bpm:220,intro:4,end:164,vol:.62},  // counted at 220 (82 bars at 110): the quiet drum intro is 4 of these bars; loops to the very end
+  {url:'music/lie-to-me.mp3',title:'Lie to Me · Chris Stubbs',bpm:256,intro:4,end:164,vol:.65},  // counted at 256 (82 bars at 128): the 2-bar drum intro is 4 of these; loops to the very end
+  {url:'music/only-talking.mp3',title:'Only Talking · Chris Stubbs',bpm:280,intro:4,end:228,vol:.62}];  // counted at 280 (114 bars at 140): the 2-bar drum intro is 4 of these; loops to the very end  // 84 bars at 130, loops to the very end
 const TRACKS=SONGS;
 for(const m of SONGS){try{m.ab=fetch(m.url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)}catch(e){m.ab=Promise.resolve(null)}}
 // race music: a fixed playlist in list order that loops; carried across races, worlds and sessions
