@@ -2975,7 +2975,7 @@ function aiDrive(o,dt,cruise){
     {const z=zoneAt(o.s+sp*.3);if(z&&z.kind==='rot'&&((o.num*7)%10)/10<.4+.6*(o.skill||.5)){const g=segs[o.ci],W=wAt(g,o.t);o.laneT=rotLat(z,o.s+sp*.3)/Math.max(1,W/2-1.1);o.lane+=(o.laneT-o.lane)*Math.min(1,dt*2.5);o.laneClock=Math.max(o.laneClock,.2)}} /* rivals chase the strip too */
     if(TR===7)for(const G of GATES){const d=ahead(G.a,o.s);if(d>0&&d<90){if(o.gWant===undefined||o.gFor!==G){o.gFor=G;o.gWant=Math.random()<.35+.5*(o.skill||.5)}if(o.gWant){o.laneT=G.side*.55;o.laneClock=Math.max(o.laneClock,.4)}}}
     if(TR===7&&!o.beam){const G=gateIn(o);if(G){o.laneT=-G.side*.5;o.laneClock=Math.max(o.laneClock,.3)}}}
-  if(o.ai){const hunt=TR===0&&(o.name==='Kaze'||o.name==='Rook');let g=segs[o.ci];for(let n=0;n<4;n++,g=g.next)for(const wp of (g.wpads||[])){if(wp.kind==='shield'?o.shieldHP>=SHMAX(o):((o.ammo||o.lockT>0)))continue;const d=ahead(g.s0+wp.t,o.s);if(d>.5&&d<(Math.hypot(o.vx,o.vz)*1.6+3*T)*(hunt?1.5:1)&&(hunt||Math.random()<.4+.5*o.skill)){o.laneT=wp.lat/(WMAIN/2-1.6);o.laneClock=Math.max(o.laneClock,1.2)}}}
+  if(o.ai){const hunt=TR===0&&(o.name==='Kaze'||o.name==='Rook')||o.shNear;let g=segs[o.ci];for(let n=0;n<4;n++,g=g.next)for(const wp of (g.wpads||[])){if(wp.kind==='shield'?o.shieldHP>=SHMAX(o):((o.ammo||o.lockT>0)))continue;const d=ahead(g.s0+wp.t,o.s);if(d>.5&&d<(Math.hypot(o.vx,o.vz)*1.6+3*T)*(hunt?1.5:1)&&(hunt||Math.random()<.4+.5*o.skill)){o.laneT=wp.lat/(WMAIN/2-1.6);o.laneClock=Math.max(o.laneClock,1.2)}}}
   {let g=segs[o.ci];for(let n=0;n<3;n++,g=g.next)for(const pd of g.pads){const d=ahead(g.s0+pd.t,o.s);if(d>.5&&d<sp*1.3+2*T){o.laneT=pd.lat/(WMAIN/2-1.6);o.laneClock=Math.max(o.laneClock,1)}}}
   for(const r of rocks)if(r.t<6&&r.seg===segs[o.ci]||r.t<6&&r.seg===segs[o.ci].next){const d=ahead(r.seg.s0+((r.x-r.seg.ax)*r.seg.ux+(r.z-r.seg.az)*r.seg.uz),o.s);
     if(d>0&&d<sp*1.6+3*T){o.laneT=-Math.sign(r.lat)*.7;o.laneClock=Math.max(o.laneClock,1)}}
@@ -2983,10 +2983,10 @@ function aiDrive(o,dt,cruise){
       let best=null,bs=1e9;for(const L of [-4.4,0,4.4]){let blk=false;for(const u of FWY.tr){if(!u.on||u.h>1.2)continue;const du=ahead(u.s,o.s);if(du>-12&&du<sp*1.8+22&&Math.abs(u.lat-L)<3){blk=true;break}}if(blk)continue;const c=Math.abs(L-myL);if(c<bs){bs=c;best=L}}
       if(best!==null){o.laneT=best/(WMAIN/2-1.6);o.lane+=(o.laneT-o.lane)*Math.min(1,dt*2);o.laneClock=Math.max(o.laneClock,.6)}else{o.cap=Math.min(o.cap,FWY.v+4)}break} /* rivals weave through the traffic, or tuck in behind if it's boxed */
   if(o.ai&&!cruise){const sc=canBuild(o);if(sc&&ahead(sc.sA,o.s)<2.5*T+sp*.5){if(o.buildRoll===undefined)o.buildRoll=Math.random()<.65;if(o.buildRoll)buildShortcut(o,sc)}else if(!sc)o.buildRoll=undefined;
-    if(o.charge>.97&&Math.random()<dt*(.1+.6*(o.skill||0)))fireBoost(o)}
+    if(o.charge>.97&&Math.random()<dt*(.1+.6*(o.skill||0))*(o.shNear?3:1))fireBoost(o)}
   if(o.ai)for(const mn of MINES){if(mn.owner===o&&mn.age<2)continue;const d=ahead(mn.s,o.s);if(d<1||d>sp*1.3+2*T)continue;const ml=mn.lat/(WMAIN/2-1.6);
     if(Math.abs(o.lane-ml)<.45&&(mn.id*7+(+o.num))%10<3+7*o.skill){o.laneT=Math.max(-.8,Math.min(.8,ml>0?ml-.8:ml+.8));o.laneClock=Math.max(o.laneClock,1)}}
-  if(o.rival&&st==='race'&&!o.onSc){const gap=o.prog-P.prog;if(Math.abs(gap)<45){const g=segs[P.ci],pl=Math.max(-.8,Math.min(.8,((P.x-g.ax)*g.nx+(P.z-g.az)*g.nz)/(WMAIN/2-1.6)));if(gap>2&&gap<30){o.laneT=pl;o.laneClock=Math.max(o.laneClock,.35)}else if(gap<=2){o.laneT=Math.max(-.8,Math.min(.8,pl+(pl>0?-.6:.6)));o.laneClock=Math.max(o.laneClock,.35)}}} /* the rival races you hard: covers your line when ahead, pulls alongside to pass when behind */
+  if((o.rival||o.shNear)&&st==='race'&&!o.onSc){const gap=o.prog-P.prog;if(Math.abs(gap)<45){const g=segs[P.ci],pl=Math.max(-.8,Math.min(.8,((P.x-g.ax)*g.nx+(P.z-g.az)*g.nz)/(WMAIN/2-1.6)));if(gap>2&&gap<30){o.laneT=pl;o.laneClock=Math.max(o.laneClock,.35)}else if(gap<=2){o.laneT=Math.max(-.8,Math.min(.8,pl+(pl>0?-.6:.6)));o.laneClock=Math.max(o.laneClock,.35)}}} /* the rival races you hard: covers your line when ahead, pulls alongside to pass when behind */
   const look=T*1.3+sp*.42;let p=null;
   // ride a shortcut that is (or will stay) up
   let br=o.onSc&&o.onSc.br||null;if(!br){let bd=1e9;for(const B of BRANCHES){if(B.secret&&o.ai)continue;const d=ahead(B.sA,o.s);if(d<bd){bd=d;br=B}}}
@@ -3016,7 +3016,11 @@ function aiDrive(o,dt,cruise){
     g=g.next}
   if(o.mistakeT)lim*=.86;
   const cu=0,ref=0; // no catch-up
-  if(o.ai){o.cap=Math.min(o.max,o.cap+o.ramp*dt);let pc=o.cap;if(ref)pc=cu>0?Math.max(pc,ref):Math.min(pc,ref);o.pace=Math.min(pc,lim);
+  let elast=1;if(o.shadow&&st==='race'&&!o.done&&!P.done&&!o.dead){const k=o.shK||0,sp0=Math.max(20,Math.hypot(P.vx,P.vz)),gs=(P.prog-o.prog)/sp0;o.gapS=gs;
+    const band=2.6-1.6*k,mx=.03+.06*k;if(gs>.4)elast=1+mx*Math.min(1,(gs-.4)/band); /* behind you: up to +3% (world 1) .. +9% (world 8), easing to nothing as they pull alongside */
+    else if(gs<-(2.4-1.2*k))elast=1-.03*Math.min(1,(-gs-(2.4-1.2*k))/2); /* well ahead of you: lift a touch so you can reel them in */
+    o.shNear=Math.abs(gs)<2}
+  if(o.ai){o.cap=Math.min(o.max,o.cap+o.ramp*dt);let pc=o.cap;if(ref)pc=cu>0?Math.max(pc,ref):Math.min(pc,ref);o.pace=Math.min(pc*elast,lim*Math.max(1,elast));
     const onArc=segs[o.ci].arc;if(o.wasArc&&!onArc&&!cruise&&Math.random()<.1+.5*o.skill+(TR===1&&o.name==='Vega'?.15:0)){boostChain(o);o.boost=Math.max(o.boost,.9);o.turbo=15}o.wasArc=onArc} // rivals slide out of curves with a turbo
   else o.pace=Math.min(o.pace,lim);
 }
@@ -3519,7 +3523,7 @@ function updateShots(dt){soloFrame(dt);burstFrame(dt);
   if(st==='race')for(const o of AIS){if(o.weapon!=='pulse'||o.fireCD>0||o.done)continue;
     for(const t of RACERS){if(t===o||t.done)continue;const d=ahead(t.s,o.s);if(d<6||d>55)continue;
       let a=Math.atan2(t.z-o.z,t.x-o.x)-o.a;a=Math.atan2(Math.sin(a),Math.cos(a));
-      if(Math.abs(a)<.07+.05*(1-o.skill)&&Math.random()<dt*(1+2.5*o.skill)*(o.duel?.35:1)){fire(o);o.fireCD=.6;break}}}
+      if(Math.abs(a)<.07+.05*(1-o.skill)&&Math.random()<dt*(1+2.5*o.skill)*(o.duel?.35:1)*(o.shNear&&t===P?2:1)){fire(o);o.fireCD=.6;break}}}
   const cyc=Math.floor(clock/WCYCLE),fr=clock/WCYCLE-cyc,bl=Math.min(1,fr*WCYCLE/.25); // quick 0.25 s colour blend on each switch
   WCYC.forEach((m,ph)=>{const now=WAV[wmN(ph+cyc)],prev=WAV[wmN(ph+cyc-1)];_wc1.setHex(WTYPES[prev].col);_wc2.setHex(WTYPES[now].col);_wc1.lerp(_wc2,bl);
     for(const k of ['top','halo','arch','tip','core'])m[k].color.copy(_wc1)});
@@ -3840,7 +3844,8 @@ function reset(){{const e=document.getElementById('rTalk');if(e)e.classList.remo
    const start=FIN-.8*T;place(P,start,.5);
    const QC=MODE==='career'||QKIT!=null,QP=MODE==='career'?CAR.p:Math.max(0,PLANETS.findIndex(q=>q.t===TR)),QD=MODE==='career'?DIFF():Math.round(QP*10/(PLANETS.length-1)),QN=MODE==='career'?(CAR.ng||0):0; /* quick race runs the field a career pilot meets on this world */
    if(window.__flowOn&&P.fvB){const W=[1,1.0231,1.0440,1.0628,1.1119,1.1274,1.1750,1.1874][Math.max(0,Math.min(7,QP))],f=1.1257*W*Math.pow(1.158,(P.engL||0)/5)*(1+.18/TIERS)/(P.engS||1);P.vmax=P.fvB*f;P.acc=P.faB*f} /* speed comes half from the world (stock 400 to 475 km/h) and half from engine upgrades (+16% fully tuned); the typical career kit still runs 400 to 550 */ /* REDESIGN: each world's own top speed, W1 400 km/h up to W8 550 km/h (quick race Razor) */RORDER.forEach((n,i)=>{const o=AIS.find(o=>o.name===n);const dm=QC?[.80,.82,.84,.86,.88,.90,.92,.94,.96,.97,.99,1][QD]:1,rk={};o.pk={...rk};o.vmax=o.max=(window.__flowOn?.8*FWF(QP):1)*CLASSES[pick].vmax*(QC?.84*(1+.18*Math.min(TIERS,QP+1)/TIERS)*(1+.05*QN):1)*o.rel*dm*Math.pow(1.03,rk.thr||0);o.lat=o.lat0*Math.pow(1.08,rk.grip||0);o.shBonus=rk.cell||0;o.padMul=1+.25*(rk.burn||0);o.chargeMul=Math.pow(1.15,rk.qchg||0);o.quickArm=QC&&QD>=6;o.shieldHP=SHMAX(o);o.under=0;o.skill=Math.min(1,o.sk0+(QC?QD*.03+(MODE==='career'&&(CAR.perks||{}).gauntlet?.1:0):0));/* career pace: % of your craft with every engine tier on sale by this world fitted (career detune .84 included) */o.gridK=i});
-   {for(const o of AIS)o.rival=false;const R=AIS.find(o=>o.name===rivalName());if(R&&!isDuel()){const n=AIS.length-1,oth=AIS.find(o=>o.gridK===n);if(oth&&oth!==R){oth.gridK=R.gridK;R.gridK=n}R.rival=true;R.vmax=R.max=Math.max(...AIS.map(o=>o.vmax))*1.02*(CHK[R.name]||1);R.skill=Math.max(R.skill,.95)}} /* the rival starts on pole with the quickest car in the field */
+   {for(const o of AIS)o.rival=false;const R=AIS.find(o=>o.name===rivalName());if(R&&!isDuel()){const n=AIS.length-1,oth=AIS.find(o=>o.gridK===n);if(oth&&oth!==R){oth.gridK=R.gridK;R.gridK=n}R.rival=true;R.vmax=R.max=Math.max(...AIS.map(o=>o.vmax))*1.02*(CHK[R.name]||1);R.skill=Math.max(R.skill,.95)}}
+    {for(const o of AIS){o.shadow=false;o.shNear=false}if(!TT&&!isDuel()&&(MODE==='career'||MODE==='quick')){const w=Math.max(0,PLANETS.findIndex(q=>q.t===TR)),k=w/7,sh=[];const R=AIS.find(o=>o.rival&&!o.dead);if(R)sh.push(R);const rest=AIS.filter(o=>!sh.includes(o)&&!o.dead&&!o.done).sort((a,b)=>b.vmax-a.vmax);while(sh.length<(w>=3?2:1)&&rest.length)sh.push(rest.shift());for(const o of sh){o.shadow=true;o.shK=k}}} /* shadows stick to you; one in worlds 1-3, two from world 4, pressing harder each world */ /* the rival starts on pole with the quickest car in the field */
    // spread the field so you catch one rival at a time across the whole race: each gap is sized from the speed difference and the moment you should reach them
    {const FN=fieldNames(),act=AIS.filter(o=>FN.has(o.name)).sort((a,b)=>a.gridK-b.gridK),dur=LAPS*Ltot/(P.vmax*GAPV),sc=Ltot/3500,n=act.length-1;for(const o of AIS)if(!FN.has(o.name)){place(o,start-200,0);o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false;o.base=0}act.forEach((o,k)=>{const f=k/n;o.base=o.vmax;o.catchT=o.rival?dur*.85:dur*(.12+.65*f);place(o,start+(40+f*290)*sc,k%2?.5:-.5)});if(isDuel())duelSetup(dur,start,sc);if(TT&&MODE!=='career')for(const o of AIS){o.dead=true;o.done=true;o.mesh.visible=false;if(o.tag)o.tag.visible=false}} /* time trial: just you on the track */ /* leader still caught ~77% of the way through; grid front at the same distance */}
   raceT=0;lapStart=0;bestLap=0;finishOrder=[];steerOn=false;steerU=0;steerId=null;P.slide=0;P.slideT=0;P.drfT=0;shake=0;goT=0;applyBiome(1);
